@@ -1055,6 +1055,14 @@ html body .fbb.fbg,html body .fbb.fbg .fbt{color:#fff!important}
 @media(min-width:701px) and (max-width:1199px){html body #view .rec .two>section>h2{justify-content:center!important;text-align:center}
   html body #view .rec .two>section>h2::before{display:none!important}}
 @media(min-width:701px){html body #view .rec .two>section{padding-top:14px!important}html body #view .rec .two>section>h2{margin-top:0!important}}
+/* === 29/11/2026 13:49 Stefano (chat Dishes): descrizioni lunghe «fai finire con i puntini», scelto «Schede: taglio con «…»».
+   Sulle schede della guida la descrizione si ferma a 3 righe con «…» (il testo intero resta nella pagina della ricetta), così
+   le schede si abbassano. Altezze misurate su tutte le 4792 schede (scheda più alta: 202 px sui telefoni e sul tablet, 181 px
+   da 1024 px in su), con un piccolo margine. Prova: test/clip.js (nessuna scheda tagliata, descrizioni al massimo 3 righe). === */
+html body .card .desc{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;line-clamp:3;overflow:hidden!important;text-overflow:ellipsis!important}
+html body{--hcard:184px}
+@media(max-width:1023px){html body{--hcard:204px}}
+@media(max-width:380px){html body{--hcard:204px}}
 </style>
 </head><body>
 <div id="guidewrap">
