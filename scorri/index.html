@@ -5106,6 +5106,51 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 .rhead .rk{width:auto!important;flex:none!important;margin:0!important}
 #sc .testa .aggp{margin-right:4px}
 @media (max-width:599px){#sc .vt .vtq:nth-child(n+4){display:none}}
+/* ===== 3/12 19:35 (Stefano): filtri ordinati e moderni ===== */
+#sc .filtrif{background:rgba(36,24,15,.42);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center}
+#sc .filtrif>div{display:flex;flex-direction:column;width:100%;max-width:none;height:88vh;max-height:88vh;padding:0;border-radius:24px 24px 0 0;background:var(--bg);overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:1100px){#sc .filtrif{justify-content:flex-end;align-items:stretch}
+ #sc .filtrif>div{width:460px;height:100vh;max-height:none;border-radius:0;box-shadow:-10px 0 40px rgba(0,0,0,.2)}}
+#sc .filtrif .ftesta{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+#sc .filtrif .ftesta h4{font:800 22px/1.1 var(--sans)!important;color:var(--ink)!important;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#sc .filtrif .ftesta h4 small{width:100%;font-size:13px;font-weight:650;color:var(--mute)}
+#sc .fnb{font-size:13px;background:var(--terra);color:#fff;border-radius:999px;padding:1px 8px;align-self:center}
+#sc .filtrif .fx{width:38px;height:38px;border-radius:50%;background:var(--sunk);display:flex;align-items:center;justify-content:center;border:0}
+#sc .filtrif .fx svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+#sc .filtrif .fcorpo{flex:1;overflow-y:auto;padding:4px 16px 20px;overscroll-behavior:contain}
+#sc .filtrif .fgr{padding:0;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+#sc .filtrif .fgr h5{margin:0!important;padding:14px 14px;font:800 15px/1.2 var(--sans)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important;display:flex;align-items:center;gap:8px}
+#sc .filtrif .fgr h5 .fsel{margin-left:auto;font-size:12.5px;font-weight:650;color:var(--terra);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sc .filtrif .fgr h5 .fcaret{color:var(--mute);font-size:12px;transition:transform .2s}
+#sc .filtrif .fgr.aperto{box-shadow:var(--shadow)}
+#sc .filtrif .fgr.aperto>*:not(h5){margin-left:14px;margin-right:14px}
+#sc .filtrif .fgr.aperto>*:last-child{margin-bottom:14px}
+#sc .filtrif .fsotto{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:6px 0 8px}
+#sc .filtrif .fchips{display:flex;flex-wrap:wrap;gap:7px}
+#sc .filtrif .fchips .chip{border:1px solid var(--line)!important;background:#fff!important;color:var(--ink)!important;border-radius:10px!important;padding:7px 11px!important;font-size:13.5px!important;font-weight:650!important;box-shadow:none!important}
+#sc .filtrif .fchips .chip small{color:var(--faint);margin-left:3px;font-weight:600}
+#sc .filtrif .fchips .chip.on{border-color:var(--terra)!important;color:var(--terra)!important;box-shadow:inset 0 0 0 1px var(--terra)!important;background:#fff7f2!important}
+#sc .filtrif .fchips.corti .chip.oltre{display:none}
+#sc .filtrif .fpiu{font-size:13px;font-weight:800;color:var(--terra);background:none;border:0;padding:7px 6px}
+#sc .filtrif .fvai{display:block;width:100%;text-align:left;font-weight:750;font-size:14px;color:var(--terra);background:var(--terra-soft);border:0;border-radius:12px;padding:11px 12px;margin:2px 0 10px}
+#sc .filtrif .fpiede{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+#sc .filtrif .fpiede .fazz{flex:0 0 auto!important;background:none!important;border:0!important;color:var(--ink)!important;text-decoration:underline;font-weight:750!important;padding:12px 10px!important}
+#sc .filtrif .fpiede .fvedi{flex:1!important;background:var(--terra)!important;color:#fff!important;border:0!important;font-size:16px!important;font-weight:800!important;border-radius:14px!important;padding:14px!important}
+/* «Continua per luogo» */
+#sc .fondoL2{grid-column:1/-1;margin:26px 0 6px}
+#sc .flh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#sc .flh h4{font:800 20px/1.2 var(--sans);margin:0}
+#sc .flt{display:flex;gap:2px;background:var(--sunk);border-radius:999px;padding:3px}
+#sc .flt button{font-size:13px;font-weight:750;color:var(--mute);padding:6px 12px;border-radius:999px;background:none;border:0}
+#sc .flt button small{opacity:.7}#sc .flt button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#sc .flrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;scroll-snap-type:x proximity}#sc .flrow::-webkit-scrollbar{display:none}#sc .flrow[hidden]{display:none}
+#sc .fltile{flex:none;width:136px;scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;background:linear-gradient(165deg,#fbefe6,#f1dccb);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0 0 10px;box-shadow:var(--shadow)}
+#sc .fltile .agf{height:120px;flex:none;padding:8px}
+#sc .fltile>b{font:800 14px/1.2 var(--sans);color:var(--ink);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sc .fltile>small{font-size:11.5px;color:var(--terra-ink);font-weight:700;padding:1px 10px 0}
+#sc .fltile.tutti{background:var(--terra);border-color:var(--terra)}#sc .fltile.tutti .agf{display:flex;align-items:center;justify-content:center}
+#sc .fltile.tutti .agf b{font:800 38px/1 var(--sans);color:#fff}#sc .fltile.tutti>b,#sc .fltile.tutti>small{color:#fff}
+@media (min-width:1100px){#sc .fltile{width:168px}#sc .fltile .agf{height:140px}}
 
 </style>
 <script>
@@ -5324,7 +5369,7 @@ function disegnaFiltri(){
       chip(el,E(s)+" <small>"+cnt[s]+"</small>",sel.indexOf(s)>=0,function(){alterna(S.sub,P+"|"+s);tutto()})})}
   else{var f=FACM.tipo,sel2=S.f.tipo;chip(el,"Tutti",!sel2.size,function(){sel2.clear();tutto()});
     f.opts().forEach(function(o){var c=conta("tipo",o[0]);chip(el,o[1]+" "+E(o[2])+" <small>"+c+"</small>",sel2.has(o[0]),function(){alterna(sel2,o[0]);tutto()})})}
-  if(n||stato.q)chip(el,"✕ Azzera",false,function(){azzera();tutto()});
+  if(n||stato.q||IS.con.size)chip(el,"✕ Azzera",false,function(){azzera();IS.con.clear();IS.senza.clear();IS.senzaCat.clear();try{ingSave()}catch(x){}tutto()});
   lineare(T);lineare(el);
 }
 /* ---------- il foglio dei filtri: tutti i gruppi della guida, a fisarmonica, con i numeri ---------- */
@@ -5334,9 +5379,10 @@ function apriFiltri(){
   if(stato.sez==="P")return apriFiltriProdotti();
   var F=$("filtrifoglio");F.hidden=false;
   function grp(id,titolo,ks,selTxt,aperto,corpo){return '<section class="fgr'+(aperto?" aperto":"")+'" data-g="'+id+'"><h5 class="fapri" data-g="'+id+'">'+E(titolo)+'<span class="fsel">'+E(selTxt)+'</span><span class="fcaret">▾</span></h5>'+corpo+"</section>"}
-  function chips(attr,vals){return '<div class="fchips'+(vals.length>24?" lunghi":"")+'">'+vals.map(function(v){return '<button class="chip'+(v.on?" on":"")+'" '+attr+' data-v="'+E(v.k)+'">'+E(v.t)+' <small>'+v.n+"</small></button>"}).join("")+"</div>"}
+  /* 3/12 19:35: le liste lunghe mostrano le prime 14 (le scelte restano sempre visibili) e «+ altre N» */
+  function chips(attr,vals){var lungo=vals.length>24;return '<div class="fchips'+(lungo?" corti":"")+'">'+vals.map(function(v,i){return '<button class="chip'+(v.on?" on":"")+(lungo&&i>=14&&!v.on?" oltre":"")+'" '+attr+' data-v="'+E(v.k)+'">'+E(v.t)+' <small>'+v.n+"</small></button>"}).join("")+(lungo?'<button class="fpiu" data-piu>+ altre '+(vals.length-14)+"</button>":"")+"</div>"}
   function disegna(){
-    var h='<div class="ftesta"><h4>'+(EM[stato.sez]||"🍽️")+" Filtri · "+E(stato.sez?CORTOP[stato.sez]:"Tutte le ricette")+'</h4><button class="fx" data-chiudi>✕</button></div><div class="fcorpo">';
+    var nF=nFiltri(),h='<div class="ftesta"><h4>Filtri'+(nF?' <span class="fnb">'+nF+"</span>":"")+'<small>'+E(stato.sez?CORTOP[stato.sez]:"Tutte le ricette")+'</small></h4><button class="fx" data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="fcorpo">';
     /* Dove: regioni, province, zone tradizionali, comuni (regole della guida: geoMatch) */
     var aD=apertiF.dove!==undefined?apertiF.dove:true,regC={},provC={},zonC={};
     if(aD){var saveR=new Set(S.reg),saveP=new Set(S.prov),saveC=new Set(S.com);
@@ -5374,7 +5420,8 @@ function apriFiltri(){
     if(e.target===F||e.target.closest("[data-chiudi]")){F.hidden=true;tutto();return}
     var ap=e.target.closest(".fapri");if(ap){var g=ap.dataset.g;apertiF[g]=!ap.parentNode.classList.contains("aperto");disegna();return}
     var b=e.target.closest("button");if(!b)return;
-    if(b.dataset.azz!==undefined){azzera();disegna();return}
+    if(b.dataset.piu!==undefined){b.parentNode.classList.remove("corti");b.remove();return}
+    if(b.dataset.azz!==undefined){azzera();IS.con.clear();IS.senza.clear();IS.senzaCat.clear();try{ingSave()}catch(x){}F.hidden=true;tutto();cima();return}
     if(b.dataset.vaiingr!==undefined){F.hidden=true;apriIngredienti();return}
     if(b.dataset.reg){alterna(S.reg,b.dataset.v);S.prov.forEach(function(p){if(!S.reg.has(PROV[p].reg))S.prov.delete(p)});disegna();return}
     if(b.dataset.prov){alterna(S.prov,b.dataset.v);disegna();return}
@@ -5461,7 +5508,7 @@ var osserva=new IntersectionObserver(function(v){v.forEach(function(e){e.target.
 function suPC(){return matchMedia("(min-width:1100px)").matches}
 function apriVoce(l,i){var x=l[i];if(suPC()&&x&&!x._prod)apriRicetta(x);else if(suPC()&&x&&x._prod)apriProdotto(x._prod.id);else vistaScorri(l,i)}
 function vistaScorri(l,da){
-  var V=$("schermo");V.hidden=false;
+  var V=$("schermo");if(V.hidden){try{history.pushState({scorri:1},"")}catch(e){}}V.hidden=false;
   V.innerHTML='<div id="flusso"></div><button class="chiudi" id="chiudi" aria-label="Torna all\'elenco">✕</button>';
   $("chiudi").onclick=chiudiScorri;
   if(matchMedia("(min-width:1100px)").matches){
@@ -5575,7 +5622,7 @@ function puntini(l){if(!MAPPA){if(!puntini.chiesto){puntini.chiesto=1;mappa().th
   var P=[],RG={};l.forEach(function(r){var c=r.comune&&MAPPA.ix[r.comune]||(r.provincia&&MAPPA.capo[r.provincia]);if(c)P.push([c[2],c[3]]);if(r.regione)RG[r.regione]=1});
   /* sotto i puntini, il disegno della regione (o delle regioni) del gruppo: si vede dove sta */
   var rk=Object.keys(RG),bb=null,sag="";
-  if(rk.length&&rk.length<=3){rk.forEach(function(k){var j=(MAPPA.Rid||[]).indexOf(k);if(j<0)return;var b=regBox(j);if(!b)return;sag+='<path class="regm" d="'+MAPPA.R[j]+'"/>';bb=bb?[Math.min(bb[0],b[0]),Math.min(bb[1],b[1]),Math.max(bb[2],b[2]),Math.max(bb[3],b[3])]:b.slice()})}
+  if(rk.length){rk.forEach(function(k){var j=(MAPPA.Rid||[]).indexOf(k);if(j<0)return;var b=regBox(j);if(!b)return;sag+='<path class="regm" d="'+MAPPA.R[j]+'"/>';bb=bb?[Math.min(bb[0],b[0]),Math.min(bb[1],b[1]),Math.max(bb[2],b[2]),Math.max(bb[3],b[3])]:b.slice()})}
   if(!P.length&&!bb)return '<span class="agv">'+(EM[l[0]&&l[0].portata]||"🍽️")+"</span>";
   if(bb){var bw=bb[2]-bb[0],bh=bb[3]-bb[1],mm=Math.max(bw,bh/1.4)*1.12,cx2=(bb[0]+bb[2])/2,cy2=(bb[1]+bb[3])/2;
     return '<svg viewBox="'+[cx2-mm/2,cy2-mm*0.7,mm,mm*1.4].map(function(v){return v.toFixed(1)}).join(" ")+'" aria-hidden="true">'+sag+P.slice(0,400).map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(mm/55).toFixed(2)+'"/>'}).join("")+"</svg>"}
@@ -5594,12 +5641,22 @@ function nomeLuogo(t,k){var x=t==="regione"?REG[k]:t==="provincia"?PROV[k]:t==="
 var TLUO=[["comune","🏘️","Comuni"],["zona","🍇","Zone tradizionali"],["provincia","🏛️","Province"],["regione","🗺️","Regioni"]];
 function chipsLuoghi(T,max,scuro){return TLUO.filter(function(t){return T[t[0]].length}).map(function(t){var a=T[t[0]];
   return '<div class="clr"><span class="clt">'+t[1]+" "+t[2]+" <small>"+a.length+"</small></span>"+a.slice(0,max).map(function(x){return '<button class="cl'+(scuro?" sc":"")+'" data-fl="'+t[0]+"|"+E(x[0])+'">'+E(nomeLuogo(t[0],x[0]))+" <small>"+x[1]+"</small></button>"}).join("")+(a.length>max?'<span class="clp">+'+(a.length-max)+"</span>":"")+"</div>"}).join("")}
-function fondoLuoghi(l,liv,cur,cosa){if(!l.length)return "";var T=topLuoghi(l);
-  return '<section class="fondoL"><h4>📍 Continua per luogo</h4><p>Le stesse '+l.length.toLocaleString("it-IT")+" "+cosa+", raggruppate per:</p>"+
-    '<div class="flv">'+liv.filter(function(x){return x[0]!=="p"&&x[0]!=="a"}).map(function(x){var t={r:"regione",v:"provincia",c:"comune",z:"zona"}[x[0]];
-      return '<button data-fg="'+x[0]+'" class="'+(x[0]===cur?"on":"")+'"><span>'+x[1]+"</span>"+x[2]+" <b>"+T[t].length+"</b></button>"}).join("")+"</div>"+
-    chipsLuoghi(T,8)+"</section>"}
-function legaLuoghi(P,fg){if(!P)return;P.addEventListener("click",function(e){var b=e.target.closest("[data-fl],[data-fg]");if(!b||!P.contains(b))return;e.stopPropagation();
+/* 3/12 19:35 (Stefano: «questa schermata non mi piace, farla più moderna»): «Continua per luogo» a linguette (Comuni · Zone ·
+   Province · Regioni) con una fila di riquadri che scorre di lato, ognuno con la sua cartina e il numero; «Tutti ›» raggruppa
+   l'elenco per quel livello. */
+function fondoLuoghi(l,liv,cur,cosa){if(!l.length)return "";var T=topLuoghi(l),G={regione:{},provincia:{},comune:{},zona:{}};
+  l.forEach(function(x){var p=x._prod,r=p?{regione:p.reg,provincia:(p.gv||[])[0],comune:(p.gc||[])[0]}:x;
+    var add=function(t,k){if(k){(G[t][k]=G[t][k]||[]).push(r)}};
+    if(p){add("regione",p.reg);(p.gv||[]).forEach(function(k){add("provincia",k)});(p.gc||[]).forEach(function(k){add("comune",k)});(p.gz||[]).forEach(function(k){add("zona",k)})}
+    else{add("regione",x.regione);add("provincia",x.provincia);add("comune",x.comune);(x.zone||[]).forEach(function(k){add("zona",k)})}});
+  var tipi=TLUO.filter(function(t){return T[t[0]].length}),LV={comune:"c",zona:"z",provincia:"v",regione:"r"};if(!tipi.length)return "";
+  return '<section class="fondoL2"><div class="flh"><h4>Continua per luogo</h4><div class="flt">'+tipi.map(function(t,i){return '<button data-flt="'+t[0]+'" class="'+(i?"":"on")+'">'+E(t[2].replace(" tradizionali",""))+" <small>"+T[t[0]].length+"</small></button>"}).join("")+"</div></div>"+
+    tipi.map(function(t,i){var a=T[t[0]];return '<div class="flrow" data-flr="'+t[0]+'"'+(i?" hidden":"")+">"+a.slice(0,14).map(function(x){var rs=G[t[0]][x[0]]||[];
+      return '<button class="fltile" data-fl="'+t[0]+"|"+E(x[0])+'"><span class="agf">'+puntini(rs)+'</span><b>'+E(nomeLuogo(t[0],x[0]))+"</b><small>"+x[1]+" "+(x[1]===1?cosa.replace(/e$/,"a").replace(/i$/,"o"):cosa)+"</small></button>"}).join("")+
+      (liv.some(function(y){return y[0]===LV[t[0]]})?'<button class="fltile tutti" data-fg="'+LV[t[0]]+'"><span class="agf"><b>'+a.length+"</b></span><b>Tutti ›</b><small>"+E(t[2].toLowerCase())+"</small></button>":"")+"</div>"}).join("")+"</section>"}
+function legaLuoghi(P,fg){if(!P)return;P.addEventListener("click",function(e){var t=e.target.closest("[data-flt]");if(t&&P.contains(t)){e.stopPropagation();var S_=t.closest(".fondoL2");
+    S_.querySelectorAll("[data-flt]").forEach(function(x){x.classList.toggle("on",x===t)});S_.querySelectorAll("[data-flr]").forEach(function(x){x.hidden=x.dataset.flr!==t.dataset.flt});return}
+  var b=e.target.closest("[data-fl],[data-fg]");if(!b||!P.contains(b))return;e.stopPropagation();
   if(b.dataset.fg){fg(b.dataset.fg);return}var v=b.dataset.fl.split("|");chiudiScorri();apriLuogo({tipo:v[0],id:v[1]})},true)}
 function vistaElenco(lAll,salv){
   var V=$("vista"),B=$("barraB");
@@ -5646,16 +5703,30 @@ function legaCrumb(V){V.querySelectorAll(".gcr button").forEach(function(b){b.on
 function scomparsa(P){if(!P)return;var y0=P.scrollTop,R=$("sc");R.classList.remove("giu");
   P.addEventListener("scroll",function(){var y=P.scrollTop;if(y>y0+8&&y>80)R.classList.add("giu");else if(y<y0-8||y<40)R.classList.remove("giu");y0=y},{passive:true})}
 /* ---------- «Sei dentro a»: la ricetta, il comune (o la provincia, la zona, la regione), il prodotto ---------- */
-var prima=null;
-function statoCopia(){return {grp:S.grp,drill:DRILL.slice(),vista:stato.vista,sez:stato.sez,reg:[...S.reg],prov:[...S.prov],com:[...S.com],zone:[...S.zone],sub:[...S.sub],f:FAC.map(function(f){return [f.id,[...S.f[f.id]]]}),sc:($("vista").querySelector(".pagina")||{}).scrollTop||0}}
-function ripristina(p){S.grp=p.grp||"p";DRILL=p.drill||[];stato.vista=p.vista;stato.sez=p.sez;S.reg=new Set(p.reg);S.prov=new Set(p.prov);S.com=new Set(p.com);S.zone=new Set(p.zone);S.sub=new Set(p.sub);setCatKeep(p.sez);p.f.forEach(function(x){S.f[x[0]]=new Set(x[1])})}
+/* 3/12 19:35 (Stefano: «devi mettere meglio i pulsanti di ritorno»): una pila di pagine al posto di un solo «prima»: ‹ torna
+   sempre alla pagina di prima (ricetta → luogo → ‹ → ricetta), e anche il tasto Indietro del browser o del telefono. */
+var PILA=[],prima=null,ignoraPop=0;
+Object.defineProperty(window,"__pilaDishes",{get:function(){return PILA.length},configurable:true});
+function spingi(){PILA.push(statoCopia());if(PILA.length>40)PILA.shift();prima=PILA[PILA.length-1];try{history.pushState({sc:PILA.length},"")}catch(e){}}
+window.addEventListener("popstate",function(){if(ignoraPop>0){ignoraPop--;return}var F=$("filtrifoglio");if(F&&!F.hidden){F.hidden=true;tutto();return}
+  var sc=$("schermo");if(sc&&!sc.hidden){chiudiScorri();return}if(PILA.length)esci(true)});
+function statoCopia(){var O=$("scospite");return {ricetta:stato.ricetta,luogo:stato.luogo,prodotto:stato.prodotto,ltab:stato.ltab,px:JSON.stringify({t:PX.t,c:PX.c,q:PX.q,grp:PX.grp,drill:PX.drill}),
+  sco:O&&!O.hidden?O.scrollTop:null,grp:S.grp,drill:DRILL.slice(),vista:stato.vista,sez:stato.sez,reg:[...S.reg],prov:[...S.prov],com:[...S.com],zone:[...S.zone],sub:[...S.sub],f:FAC.map(function(f){return [f.id,[...S.f[f.id]]]}),sc:($("vista").querySelector(".pagina")||{}).scrollTop||0}}
+function ripristina(p){stato.ricetta=p.ricetta;stato.luogo=p.luogo;stato.prodotto=p.prodotto;stato.ltab=p.ltab;try{var q=JSON.parse(p.px||"{}");if(q.grp){PX.t=q.t;PX.c=q.c;PX.q=q.q;PX.grp=q.grp;PX.drill=q.drill||[]}}catch(e){}if(p.sco!=null)p.sc=p.sco;S.grp=p.grp||"p";DRILL=p.drill||[];stato.vista=p.vista;stato.sez=p.sez;S.reg=new Set(p.reg);S.prov=new Set(p.prov);S.com=new Set(p.com);S.zone=new Set(p.zone);S.sub=new Set(p.sub);setCatKeep(p.sez);p.f.forEach(function(x){S.f[x[0]]=new Set(x[1])})}
 function setCatKeep(p){S.cat.clear();if(p==="X")EXTRA.forEach(function(x){S.cat.add(x)});else if(p&&p!=="P")S.cat.add(p)}
 function luogoDi(r){if(r.comune&&COM[r.comune])return {tipo:"comune",id:r.comune};if(r.zone&&r.zone[0]&&ZON[r.zone[0]])return {tipo:"zona",id:r.zone[0]};
   if(r.provincia&&PROV[r.provincia])return {tipo:"provincia",id:r.provincia};return {tipo:"regione",id:r.regione}}
-function apriLuogo(L){stato.ltab="r";if(["luogo","ricetta","ingr","prod1"].indexOf(stato.vista)<0)prima=statoCopia();stato.luogo=L;stato.vista="luogo";tutto()}
-function apriIngredienti(){if(stato.vista!=="luogo"&&stato.vista!=="ricetta"&&stato.vista!=="ingr")prima=statoCopia();stato.vista="ingr";tutto()}
-function apriRicetta(r){if(["luogo","ricetta","ingr","prod1"].indexOf(stato.vista)<0)prima=statoCopia();stato.ricetta=r;stato.vista="ricetta";tutto()}
-function esci(){var p=prima;prima=null;if(p){ripristina(p);tutto();var P=$("vista").querySelector(".pagina");if(P)setTimeout(function(){P.scrollTop=p.sc},0)}else{stato.vista="elenco";tutto()}}
+function apriLuogo(L){spingi();stato.ltab="r";stato.luogo=L;stato.vista="luogo";tutto();cima()}
+function apriIngredienti(){spingi();stato.vista="ingr";tutto()}
+function apriRicetta(r){spingi();stato.ricetta=r;stato.vista="ricetta";tutto()}
+/* 3/12 19:35 (Stefano: «tutto lentissimo, si blocca»): le liste lunghe (una regione con 553 ricette, il Parmigiano con 651)
+   si disegnano a lotti di 48 mentre si scorre, non tutte insieme (prima: 24.000 elementi in un colpo). */
+function aLotti(P,pezzi,dopo,n){n=n||48;var i=0;function lotto(){var h=pezzi.slice(i,i+n).join("");i+=n;var s_=P.querySelector(".altri");if(s_)s_.remove();
+    P.insertAdjacentHTML("beforeend",h+(i<pezzi.length?'<div class="altri" style="grid-column:1/-1;height:40px"></div>':(dopo||"")));if(i<pezzi.length)os.observe(P.querySelector(".altri"))}
+  var os=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){os.unobserve(e.target);lotto()}})},{root:P,rootMargin:"900px"});lotto()}
+function cima(){var P=$("vista").querySelector(".pagina,.ingx");if(P)P.scrollTop=0}
+function esci(daPop){var p=PILA.pop();prima=PILA[PILA.length-1]||null;if(!daPop){ignoraPop++;try{history.back()}catch(e){ignoraPop--}}
+  if(p){ripristina(p);tutto();setTimeout(function(){var P=$("vista").querySelector(".pagina,.ingx")||$("scospite");if(P&&p.sc!=null)P.scrollTop=p.sc},0)}else{stato.vista="elenco";tutto()}}
 function dintorni(chiave,nome){var p=linkGuida("p",chiave,nome),d=linkGuida("d",chiave,nome);
   return '<div class="ldintorni"><span>Nei dintorni</span><a class="dpl" href="'+E(p.u)+'" target="_blank" rel="noopener">🧭 Cosa vedere'+(p.n?" a "+E(p.n):"")+' <small>Places</small></a>'+
     '<a class="ddi" href="'+E(d.u)+'" target="_blank" rel="noopener">🍽️ Dove mangiare'+(d.n?" a "+E(d.n):"")+' <small>Dinners</small></a></div>'}
@@ -5718,16 +5789,16 @@ function vistaLuogo(){
    '<div class="ptabs" role="tablist"><button data-lt="r" class="'+(tab==="r"?"on":"")+'" aria-label="Ricette"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><span>Ricette</span></button>'+
    (terr?'<button data-lt="l" class="'+(tab==="l"?"on":"")+'" aria-label="Luoghi"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Luoghi</span></button>':"")+
    (nPr?'<button data-lt="p" class="'+(tab==="p"?"on":"")+'" aria-label="Prodotti"><svg viewBox="0 0 24 24"><path d="M3 14l9-9 9 9-2 2-7-6-7 6z"/><path d="M6 13v7h12v-7"/></svg><span>Prodotti</span></button>':"")+"</div>";
-  if(tab==="l")h+=terr.replace('<section class="terr">','<section class="terr solo">');
+  var pezzi=null;if(tab==="l")h+=terr.replace('<section class="terr">','<section class="terr solo">');
   else if(tab==="p")h+='<div class="ixgrid pgr">'+prodottiDelLuogo(L).map(tesseraProd).join("")+"</div>";
   else{var porte=PORTATE.filter(function(p){return per[p]});
     if(porte.length>1)h+='<div class="pport">'+porte.map(function(p){return '<button data-lp="'+E(p)+'">'+E(CORTOP[p]||p)+" <small>"+per[p]+"</small></button>"}).join("")+"</div>";
     if(!tutti.length)h+='<p class="vuoto chiaro">Per ora nessuna ricetta.</p>';
-    var corr="";tutti.forEach(function(r,i){if(r.portata!==corr){corr=r.portata;h+='<h3 class="giorno" id="lp-'+slug(corr)+'">'+E(CORTOP[corr]||corr)+"</h3>"}h+=voce(r,i)})}
-  V.innerHTML=h+PIEDE+"</div>";var Pg=V.querySelector(".pagina");legaLuoghi(Pg,function(){});legaProdotti(Pg);
+    var corr="",pezzi=[];tutti.forEach(function(r,i){if(r.portata!==corr){corr=r.portata;pezzi.push('<h3 class="giorno" id="lp-'+slug(corr)+'">'+E(CORTOP[corr]||corr)+"</h3>")}pezzi.push(voce(r,i))})}
+  V.innerHTML=h+"</div>";var Pg=V.querySelector(".pagina");if(pezzi&&pezzi.length)aLotti(Pg,pezzi,PIEDE);else Pg.insertAdjacentHTML("beforeend",PIEDE);legaLuoghi(Pg,function(){});legaProdotti(Pg);
   Pg.querySelectorAll("[data-lt]").forEach(function(b){b.onclick=function(){stato.ltab=b.dataset.lt;var y=Pg.querySelector(".ptabs").offsetTop;vistaLuogo();var P2=$("vista").querySelector(".pagina");P2.scrollTop=Math.min(P2.scrollTop||y,y)}});
-  Pg.querySelectorAll("[data-lp]").forEach(function(b){b.onclick=function(){var t=$("lp-"+slug(b.dataset.lp));if(t)Pg.scrollTo({top:t.offsetTop-60,behavior:"smooth"})}});
-  $("lind").onclick=esci;$("lscorri").onclick=function(){vistaScorri(tutti,0)};
+  Pg.querySelectorAll("[data-lp]").forEach(function(b){b.onclick=function(){var t=$("lp-"+slug(b.dataset.lp));if(!t&&pezzi){Pg.querySelectorAll(".altri").forEach(function(x){x.remove()});var j=pezzi.findIndex(function(x){return x.indexOf('id="lp-'+slug(b.dataset.lp)+'"')>=0});if(j>=0){Pg.insertAdjacentHTML("beforeend",pezzi.slice(Pg.querySelectorAll(".voce,.giorno").length).join("")+PIEDE);pezzi=null;t=$("lp-"+slug(b.dataset.lp))}}if(t)Pg.scrollTo({top:t.offsetTop-60,behavior:"smooth"})}});
+  $("lind").onclick=function(){esci()};$("lscorri").onclick=function(){vistaScorri(tutti,0)};
   if($("lmappa"))$("lmappa").onclick=function(){if(tutti[0])mostraSuMappa(tutti[0])};
   $("linvia").onclick=function(){var t="Le ricette di "+nome+" su Ach's Dishes",u="https://achdishes.com/";if(navigator.share)navigator.share({title:nome,text:t,url:u}).catch(function(){});else copia(t+" "+u,this)};
   V.querySelector(".pagina").addEventListener("click",function(ev){var a=ev.target.closest(".voce");if(!a)return;var x=tutti[+a.dataset.i];
@@ -5781,7 +5852,7 @@ function vistaRicetta(){
    '<div id="ospite"></div>'+PIEDE);
   if(prendiMain($("ospite"))&&typeof viewRicetta==="function")viewRicetta(r.id);
   V.scrollTop=0;
-  $("lind").onclick=esci;$("lmappa").onclick=function(){mostraSuMappa(r)};
+  $("lind").onclick=function(){esci()};$("lmappa").onclick=function(){mostraSuMappa(r)};
   $("linvia").onclick=function(){condividi(r,this)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
   if(eSalvata(r))$("lsalva").classList.add("on");
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
@@ -5872,11 +5943,10 @@ function vistaProdotto(){
     '<div class="pazioni">'+(rs.length?'<button class="ppr" id="pscorri"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'+(rs.length===1?"Apri la ricetta":"Scorri le "+rs.length+" ricette")+"</button>":"")+'<button id="pinvia">↗ Invia</button>'+(info?'<a href="'+E(info)+'" target="_blank" rel="noopener" title="'+E(infoL)+'">ℹ Disciplinare</a>':"")+'<a href="https://achdishes.com/#prodotto-'+E(p.id)+'" target="_blank" rel="noopener">Sul sito</a></div></div>';
   if(vicini.length)h+='<div class="clr"><span class="clt">🧀 Altri prodotti del territorio</span></div><div class="prow">'+vicini.map(tesseraProd).join("")+"</div>";
   h+='<h3 class="ltit">'+(rs.length?rs.length+(rs.length===1?" ricetta":" ricette")+" con "+E(p.n):"Per ora nessuna ricetta con "+E(p.n))+"</h3>";
-  rs.forEach(function(r,i){h+=voce(r,i)});
-  if(rs.length)h+=fondoLuoghi(rs,LIVR,"","ricette").replace("Le stesse","Le");
-  V.innerHTML=h+PIEDE+"</div>";var Pg=V.querySelector(".pagina");
+  V.innerHTML=h+"</div>";var Pg=V.querySelector(".pagina");
+  aLotti(Pg,rs.map(function(r,i){return voce(r,i)}),(rs.length?fondoLuoghi(rs,LIVR,"","ricette").replace("Le stesse","Le"):"")+PIEDE);
   legaLuoghi(Pg,function(g){S.grp=g;DRILL=[];stato.vista="elenco";tutto()});legaProdotti(Pg);
-  $("lind").onclick=function(){if(prima)esci();else{stato.vista="prod";tutto()}};
+  $("lind").onclick=function(){if(PILA.length)esci();else{stato.vista="prod";tutto()}};
   if($("pscorri"))$("pscorri").onclick=function(){vistaScorri(rs,0)};
   $("pinvia").onclick=function(){condividi({_prod:p},this)};
   Pg.addEventListener("click",function(ev){var a_=ev.target.closest(".voce");if(!a_)return;var x=rs[+a_.dataset.i];
@@ -5889,7 +5959,7 @@ function vistaProdotto(){
     apriVoce(rs,+a_.dataset.i)});
   scomparsa(Pg);
 }
-function apriProdotto(id){if(["luogo","ricetta","ingr","prod1"].indexOf(stato.vista)<0)prima=statoCopia();stato.prodotto=id;stato.vista="prod1";tutto()}
+function apriProdotto(id){spingi();stato.prodotto=id;stato.vista="prod1";tutto();cima()}
 /* 3/12 08:00 (Stefano: «la parte degli ingredienti è terribile… un menu in pieno stile TikTok, in chiave moderna»):
    la ricerca per ingredienti ridisegnata da capo, con le regole della guida (IS, ingCounts, ingRes, INGCATS, ING_CAT):
    barra di ricerca grande, Con / Senza, ingredienti scelti in alto, categorie come linguette che scorrono, riquadri grandi
@@ -5929,8 +5999,8 @@ function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div
   var riga=function(nome,f){return '<a class="cred" href="'+E(f.u)+'" target="_blank" rel="noopener"><span class="credf" style="'+stileF(f)+'"></span><span><b>'+E(nome)+"</b><small>"+E(f.a||"autore sconosciuto")+" · "+E(f.l)+"</small></span></a>"};
   Object.keys(FOTOI.i).sort(function(a,b){return a.localeCompare(b,"it")}).forEach(function(n){h+=riga(n,FOTOI.i[n])});
   var P=typeof PRODOTTI!=="undefined"?PRODOTTI:[];P.forEach(function(p){if(FOTOI.p[p.id])h+=riga(p.n,FOTOI.p[p.id])});
-  V.innerHTML=h+"</div>"+PIEDE+"</div>";$("lind").onclick=function(){if(prima)esci();else{stato.vista="elenco";tutto()}}}
-document.addEventListener("click",function(e){var a=e.target.closest("[data-crediti]");if(!a)return;e.preventDefault();if(stato.vista!=="crediti")prima=statoCopia();chiudiScorri();stato.vista="crediti";tutto()});
+  V.innerHTML=h+"</div>"+PIEDE+"</div>";$("lind").onclick=function(){if(PILA.length)esci();else{stato.vista="elenco";tutto()}}}
+document.addEventListener("click",function(e){var a=e.target.closest("[data-crediti]");if(!a)return;e.preventDefault();if(stato.vista!=="crediti")spingi();chiudiScorri();stato.vista="crediti";tutto()});
 function avI(n,cls){var u=fotoI(n);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+' nf">'+icoIngr(n)+"</span>"}
 function avP(p,cls){var u=fotoPr(p);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+' nf">'+icoProd(p)+"</span>"}
 var ingTab=null,ingQ="";
@@ -5961,8 +6031,8 @@ function vistaIngredienti(){
     X.innerHTML=h;X.scrollTop=y;
     var I=$("ixq");I.oninput=function(){ingQ=I.value;disegna()};if(foc){I.focus();I.setSelectionRange(pos,pos)}
     var on=X.querySelector(".ixtabs .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
-    $("ixind").onclick=function(){if(prima)esci();else{stato.vista="elenco";tutto()}};if($("ixazz"))$("ixazz").onclick=function(){IS.con.clear();IS.senza.clear();IS.senzaCat.clear();ingQ="";ingSave();disegna()};
-    $("ixel").onclick=function(){stato.vista="ingrl";tutto()};$("ixsc").onclick=function(){vistaScorri(risultatiIngr(),0)};
+    $("ixind").onclick=function(){if(PILA.length)esci();else{stato.vista="elenco";tutto()}};if($("ixazz"))$("ixazz").onclick=function(){IS.con.clear();IS.senza.clear();IS.senzaCat.clear();ingQ="";ingSave();disegna()};
+    $("ixel").onclick=function(){spingi();stato.vista="ingrl";tutto()};$("ixsc").onclick=function(){vistaScorri(risultatiIngr(),0)};
   }
   X.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
     if(d.iadd){var x=d.iadd;(IS.modo==="con"?IS.con:IS.senza).add(x);(IS.modo==="con"?IS.senza:IS.con).delete(x);ingQ="";ingSave();disegna();return}
@@ -6091,8 +6161,10 @@ function altezzaTestata(){var h=document.querySelector("#sc header");if(h){$("sc
 function avvia(){
   if(typeof ICON!=="undefined")Object.keys(ICON).forEach(function(k){EM[k]=ICON[k]});
   RECIPES.forEach(function(r){PER_ID[r.id]=r;if(PORTATE.indexOf(r.portata)<0&&EXTRA.indexOf(r.portata)<0)EXTRA.push(r.portata)});CORTOP.X="Altre";EM.X="🧺";
-  struttura();caricaFotoI.una=1;caricaFotoI();azzera();setCat(stato.sez);
-  document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();prima=null;stato.vista=b.dataset.v;tutto()}});
+  struttura();caricaFotoI.una=1;caricaFotoI();
+  /* il lavoro pesante della guida (luoghi dei prodotti, cartina) si fa una volta sola, quando la pagina è ferma */
+  var ozio=window.requestIdleCallback||function(f){return setTimeout(f,1200)};ozio(function(){try{prodGeo()}catch(e){}ozio(function(){mappa()})});azzera();setCat(stato.sez);
+  document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
   var foglio=$("foglio");
   $("cittab").onclick=function(){var el=$("elencoCitta");el.innerHTML="";
     var base,sv=new Set(S.reg);S.reg.clear();base={};RECIPES.forEach(function(r){if(passes(r,"geo"))base[r.regione]=(base[r.regione]||0)+1});S.reg=sv;
