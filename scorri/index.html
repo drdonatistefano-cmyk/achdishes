@@ -5233,6 +5233,20 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 #sc .ixpiede b{color:var(--terra)}
 #sc .ixpiede .ixel{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}}
 #sc .ixcerca span svg.lin,#sc .cerca>svg.lin{width:19px;height:19px;color:var(--mute);flex:none}
+/* 3/12 21:13: «Tutta Italia» chiaro, non nero; «Azzera» in testata su ogni pagina */
+#sc .cittab{background:#fff!important;color:var(--terra)!important;border:1px solid var(--terra);font-weight:750;padding:5px 11px;height:32px;box-sizing:border-box}
+#sc .azzfil{display:inline-flex;align-items:center;gap:5px;height:32px;box-sizing:border-box;padding:0 11px 0 9px;border-radius:999px;border:1px solid var(--terra);background:var(--terra);color:#fff;font-size:13px;font-weight:750;white-space:nowrap;flex:none;transition:background .15s,color .15s}
+#sc .azzfil svg.lin{width:15px;height:15px;margin:0;color:currentColor}
+#sc .azzfil b{font-size:11px;font-weight:800;min-width:17px;height:17px;line-height:17px;border-radius:999px;background:#fff;color:var(--terra);text-align:center;padding:0 4px;box-sizing:border-box}
+#sc .azzfil b:empty{display:none}
+#sc .azzfil.vuoto{background:#fff;color:var(--mute);border-color:var(--line);cursor:default}
+@media (max-width:430px){#sc .azzfil span{display:none}#sc .azzfil{padding:0 8px}#sc .riga1{gap:6px}#sc .cittab{max-width:34vw}}
+@media (max-width:430px){#sc .riga1{padding-left:10px;padding-right:10px}#sc .marchio .sig{width:30px;height:30px}#sc .marchio span{font-size:16px!important}#sc .marchio{gap:5px}
+#sc .guide{gap:5px!important}#sc .tondo svg{width:30px!important;height:30px!important}#sc .tondo{font-size:9px!important}
+#sc .azzfil{width:32px;padding:0;justify-content:center;position:relative}#sc .azzfil b{position:absolute;top:-5px;right:-5px;border:1.5px solid #fff;min-width:16px;height:16px;line-height:13px;font-size:10px}
+#sc .cittab{max-width:none;flex:0 1 auto;min-width:0;padding:5px 9px;font-size:12.5px}}
+@media (max-width:430px){#sc .azzfil{margin-top:-12px;overflow:visible}#sc .azzfil::after{content:"Azzera";position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:var(--mute)}
+#sc .cittab{padding:5px 8px}}
 
 </style>
 <script>
@@ -5371,6 +5385,7 @@ function struttura(){
   var root=document.createElement("div");root.id="sc";
   root.innerHTML='<header><div class="riga1"><a class="marchio" href="./" aria-label="Ach\'s Dishes, torna alla guida">'+SIG+'<span>Ach\'s <i>Dishes</i></span></a>'+
    '<button class="cittab" id="cittab" aria-label="Scegli la regione">Tutta Italia ▾</button>'+
+   '<button class="azzfil vuoto" id="azzfil" aria-label="Azzera tutti i filtri"><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.7h3.7"/></svg><span>Azzera</span><b></b></button>'+
    '<nav class="guide" aria-label="Le altre guide di Ach">'+
     '<a class="tondo" data-g="p" href="https://achplaces.com/" title="Ach\'s Places: cosa visitare" aria-label="Ach\'s Places: cosa visitare"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#2f7a5c"/><circle cx="50" cy="50" r="41" fill="none" stroke="#f6efe4" stroke-width="4"/><g transform="translate(24 22) scale(.52)" stroke="#f6efe4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M50 86C50 86 24 58 24 40a26 26 0 0 1 52 0C76 58 50 86 50 86Z"/><circle cx="50" cy="40" r="5" fill="#f6efe4"/></g></svg><span>Places</span></a>'+
     '<a class="tondo" data-g="d" href="https://achdinners.com/" title="Ach\'s Dinners: dove mangiare" aria-label="Ach\'s Dinners: dove mangiare"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#8a6d1f"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f6efe3" stroke-width="1.6"/><circle cx="50" cy="50" r="33" fill="#f6efe3"/><g transform="translate(29 29) scale(.42)" stroke="#8a6d1f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M34 22v18c0 6 4 9 9 9s9-3 9-9V22M43 22v56"/><path d="M66 78V22c-7 6-10 16-10 28h10"/></g></svg><span>Dinners</span></a>'+
@@ -6239,7 +6254,13 @@ function vistaCerca(){
 /* ---------- tutto insieme ---------- */
 function segnaBasso(){document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.classList.toggle("on",b.dataset.v===stato.vista||(stato.vista==="prod1"&&b.dataset.v==="prod")||(stato.vista==="ingrl"&&b.dataset.v==="ingr"))})}
 function elencoCorrente(){if(stato.sez==="P")return prodottiLista().slice().sort(function(a,b){return ORD_REG.indexOf(a.reg)-ORD_REG.indexOf(b.reg)||a.n.localeCompare(b.n,"it")}).map(function(p){return {_prod:p,id:"p:"+p.id}});return lista()}
-function tutto(){var vp=document.querySelector("#sc nav.basso .ixpiede");if(vp)vp.remove();
+/* 3/12 21:13 (Stefano: «un Azzera filtri in ogni pagina, carino»): un solo pulsante in testata, sempre lì, che toglie ogni filtro */
+function quantiFiltri(){var n=nFiltri()+(stato.q?1:0)+IS.con.size+IS.senza.size+IS.senzaCat.size+FP.c.size+FP.t.size+(PX.t?1:0)+(PX.c?1:0)+(PX.q?1:0)+(PX.cr?1:0)+PX.drill.length+DRILL.length;return n}
+function azzeraTutto(){azzera();IS.con.clear();IS.senza.clear();IS.senzaCat.clear();IS.uno=false;try{ingSave()}catch(x){}try{ingQ=""}catch(x){}
+  FP.c.clear();FP.t.clear();PX.t="";PX.c="";PX.q="";PX.cr=false;PX.drill=[];DRILL=[];
+  document.querySelectorAll("#sc .foglio").forEach(function(f){f.hidden=true});tutto()}
+function segnaAzzera(){var b=$("azzfil");if(!b)return;var n=quantiFiltri();b.classList.toggle("vuoto",!n);b.querySelector("b").textContent=n?n:"";b.title=n?"Togli "+n+(n===1?" filtro":" filtri"):"Nessun filtro attivo"}
+function tutto(){var vp=document.querySelector("#sc nav.basso .ixpiede");if(vp)vp.remove();setTimeout(segnaAzzera,0);
   $("cittab").textContent=(S.reg.size===1?REG[[...S.reg][0]].nome:S.reg.size?S.reg.size+" regioni":"Tutta Italia")+" ▾";
   disegnaSezioni();disegnaFiltri();segnaBasso();
   liberaMain();var bb=$("barraB");if(bb)bb.hidden=true;$("sc").classList.remove("giu");
@@ -6267,6 +6288,8 @@ function avvia(){
   var ozio=window.requestIdleCallback||function(f){return setTimeout(f,1200)};ozio(function(){try{prodGeo()}catch(e){}ozio(function(){mappa()})});azzera();setCat(stato.sez);
   document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
   var foglio=$("foglio");
+  $("azzfil").onclick=function(){if(quantiFiltri())azzeraTutto()};
+  document.addEventListener("click",function(){setTimeout(segnaAzzera,0)});document.addEventListener("input",function(){setTimeout(segnaAzzera,0)});
   $("cittab").onclick=function(){var el=$("elencoCitta");el.innerHTML="";
     var base,sv=new Set(S.reg);S.reg.clear();base={};RECIPES.forEach(function(r){if(passes(r,"geo"))base[r.regione]=(base[r.regione]||0)+1});S.reg=sv;
     var tutte=document.createElement("button");tutte.textContent="Tutta Italia";if(!S.reg.size)tutte.className="on";tutte.onclick=function(){foglio.hidden=true;S.reg.clear();S.prov.clear();S.com.clear();tutto()};el.appendChild(tutte);
