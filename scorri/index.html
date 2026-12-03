@@ -4856,7 +4856,7 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 #sc .vtg .giorno{margin:14px 2px 2px;font:800 17px/1.2 var(--sans);color:var(--ink)}
 #sc .vtg .testa{margin:2px 2px 4px}
 /* foto vere degli ingredienti: tondo con la foto al posto dell'icona */
-#sc .ft{background-size:cover!important;background-position:center!important;font-size:0!important}
+#sc .ft{font-size:0!important}
 #sc .ixt .ie.ft{display:block;width:72px;height:72px;border-radius:50%;box-shadow:0 2px 8px rgba(60,30,10,.18)}
 #sc .pcerchio.ft{background-color:#fff}
 #sc .ixt.prt .ie.ft{width:84px;height:84px;border-radius:18px}
@@ -5559,7 +5559,7 @@ function vistaRicetta(){
    (a.length?'<div class="rh-cat">'+a.map(function(y){return '<button data-fl="'+y[0]+"|"+E(y[1])+'">'+E(nomeLuogo(y[0],y[1]))+"</button>"}).join('<i>›</i>')+"</div>":"")+"</div>"+
    '<div class="rh-az">'+tondo("lsalva",IC.cuore,eSalvata(r)?"Salvata":"Salva")+tondo("linvia",IC.invia,"Invia")+tondo("lmappa",IC.mappa,"Mappa")+
    tondo("","<b>W</b>","WhatsApp",wa)+tondo("","<b>i</b>","Sul sito","https://achdishes.com/#ricetta-"+r.id)+"</div></div>"+
-   (ig.length?'<div class="rh-ing">'+ig.map(function(x){var u=fotoI(x);return '<span class="rh-i"><span class="rh-f'+(u?" ft":"")+'"'+(u?" style=\"background-image:url('"+u+"')\"":"")+">"+(u?"":icoIngr(x))+"</span><small>"+E(x)+"</small></span>"}).join("")+"</div>":"")+
+   (ig.length?'<div class="rh-ing">'+ig.map(function(x){var u=fotoI(x);return '<span class="rh-i"><span class="rh-f'+(u?" ft":"")+'"'+(u?' style="'+u+'"':"")+">"+(u?"":icoIngr(x))+"</span><small>"+E(x)+"</small></span>"}).join("")+"</div>":"")+
    '<div id="ospite"></div>'+PIEDE);
   if(prendiMain($("ospite"))&&typeof viewRicetta==="function")viewRicetta(r.id);
   V.scrollTop=0;
@@ -5569,7 +5569,7 @@ function vistaRicetta(){
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
   /* le foto vere anche nella tabella degli ingredienti della guida */
   if(typeof canonIngr==="function")V.querySelectorAll("#ospite li > span:first-child").forEach(function(sp){var c=canonIngr(sp.textContent.trim())||[],u="";
-    for(var k=0;k<c.length&&!u;k++)u=fotoI(c[k]);if(u)sp.insertAdjacentHTML("afterbegin",'<i class="rh-li" style="background-image:url(\''+u+'\')"></i>')});
+    for(var k=0;k<c.length&&!u;k++)u=fotoI(c[k]);if(u)sp.insertAdjacentHTML("afterbegin",'<i class="rh-li" style="'+u+'"></i>')});
 }
 /* 3/12 09:05 (Stefano: «anche la parte dei prodotti va rivista in modo moderno, modello TikTok»): i prodotti della guida
    (PRODOTTI di prodotti_dati.js, con le ricette di prodRicette e i luoghi di pgeo: province, comuni e zone riconosciuti
@@ -5682,18 +5682,20 @@ function icoIngr(x){x=String(x).toLowerCase();for(var i=0;i<ICI.length;i++)if(IC
    scorri_costruisci.py con l'esito dell'officina (lavoro «dishes-foto-ingredienti»); finché manca restano le icone. */
 var FOTOI={i:{},p:{}};
 function caricaFotoI(){try{fetch("scorri/foto-ingr.json").then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.i){FOTOI=d;if(["ingr","prod","prod1","luogo","elenco","ingrl"].indexOf(stato.vista)>=0)tutto()}}).catch(function(){})}catch(e){}}
-function fotoI(n){var f=FOTOI.i[n];if(!f){var w=String(n).split(/\s+/);for(var j=w.length-1;j>=1&&!f;j--)f=FOTOI.i[w.slice(0,j).join(" ")]}return f?"scorri/fi/"+f.k+".jpg":""}
-function fotoPr(p){var f=FOTOI.p[p.id];return f?"scorri/fi/"+f.k+".jpg":(FOTOI.i[String(p.n).toLowerCase()]?fotoI(String(p.n).toLowerCase()):"")}
+/* le foto stanno in fogli da 16 × 16 (scorri/fs/sN.jpg): una sola richiesta per 256 foto; f.s è il foglio, f.p il posto */
+function stileF(f){if(!f)return "";var c=f.p%16,r=Math.floor(f.p/16);return "background-image:url(scorri/fs/s"+f.s+".jpg);background-size:1600% 1600%;background-position:"+(c/15*100).toFixed(3)+"% "+(r/15*100).toFixed(3)+"%;background-repeat:no-repeat"}
+function fotoI(n){var f=FOTOI.i[n];if(!f){var w=String(n).split(/\s+/);for(var j=w.length-1;j>=1&&!f;j--)f=FOTOI.i[w.slice(0,j).join(" ")]}return stileF(f)}
+function fotoPr(p){var f=FOTOI.p[p.id];return f?stileF(f):fotoI(String(p.n).toLowerCase())}
 /* i crediti delle foto (CC BY e CC BY-SA li chiedono): autore, licenza e pagina del file su Commons */
 function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro">‹</button><h2>Foto: autori e licenze</h2></div>'+
   '<p class="ixaiuto">Le foto degli ingredienti e dei prodotti vengono da Wikipedia e Wikimedia Commons, con licenza libera. Ecco chi le ha scattate.</p><div class="credl">';
-  var riga=function(nome,f){return '<a class="cred" href="'+E(f.u)+'" target="_blank" rel="noopener"><span class="credf" style="background-image:url(\'scorri/fi/'+f.k+'.jpg\')"></span><span><b>'+E(nome)+"</b><small>"+E(f.a||"autore sconosciuto")+" · "+E(f.l)+"</small></span></a>"};
+  var riga=function(nome,f){return '<a class="cred" href="'+E(f.u)+'" target="_blank" rel="noopener"><span class="credf" style="'+stileF(f)+'"></span><span><b>'+E(nome)+"</b><small>"+E(f.a||"autore sconosciuto")+" · "+E(f.l)+"</small></span></a>"};
   Object.keys(FOTOI.i).sort(function(a,b){return a.localeCompare(b,"it")}).forEach(function(n){h+=riga(n,FOTOI.i[n])});
   var P=typeof PRODOTTI!=="undefined"?PRODOTTI:[];P.forEach(function(p){if(FOTOI.p[p.id])h+=riga(p.n,FOTOI.p[p.id])});
   V.innerHTML=h+"</div>"+PIEDE+"</div>";$("lind").onclick=function(){if(prima)esci();else{stato.vista="elenco";tutto()}}}
 document.addEventListener("click",function(e){var a=e.target.closest("[data-crediti]");if(!a)return;e.preventDefault();if(stato.vista!=="crediti")prima=statoCopia();chiudiScorri();stato.vista="crediti";tutto()});
-function avI(n,cls){var u=fotoI(n);return u?'<span class="'+cls+' ft" style="background-image:url(\''+u+'\')"></span>':'<span class="'+cls+'">'+icoIngr(n)+"</span>"}
-function avP(p,cls){var u=fotoPr(p);return u?'<span class="'+cls+' ft" style="background-image:url(\''+u+'\')"></span>':'<span class="'+cls+'">'+icoProd(p)+"</span>"}
+function avI(n,cls){var u=fotoI(n);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+'">'+icoIngr(n)+"</span>"}
+function avP(p,cls){var u=fotoPr(p);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+'">'+icoProd(p)+"</span>"}
 var ingTab=null,ingQ="";
 function vistaIngredienti(){
   var V=$("vista");V.innerHTML='<div class="ingx" id="ingx"></div>';var X=$("ingx");
