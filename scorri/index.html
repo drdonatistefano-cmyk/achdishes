@@ -5194,6 +5194,27 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 @media (min-width:1100px){#sc nav.basso .ixpiede{position:static;width:auto;margin:14px 2px 0;top:auto;left:auto}}
 #sc .filtrif .fchips .chip{white-space:normal!important;line-height:1.2;padding:8px 9px 8px 12px!important}
 #sc .filtrif .fchips .chip small{flex:none}
+/* 3/12 20:49: luoghi a riquadri con icone a linea */
+#sc .terr .lth{display:flex;align-items:center;gap:8px;font:800 16px/1.2 var(--sans);color:var(--ink);margin:18px 2px 10px}
+#sc .terr .lth svg.lin{width:20px;height:20px;margin:0;color:var(--terra)}#sc .terr .lth small{color:var(--mute);font-weight:700;font-size:13px}
+#sc .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:700px){#sc .lgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){#sc .lgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
+#sc .ltile{display:flex;flex-direction:column;text-align:left;background:linear-gradient(165deg,#fbefe6,#f1dccb);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0 0 9px;box-shadow:var(--shadow);min-width:0}
+#sc .ltile .agf{height:88px;padding:6px}
+@media (min-width:1100px){#sc .ltile .agf{height:120px}}
+#sc .ltile .lti{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--terra);padding:0 9px}
+#sc .ltile .lti svg.lin{width:13px;height:13px;margin:0}
+#sc .ltile>b{font:800 14px/1.2 var(--sans);color:var(--ink);padding:2px 9px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sc .ltile>small{font-size:11.5px;color:var(--mute);font-weight:700;padding:1px 9px 0}
+#sc .lpiu{font-size:13px;color:var(--mute);margin:8px 2px}
+#sc .pav i svg.lin{width:18px;height:18px;margin:0;color:var(--terra)}
+#sc .catS svg.lin,#sc .pentra svg.lin{width:15px;height:15px;margin:0 3px 0 0;vertical-align:-3px}
+#sc .pentra>span:first-child svg.lin{width:26px;height:26px;color:#fff}
+#sc .ltile .agf{flex:none!important;height:84px!important;min-height:0}
+@media (min-width:1100px){#sc .ltile .agf{height:110px!important}}
+#sc .ltile .agf svg{width:100%;height:100%}
+#sc .terr .lth:first-child{margin-top:8px}
 
 </style>
 <script>
@@ -5507,7 +5528,14 @@ function anelli(x){var p=x._prod,a=[];
   if(p){(p.gc||[]).slice(0,2).forEach(function(k){a.push(["comune",k])});(p.gz||[]).slice(0,2).forEach(function(k){a.push(["zona",k])});(p.gv||[]).slice(0,3).forEach(function(k){a.push(["provincia",k])});if(p.reg)a.push(["regione",p.reg])}
   else{if(x.comune)a.push(["comune",x.comune]);(x.zone||[]).slice(0,2).forEach(function(k){a.push(["zona",k])});if(x.provincia)a.push(["provincia",x.provincia]);if(x.regione)a.push(["regione",x.regione])}
   return a.filter(function(y){return nomeLuogo(y[0],y[1])})}
-var ICL={comune:"🏘️",zona:"🍇",provincia:"🏛️",regione:"🗺️"};
+/* 3/12 20:49 (Stefano: «iconcine belle stilizzate»): i luoghi con icone a linea, non emoji */
+var ICL=(function(){var g=function(d){return '<svg class="lin" viewBox="0 0 24 24" aria-hidden="true">'+d+"</svg>"};return {
+ comune:g('<path d="M4 20V10l5-4 5 4v10M14 20v-7l3-2.5 3 2.5v7M3 20h18M8 20v-4h2v4"/>'),
+ zona:g('<path d="M3 18c3-6 6-9 9-9s6 3 9 9"/><path d="M7 18c2-3 3.5-4.5 5-4.5s3 1.5 5 4.5"/><circle cx="17" cy="6" r="2"/>'),
+ provincia:g('<path d="M4 9h16L12 4zM6 9v8M10 9v8M14 9v8M18 9v8M3 20h18M4 17h16"/>'),
+ regione:g('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+ su:g('<path d="M12 19V5M6 11l6-6 6 6"/>'),giu:g('<path d="M12 5v14M6 13l6 6 6-6"/>'),prod:g('<path d="M3 14l9-9 9 9-2 2-7-6-7 6z"/><path d="M6 13v7h12v-7"/>')}})();
+function ricLuogo(t,k){return RECIPES.filter(function(r){return t==="comune"?r.comune===k:t==="provincia"?r.provincia===k:t==="zona"?(r.zone||[]).indexOf(k)>=0:r.regione===k})}
 function catena(x){var a=anelli(x);if(a.length<2)return "";return '<div class="catS">'+a.map(function(y){return '<button data-fl="'+y[0]+"|"+E(y[1])+'">'+ICL[y[0]]+" "+E(nomeLuogo(y[0],y[1]))+"</button>"}).join("")+"</div>"}
 var BANALI=/^(sale|sale fino|sale grosso|pepe|acqua|acqua tiepida|acqua calda|acqua fredda|olio di semi)$/;
 function ingOrdine(r){var o=[];(r.ingredienti||[]).forEach(function(x){(typeof canonIngr==="function"?canonIngr(x.nome):[x.nome]).forEach(function(c){if(o.indexOf(c)<0)o.push(c)})});
@@ -5795,14 +5823,17 @@ function territorio(L,tutti,senzaProd){var su=[],giu=[],t1="",t2="";
     t2="I comuni della zona";giu=lista("comune",conta(function(r){return (r.zone||[]).indexOf(L.id)>=0?[r.comune]:[]}))}
   else if(L.tipo==="regione"){t2="Province e zone della regione";
     giu=lista("provincia",conta(function(r){return r.regione===L.id?[r.provincia]:[]})).concat(lista("zona",conta(function(r){return r.regione===L.id?(r.zone||[]):[]})))}
-  var btn=function(y){return '<button class="cl" data-fl="'+y[0]+"|"+E(y[1])+'">'+ICL[y[0]]+" "+E(nomeLuogo(y[0],y[1]))+(y[2]?" <small>"+y[2]+"</small>":"")+"</button>"};
+  /* 3/12 20:49: riquadri con la cartina del luogo e l'icona a linea, in griglia (non più pillole con le emoji) */
+  var TIPO={comune:"Comune",zona:"Zona",provincia:"Provincia",regione:"Regione"};
+  var tile=function(y){var rs=ricLuogo(y[0],y[1]),n=y[2]!=null&&y[2]!==0?y[2]:rs.length;
+    return '<button class="ltile" data-fl="'+y[0]+"|"+E(y[1])+'"><span class="agf">'+puntini(rs)+'</span><span class="lti">'+ICL[y[0]]+E(TIPO[y[0]])+"</span><b>"+E(nomeLuogo(y[0],y[1]))+"</b><small>"+n+(n===1?" ricetta":" ricette")+"</small></button>"};
   su=su.filter(function(y){return nomeLuogo(y[0],y[1])});
   var h='<section class="terr">';
-  if(su.length)h+='<div class="clr"><span class="clt">⬆️ Fa parte di</span>'+su.map(btn).join("")+"</div>";
-  if(giu.length)h+='<div class="clr"><span class="clt">⬇️ '+t2+" <small>"+giu.length+"</small></span>"+giu.slice(0,24).map(btn).join("")+(giu.length>24?'<span class="clp">+'+(giu.length-24)+"</span>":"")+"</div>";
+  if(su.length)h+='<h5 class="lth">'+ICL.su+"Fa parte di</h5><div class=\"lgrid\">"+su.map(tile).join("")+"</div>";
+  if(giu.length)h+='<h5 class="lth">'+ICL.giu+E(t2)+" <small>"+giu.length+'</small></h5><div class="lgrid">'+giu.slice(0,30).map(tile).join("")+"</div>"+(giu.length>30?'<p class="lpiu">e altri '+(giu.length-30)+"</p>":"");
   var pr_=senzaProd?[]:prodottiDelLuogo(L),tq="di qui";
   if(!senzaProd&&!pr_.length&&L.tipo!=="regione"){var rg=L.tipo==="comune"?(PROV[COM[L.id].prov]||{}).reg:L.tipo==="provincia"?PROV[L.id].reg:(PROV[((ZON[L.id]||{}).prov||[])[0]]||{}).reg;if(rg){pr_=prodottiDelLuogo({tipo:"regione",id:rg});tq="della regione"}}
-  if(pr_.length)h+='<div class="clr"><span class="clt">🧀 Prodotti tutelati '+tq+' <small>'+pr_.length+'</small></span></div><div class="prow">'+pr_.slice(0,30).map(tesseraProd).join("")+"</div>";
+  if(pr_.length)h+='<h5 class="lth">'+ICL.prod+"Prodotti tutelati "+tq+' <small>'+pr_.length+'</small></h5><div class="prow">'+pr_.slice(0,30).map(tesseraProd).join("")+"</div>";
   return h+"</section>"}
 function vistaLuogo(){
   var L=stato.luogo,V=$("vista"),tutti,tipo,nome,dove="",chiave="",colore;
