@@ -5151,6 +5151,14 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 #sc .fltile.tutti{background:var(--terra);border-color:var(--terra)}#sc .fltile.tutti .agf{display:flex;align-items:center;justify-content:center}
 #sc .fltile.tutti .agf b{font:800 38px/1 var(--sans);color:#fff}#sc .fltile.tutti>b,#sc .fltile.tutti>small{color:#fff}
 @media (min-width:1100px){#sc .fltile{width:168px}#sc .fltile .agf{height:140px}}
+/* 3/12 19:57 (Stefano: «tondi tutti alla stessa distanza»): riquadri a griglia fissa: tondo, due righe di nome, numero */
+#sc .ixgrid .ixt{display:grid!important;grid-template-rows:auto 2.5em auto;justify-items:center;align-content:start;row-gap:8px;aspect-ratio:auto;height:auto;padding:14px 6px 12px}
+#sc .ixgrid .ixt b{min-height:0;height:2.5em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:start}
+#sc .ixgrid .ixt small{align-self:end}
+#sc .ixgrid .ixt.prt{grid-template-rows:auto 2.5em auto auto;padding-top:26px}
+#sc .ixrig{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#sc .ixrig .ixmodo{margin:0}
+#sc .ixuno button.on{color:var(--ink)!important}
 
 </style>
 <script>
@@ -5587,7 +5595,7 @@ function voceProdotto(p,i){var c=colV("--prodotti");
     '<p class="vd">'+E(p.d||"")+'</p><div class="vazioni"><button class="va invia" aria-label="Invia">'+IC.invia+'</button><a class="va scheda" href="https://achdishes.com/#prodotto-'+E(p.id)+'" target="_blank" rel="noopener" aria-label="Scheda sul sito">i</a><button class="va link apri">Ricette ›</button></div></div></article>'}
 var PIEDE='<footer class="piede">Ricette tradizionali raccolte da fonti pubblicate: dosi, tempi e varianti cambiano da famiglia a famiglia. Prototipo dello scorrimento, non ancora pubblicato.<span class="legale"><a href="#" data-crediti="1">Foto: autori e licenze</a> · <a href="./">La guida classica</a> · <a href="https://achplaces.com/">Places</a> · <a href="https://achdinners.com/">Dinners</a> · <a href="https://achevents.com/">Events</a></span></footer>';
 function testo(l,salv){var n=l.length;if(salv)return "<b>"+n+"</b> salvate";
-  if(stato.vista==="ingrl")return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+" con questi ingredienti";
+  if(stato.vista==="ingrl")return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+(IS.uno&&IS.con.size>1?" con almeno uno di questi ingredienti":" con questi ingredienti")+(DRILL.length?" a "+E(DRILL.map(function(d){return d.n}).join(" › ")):"");
   if(stato.sez==="P")return "<b>"+n.toLocaleString("it-IT")+"</b> prodotti"+(S.reg.size?" · "+[...S.reg].map(function(k){return REG[k].nome}).join(", "):"");
   return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+" · "+E(stato.sez?CORTOP[stato.sez]:"tutte le portate")+(S.reg.size?" · "+E([...S.reg].map(function(k){return REG[k].nome}).join(", ")):"")+(nFiltri()?" · "+nFiltri()+" filtri":"")}
 /* aggregatore della guida (AGLIV, aggStep, K, gName, NOMI): Ricette · Comuni · Province · Zone · Regioni · Aree, con la discesa */
@@ -5657,10 +5665,11 @@ function fondoLuoghi(l,liv,cur,cosa){if(!l.length)return "";var T=topLuoghi(l),G
 function legaLuoghi(P,fg){if(!P)return;P.addEventListener("click",function(e){var t=e.target.closest("[data-flt]");if(t&&P.contains(t)){e.stopPropagation();var S_=t.closest(".fondoL2");
     S_.querySelectorAll("[data-flt]").forEach(function(x){x.classList.toggle("on",x===t)});S_.querySelectorAll("[data-flr]").forEach(function(x){x.hidden=x.dataset.flr!==t.dataset.flt});return}
   var b=e.target.closest("[data-fl],[data-fg]");if(!b||!P.contains(b))return;e.stopPropagation();
+  if(b.dataset.fl&&stato.vista==="ingrl"){var w=b.dataset.fl.split("|"),g={comune:"c",provincia:"v",zona:"z",regione:"r"}[w[0]];S.grp="p";DRILL=[{g:g,k:w[1],n:nomeLuogo(w[0],w[1])}];tutto();cima();return}
   if(b.dataset.fg){fg(b.dataset.fg);return}var v=b.dataset.fl.split("|");chiudiScorri();apriLuogo({tipo:v[0],id:v[1]})},true)}
 function vistaElenco(lAll,salv){
   var V=$("vista"),B=$("barraB");
-  var LL=salv?{l:lAll,liv:"p"}:livello(lAll),l=LL.l;
+  var LL=salv?{l:lAll,liv:"p"}:livello(lAll),l=LL.l;if(stato.vista==="ingrl")LL.liv="p";   /* negli ingredienti un luogo stringe l'elenco, non lo raggruppa */
   if(B){B.hidden=false;barra(l,salv?lAll:null);$("bbS").onclick=function(){vistaScorri(l,0)};$("bbF").onclick=apriFiltri;if(salv)$("bbSeg").innerHTML=""}
   var fgR=function(g){S.grp=g;DRILL=[];tutto();var P=$("vista").querySelector(".pagina");if(P)P.scrollTop=0};
   if(!lAll.length){V.innerHTML='<div class="pagina"><div class="vuoto chiaro">'+(salv?"Niente di salvato.<br>Tocca il cuore su una ricetta per ritrovarla qui.":"Nessuna ricetta con questi filtri.")+(salv?"":'<button id="vuotoTutto">Togli i filtri</button>')+"</div></div>";
@@ -6007,7 +6016,7 @@ var ingTab=null,ingQ="";
 function vistaIngredienti(){
   var V=$("vista");V.innerHTML='<div class="ingx" id="ingx"></div>';var X=$("ingx");
   function disegna(){
-    var cnt=typeof ingCounts==="function"?ingCounts():{},att=IS.con.size>0,res=att?ingRes():null,n=res?res.length:RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)}).length;
+    var cnt=typeof ingCounts==="function"?ingCounts():{},att=IS.con.size>0,res=att?(IS.uno&&IS.con.size>1?ingUno():ingRes()):null,n=res?res.length:RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)}).length;
     var libero=function(x){return !IS.con.has(x)&&!IS.senza.has(x)};
     var tabs=INGCATS.map(function(k){return [k[0],k[1],k[2].split(/[,:]/)[0],Object.keys(cnt).filter(function(x){return (ING_CAT[x]||"altro")===k[0]&&libero(x)})]}).filter(function(t){return t[3].length||IS.senzaCat.has(t[0])});
     if(!ingTab||!tabs.some(function(t){return t[0]===ingTab}))ingTab=tabs.length?tabs[0][0]:"verdure";
@@ -6020,7 +6029,7 @@ function vistaIngredienti(){
       [...IS.senzaCat].map(function(k){var c=INGCATS.find(function(z){return z[0]===k})||[k,"",k];return '<button class="isel sen" data-idelc="'+k+'">🚫 '+c[1]+" "+E(c[2].split(/[,:]/)[0])+" <i>✕</i></button>"}).join("");
     var h='<div class="ixtesta"><button class="ixind" id="ixind" aria-label="Indietro">‹</button><h2>Ingredienti</h2>'+(sel?'<button class="ixazz" id="ixazz">Azzera</button>':"")+"</div>"+
       '<label class="ixcerca"><span>🔎</span><input id="ixq" type="search" autocomplete="off" placeholder="'+(IS.modo==="con"?"Cosa hai in casa? pomodoro, ceci…":"Cosa non vuoi? aglio, latte…")+'" value="'+E(ingQ)+'"></label>'+
-      '<div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">✓ Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">🚫 Senza</button></div>'+
+      '<div class="ixrig"><div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">✓ Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">🚫 Senza</button></div>'+(IS.con.size>1?'<div class="ixmodo ixuno"><button data-iuno="0" class="'+(!IS.uno?"on":"")+'">Tutti insieme</button><button data-iuno="1" class="'+(IS.uno?"on":"")+'">Almeno uno</button></div>':"")+"</div>"+
       (sel?'<div class="ixsel">'+sel+"</div>":'<p class="ixaiuto">Tocca gli ingredienti che hai: restano le ricette che li contengono <b>tutti</b>. Con «Senza» togli quelli che non vuoi.</p>')+
       (q.length<2?'<div class="ixtabs">'+tabs.map(function(t){var pf=t[3].slice().sort(function(a,b){return (cnt[b]||0)-(cnt[a]||0)}).map(fotoI).filter(Boolean)[0];return '<button data-itab="'+t[0]+'" class="tf '+(t[0]===ingTab?"on":"")+'">'+(pf?'<span class="tfi" style="'+pf+'"></span>':"<span>"+t[1]+"</span>")+E(t[2])+"</button>"}).join("")+"</div>":'<div class="ixtit">Risultati per «'+E(ingQ)+'»</div>')+
       (senzaTab?'<button class="ixcat on" data-idelc="'+ingTab+'">✓ Esclusa tutta la categoria · rimettila</button>':
@@ -6032,7 +6041,7 @@ function vistaIngredienti(){
     var I=$("ixq");I.oninput=function(){ingQ=I.value;disegna()};if(foc){I.focus();I.setSelectionRange(pos,pos)}
     var on=X.querySelector(".ixtabs .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
     $("ixind").onclick=function(){if(PILA.length)esci();else{stato.vista="elenco";tutto()}};if($("ixazz"))$("ixazz").onclick=function(){IS.con.clear();IS.senza.clear();IS.senzaCat.clear();ingQ="";ingSave();disegna()};
-    $("ixel").onclick=function(){spingi();stato.vista="ingrl";tutto()};$("ixsc").onclick=function(){vistaScorri(risultatiIngr(),0)};
+    $("ixel").onclick=function(){spingi();S.grp="p";DRILL=[];stato.vista="ingrl";tutto();cima()};$("ixsc").onclick=function(){vistaScorri(risultatiIngr(),0)};
   }
   X.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
     if(d.iadd){var x=d.iadd;(IS.modo==="con"?IS.con:IS.senza).add(x);(IS.modo==="con"?IS.senza:IS.con).delete(x);ingQ="";ingSave();disegna();return}
@@ -6040,10 +6049,12 @@ function vistaIngredienti(){
     if(d.idelc){IS.senzaCat.delete(d.idelc);ingSave();disegna();return}
     if(d.icat){IS.senzaCat.add(d.icat);[...IS.con].forEach(function(x){if((ING_CAT[x]||"altro")===d.icat)IS.con.delete(x)});ingSave();disegna();return}
     if(d.imodo){IS.modo=d.imodo;disegna();return}
+    if(d.iuno!==undefined){IS.uno=d.iuno==="1";disegna();return}
     if(d.itab){ingTab=d.itab;disegna();X.querySelector(".ixgrid")&&X.querySelector(".ixtabs").scrollIntoView({block:"nearest"})}};
   disegna();
 }
-function risultatiIngr(){var l=IS.con.size?ingRes():RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)});
+function ingUno(){return RECIPES.filter(function(r){return !r.bozza&&[...IS.con].some(function(c){return r.ingC.has(c)})&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)})}
+function risultatiIngr(){var l=IS.con.size?(IS.uno&&IS.con.size>1?ingUno():ingRes()):RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)});
   return l.slice().sort(function(a,b){return ORD_REG.indexOf(a.regione)-ORD_REG.indexOf(b.regione)||a.nome.localeCompare(b.nome,"it")})}
 function testaIngr(){return '<div class="ixfasc"><button class="ixmod" id="ixmod">✎ Ingredienti</button>'+[...IS.con].map(function(x){return '<span class="isel con">'+icoIngr(x)+" "+E(x)+"</span>"}).join("")+[...IS.senza].map(function(x){return '<span class="isel sen">🚫 '+E(x)+"</span>"}).join("")+"</div>"}
 /* ---------- Luoghi: le regioni e, dentro, i comuni con le loro ricette ---------- */
@@ -6147,7 +6158,7 @@ function tutto(){
   if(stato.vista==="ricetta")return vistaRicetta();
   if(stato.vista==="crediti")return vistaCrediti();
   if(stato.vista==="ingr")return vistaIngredienti();
-  if(stato.vista==="ingrl"){vistaElenco(risultatiIngr());var bq=$("barraB");if(bq)bq.hidden=true;var Pg=$("vista").querySelector(".pagina");if(Pg){Pg.insertAdjacentHTML("afterbegin",testaIngr());$("ixmod").onclick=function(){stato.vista="ingr";tutto()}}return}
+  if(stato.vista==="ingrl"){vistaElenco(risultatiIngr());var bq=$("barraB");if(bq)bq.hidden=true;var Pg=$("vista").querySelector(".pagina");if(Pg){Pg.insertAdjacentHTML("afterbegin",testaIngr());$("ixmod").onclick=function(){if(PILA.length)esci();else{stato.vista="ingr";tutto()}}}return}
   if(stato.vista==="prod")return vistaProdotti();
   if(stato.vista==="prod1")return vistaProdotto();
   if(stato.vista==="luogo")return vistaLuogo();
