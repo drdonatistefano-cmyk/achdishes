@@ -5575,7 +5575,8 @@ function ingOrdine(r){var o=[];(r.ingredienti||[]).forEach(function(x){(typeof c
   if(!o.length)o=[...(r.ingC||[])];var b=o.filter(function(x){return !BANALI.test(x)});return b.length?b:o}
 function ingPrincipali(r){return ingOrdine(r).slice(0,6)}
 /* il tasto «Foto»: le foto della pietanza sul web (Google Immagini), per vedere subito com'è (Stefano 3/12 18:57) */
-function fotoURL(r){var L=luogoR(r);return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(r.nome+" "+(L.comune||L.reg||""))}
+/* 3/12 21:25 (confronto vecchio/nuovo): lo stesso link «Foto» della guida classica */
+function fotoURL(r){if(typeof fotoUrl==="function")return fotoUrl(r);var L=luogoR(r);return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(r.nome+" ricetta tradizionale")}
 var IC_LIB='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>';
 var IC_FOTO='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 function carta(r){
@@ -5971,7 +5972,7 @@ function vistaRicetta(){
   /* «Della stessa zona» e «Altre versioni»: riquadri come l'elenco */
   V.querySelectorAll("#ospite h2").forEach(function(h2){if(!/stessa zona|altre versioni|varianti/i.test(h2.textContent))return;var g=h2.nextElementSibling;if(!g)return;
     var ids=[...g.querySelectorAll('a[href^="#ricetta-"]')].map(function(x){return x.getAttribute("href").slice(9)}),rs=ids.map(function(x){return PER_ID[x]}).filter(Boolean);
-    if(!rs.length)return;var d=document.createElement("div");d.className="rrel";d.innerHTML=rs.map(function(x,i){return voce(x,i)}).join("");g.replaceWith(d);h2.classList.add("rrelh");
+    if(!rs.length)return;var d=document.createElement("div");d.className="rrel";d.innerHTML=rs.map(function(x,i){return voce(x,i)}).join("");d.querySelectorAll(".voce").forEach(function(v){v.dataset.rid=rs[+v.dataset.i].id});g.replaceWith(d);h2.classList.add("rrelh");
     d.addEventListener("click",function(ev){var a_=ev.target.closest(".voce");if(!a_)return;var x=rs[+a_.dataset.i];ev.preventDefault();ev.stopPropagation();
       if(ev.target.closest(".salva")){ev.target.closest(".salva").classList.toggle("salvato",alternaS(x));return}
       if(ev.target.closest("a")){window.open(ev.target.closest("a").href,"_blank","noopener");return}apriRicetta(x)},true)});
@@ -6113,7 +6114,7 @@ function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div
 document.addEventListener("click",function(e){var a=e.target.closest("[data-crediti]");if(!a)return;e.preventDefault();if(stato.vista!=="crediti")spingi();chiudiScorri();stato.vista="crediti";tutto()});
 function avI(n,cls){var u=fotoI(n);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+' nf">'+icoIngr(n)+"</span>"}
 function avP(p,cls){var u=fotoPr(p);return u?'<span class="'+cls+' ft" style="'+u+'"></span>':'<span class="'+cls+' nf">'+icoProd(p)+"</span>"}
-var ingTab=null,ingQ="";
+var ingTab=null,ingQ="",ING_TUTTI={};
 function vistaIngredienti(){
   var V=$("vista");V.innerHTML='<div class="ingx" id="ingx"></div>';var X=$("ingx");
   function disegna(){
@@ -6123,7 +6124,8 @@ function vistaIngredienti(){
     if(!ingTab||!tabs.some(function(t){return t[0]===ingTab}))ingTab=tabs.length?tabs[0][0]:"verdure";
     var q=pianoT(ingQ),voci;
     if(q.length>=2)voci=Object.keys(cnt).filter(function(x){return libero(x)&&pianoT(x).indexOf(q)>=0}).sort(function(a,b){return (pianoT(a).indexOf(q)===0?0:1)-(pianoT(b).indexOf(q)===0?0:1)||cnt[b]-cnt[a]}).slice(0,60);
-    else voci=((tabs.find(function(t){return t[0]===ingTab})||[0,0,0,[]])[3]).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,90);
+    /* 3/12 21:25 (confronto con la guida classica: là ogni gruppo mostra tutti gli ingredienti): i primi 90, poi «Mostra tutti» */
+    else{var tuttiV=((tabs.find(function(t){return t[0]===ingTab})||[0,0,0,[]])[3]).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b,"it")});voci=ING_TUTTI[ingTab]?tuttiV:tuttiV.slice(0,90);var restanti=tuttiV.length-voci.length}
     var senzaTab=IS.senzaCat.has(ingTab)&&q.length<2;
     var sel=[...IS.con].map(function(x){return '<button class="isel con" data-idel="'+E(x)+'">'+avI(x,"isf")+E(x)+ISX+"</button>"}).join("")+
       [...IS.senza].map(function(x){return '<button class="isel sen" data-idel="'+E(x)+'">'+avI(x,"isf")+"senza "+E(x)+ISX+"</button>"}).join("")+
@@ -6135,6 +6137,7 @@ function vistaIngredienti(){
       (q.length<2?'<div class="ixtabs">'+tabs.map(function(t){var pf=t[3].slice().sort(function(a,b){return (cnt[b]||0)-(cnt[a]||0)}).map(fotoI).filter(Boolean)[0];return '<button data-itab="'+t[0]+'" class="tf '+(t[0]===ingTab?"on":"")+'">'+(pf?'<span class="tfi" style="'+pf+'"></span>':"<span>"+t[1]+"</span>")+E(t[2])+"</button>"}).join("")+"</div>":'<div class="ixtit">Risultati per «'+E(ingQ)+'»</div>')+
       (senzaTab?'<button class="ixcat on" data-idelc="'+ingTab+'">✓ Esclusa tutta la categoria · rimettila</button>':
       '<div class="ixgrid">'+voci.map(function(x){var c=cnt[x]||0,dis=IS.modo==="con"&&!c;return '<button class="ixt'+(IS.modo==="senza"?" s":"")+'" data-iadd="'+E(x)+'"'+(dis?" disabled":"")+'>'+avI(x,"ie")+'<b>'+E(x)+"</b><small>"+c+(c===1?" ricetta":" ricette")+"</small></button>"}).join("")+"</div>"+
+      (q.length<2&&restanti>0?'<button class="ixcat ixtutti" data-itutti="1">Mostra tutti gli altri '+restanti+'</button>':"")+
       (q.length<2&&IS.modo==="senza"?'<button class="ixcat" data-icat="'+ingTab+'">🚫 Escludi tutta la categoria</button>':""))+
       '<div class="ixpiede"><span><b>'+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+(att?"":IS.senza.size||IS.senzaCat.size?" senza…":" in tutto")+'</span><button class="ixel" id="ixel"'+(att||IS.senza.size||IS.senzaCat.size?"":" disabled")+'>Elenco</button><button class="ixsc" id="ixsc"'+(att||IS.senza.size||IS.senzaCat.size?"":" disabled")+'><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Scorri</button></div>';
     var y=X.scrollTop,foc=document.activeElement&&document.activeElement.id==="ixq",pos=foc?document.activeElement.selectionStart:0;
@@ -6153,6 +6156,7 @@ function vistaIngredienti(){
     if(d.icat){IS.senzaCat.add(d.icat);[...IS.con].forEach(function(x){if((ING_CAT[x]||"altro")===d.icat)IS.con.delete(x)});ingSave();disegna();return}
     if(d.imodo){IS.modo=d.imodo;disegna();return}
     if(d.iuno!==undefined){IS.uno=d.iuno==="1";disegna();return}
+    if(d.itutti!==undefined){ING_TUTTI[ingTab]=1;disegna();return}
     if(d.itab){ingTab=d.itab;disegna();X.querySelector(".ixgrid")&&X.querySelector(".ixtabs").scrollIntoView({block:"nearest"})}};
   disegna();
 }
@@ -6301,6 +6305,8 @@ function avvia(){
   window.addEventListener("resize",altezzaTestata);new ResizeObserver(altezzaTestata).observe(document.querySelector("#sc header"));
   contaSalvati();guideVicine();tutto();altezzaTestata();
 }
+/* per le prove (prova_scorri_confronto.py): leggere lo stato interno senza clic */
+window.__scP=function(src){return eval(src)};
 parti();
 })();
 
