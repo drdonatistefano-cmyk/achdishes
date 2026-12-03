@@ -5159,6 +5159,7 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 #sc .ixrig{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 #sc .ixrig .ixmodo{margin:0}
 #sc .ixuno button.on{color:var(--ink)!important}
+#sc .vt .vl{cursor:inherit}
 
 </style>
 <script>
@@ -5703,7 +5704,7 @@ function vistaElenco(lAll,salv){
     if(ev.target.closest(".suMappa")){mostraSuMappa(x);return}
     if(ev.target.closest("a"))return;
     if(ev.target.closest(".apri")){apriRicetta(x);return}
-    if(ev.target.closest(".vl")){apriLuogo(luogoDi(x));return}
+    
     if(ev.target.closest(".vd")&&!ev.target.closest(".vd").classList.contains("aperta")){ev.target.closest(".vd").classList.add("aperta");return}
     apriVoce(l,+a.dataset.i)});
 }
@@ -5816,7 +5817,7 @@ function vistaLuogo(){
     if(ev.target.closest(".suMappa")){mostraSuMappa(x);return}
     if(ev.target.closest("a"))return;
     if(ev.target.closest(".apri")){apriRicetta(x);return}
-    if(ev.target.closest(".vl")){apriLuogo(luogoDi(x));return}
+    
     apriVoce(tutti,+a.dataset.i)});
 }
 /* 3/12 07:35 (Stefano: «la parte degli ingredienti non è chiaro dov'è… stiamo perdendo tutte le informazioni che avevamo»):
@@ -5964,7 +5965,7 @@ function vistaProdotto(){
     if(ev.target.closest(".suMappa")){mostraSuMappa(x);return}
     if(ev.target.closest("a"))return;
     if(ev.target.closest(".apri")){apriRicetta(x);return}
-    if(ev.target.closest(".vl")){apriLuogo(luogoDi(x));return}
+    
     apriVoce(rs,+a_.dataset.i)});
   scomparsa(Pg);
 }
