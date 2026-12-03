@@ -5682,7 +5682,7 @@ function icoIngr(x){x=String(x).toLowerCase();for(var i=0;i<ICI.length;i++)if(IC
    scorri_costruisci.py con l'esito dell'officina (lavoro «dishes-foto-ingredienti»); finché manca restano le icone. */
 var FOTOI={i:{},p:{}};
 function caricaFotoI(){try{fetch("scorri/foto-ingr.json").then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.i){FOTOI=d;if(["ingr","prod","prod1","luogo","elenco","ingrl"].indexOf(stato.vista)>=0)tutto()}}).catch(function(){})}catch(e){}}
-function fotoI(n){var f=FOTOI.i[n];return f?"scorri/fi/"+f.k+".jpg":""}
+function fotoI(n){var f=FOTOI.i[n];if(!f){var w=String(n).split(/\s+/);for(var j=w.length-1;j>=1&&!f;j--)f=FOTOI.i[w.slice(0,j).join(" ")]}return f?"scorri/fi/"+f.k+".jpg":""}
 function fotoPr(p){var f=FOTOI.p[p.id];return f?"scorri/fi/"+f.k+".jpg":(FOTOI.i[String(p.n).toLowerCase()]?fotoI(String(p.n).toLowerCase()):"")}
 /* i crediti delle foto (CC BY e CC BY-SA li chiedono): autore, licenza e pagina del file su Commons */
 function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro">‹</button><h2>Foto: autori e licenze</h2></div>'+
