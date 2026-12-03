@@ -4604,73 +4604,84 @@ if(document.body)via();else document.addEventListener("DOMContentLoaded",via);
 @media (min-width:1600px){#sc .elenco-pag{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 
-/* ===== Ach's Dishes: tema scuro della guida (MODELLO-SCORRI 4.3), sopra al modello di Events ===== */
-body.sc-on{margin:0;background:#151514;overflow:hidden}
-body.sc-on>*:not(#sc){display:none!important}
-#sc{position:fixed;inset:0;z-index:1;
- --bg:#151514;--paper:#1d1d1b;--ink:#ecebe8;--mute:#a19d95;--faint:#77736c;--line:#2f2e2b;
- --terra:#8fbbe6;--terra-soft:#22303d;--terra-ink:#b9d6f2;--scuro:#10202e;--rosso:#a4462b;
- --antipasto:#b8613a;--primo:#c9952e;--secondo:#8c3b2a;--contorno:#4f8a4a;--unico:#7a5a2e;--dolce:#b5527a;--pane:#a87b3e;--prodotti:#4f6f8f;
- color-scheme:dark}
-#sc .cittab,#sc .sezioni button.on,#sc .luogo em,#sc .avvia,#sc .fpiede .fvedi,#sc .va.link,#sc nav.basso small,#sc .vicino,#sc .filtrib,#sc .vuoto button,#sc .lpr2{color:var(--scuro)!important}
-#sc .sezioni button.on small{color:rgba(16,32,46,.75)}
-#sc .avvia{box-shadow:0 6px 22px rgba(0,0,0,.55)}
-#sc .avvia svg{fill:var(--scuro)}
-#sc .filtrib .nb{background:var(--scuro);color:var(--terra)}
-#sc .tempo .chip.on{color:#151514}
-#sc .voce{box-shadow:0 1px 2px rgba(0,0,0,.3)}
-#sc .vd{color:#c9c5bd}
-#sc .pill.verde{background:#1f3a27;color:#9fd8ad}#sc .pill.arancio{background:#3d2a17;color:#f0b383}#sc .pill.grigio{background:#2a2826;color:var(--mute)}
-#sc .pill.ing{background:#2a2826;color:#dcd8d0}
-#sc .pill.ora{background:var(--ink);color:#151514}
-#sc .dataT,#sc .orariS span,#sc .prezzoS,#sc .lEntra,#sc .ldintorni a,#sc .mtm,#sc .lazioni .lpr{color:#1b1a18}
-#sc .mtm small{color:#6b675f}#sc .mtm.on{color:var(--scuro)}#sc .mtm.on small{color:rgba(16,32,46,.75)}
-#sc .lazioni .lpr{background:#fff}
+/* ===== Ach's Dishes, sfondo chiaro fisso (Stefano 3/12 07:35) con i colori della guida (:root chiaro di achdishes) ===== */
+body.sc-on{margin:0;background:#f5f6f2;overflow:hidden}
+body.sc-on>*:not(#sc):not(#scospite){display:none!important}
+#sc{position:fixed;inset:0;z-index:1;color-scheme:light;
+ --bg:#f5f6f2;--paper:#ffffff;--ink:#14211a;--mute:#5d6a62;--faint:#94a09a;--line:#e2e7e1;
+ --terra:#1f7a4d;--terra-soft:#e4f3ea;--terra-ink:#155c39;--on:#fff;--warn:#9a6400;--warn-soft:#fbefd6;--ok:#3f7a4c;--ok-soft:#e3efe5;
+ --c3:#6f6878;--accent:#1f7a4d;--blu:#1f7a4d;--blu2:#2fa36b;--shadow:0 1px 1px rgba(20,40,30,.04),0 6px 18px -6px rgba(20,40,30,.10);
+ --card:#ffffff;--acc:#1f7a4d;--acc2:#2fa36b;--mut:#5d6a62;--gold:#9a6400;--sunk:#eef2ec;--acc-soft:#e4f3ea;--acc-ink:#155c39;--gold-soft:#fbefd6;
+ --pop:0 18px 50px -12px rgba(10,30,20,.28);--grad:linear-gradient(135deg,#1f7a4d,#2fa36b);--rosso:#a4462b;--prodotti:#5a6f86}
+#sc .marchio{color:var(--ink)}#sc .marchio i{color:var(--rosso)}
 #sc .dataT span{color:var(--rosso)}
-#sc .luogo,#sc .voce{box-shadow:none}
-#sc .lcopertina{box-shadow:0 6px 22px rgba(0,0,0,.4)}
-#sc .proto{color:var(--terra);border-color:var(--terra)}
-#sc .marchio{color:var(--ink)}#sc .marchio i{color:#e07a5a}
-#sc .cop .tt{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1}
-#sc .cop .tm{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
-#sc .cop .df{margin-top:6px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#1b1a18;padding:1px 7px;border-radius:6px;white-space:nowrap}
+#sc .avvia{box-shadow:0 6px 20px rgba(21,92,57,.35)}
+#sc .voce{box-shadow:var(--shadow)}
+/* il simbolo della portata, grande e al centro (Stefano: «molto più in evidenza, magari al centro») */
+#sc .cop{justify-content:center;gap:4px}
+#sc .cop .simb{font-size:52px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+#sc .cop .tm{font-size:12.5px;font-weight:800;letter-spacing:.02em;text-transform:none;opacity:.95;margin-top:6px}
+#sc .cop .df{margin-top:4px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#1b1a18;padding:1px 7px;border-radius:6px;white-space:nowrap}
+#sc .simboloS{position:absolute;left:50%;top:max(96px,15%);transform:translateX(-50%);width:min(46vw,210px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:min(24vw,110px);line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));z-index:1;pointer-events:none}
+@media (max-height:700px){#sc .simboloS{width:min(30vw,120px);font-size:min(15vw,64px)}}
+#sc .carta.viva .simboloS{animation:sc-entra .5s ease-out}
+@keyframes sc-entra{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#sc .carta.viva .simboloS{animation:none}}
 #sc .alt{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--mute);font-style:italic}
-#sc .pentola{position:absolute;right:-8%;top:4%;width:62%;opacity:.12;pointer-events:none}
-#sc .ingS{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}#sc .ingS span{font-size:14px;font-weight:700;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:4px 10px;border-radius:999px}
+#sc .pills .plab{font-size:11.5px;font-weight:800;color:var(--terra-ink);padding:3px 2px;margin-right:2px}
+#sc .pill.ing{background:var(--sunk);color:var(--ink)}
+#sc .ingS{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}#sc .ingS b{font-size:13px;font-weight:800;width:100%;opacity:.9}
+#sc .ingS span{font-size:14px;font-weight:700;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);padding:4px 10px;border-radius:999px}
 #sc .tempoT b{font-size:34px}#sc .tempoT span{font-size:11px}
 #sc .tq b{font-weight:800}
-/* pagina interna della ricetta */
-#sc .rsez{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px;margin-top:12px}
-#sc .rsez h4{font-family:var(--serif);font-size:19px;color:var(--terra-ink);margin-bottom:8px;display:flex;align-items:center;gap:10px}
-#sc .pers{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14px;color:var(--ink)}
-#sc .pers button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);font-size:18px;font-weight:800}
-#sc .pers output{min-width:2ch;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
-#sc .ringl{list-style:none}#sc .ringl li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-#sc .ringl li b{white-space:nowrap;font-weight:700;color:var(--terra-ink)}#sc .ringl li:last-child{border-bottom:0}
-#sc .passi{list-style:none;counter-reset:p}#sc .passi li{counter-increment:p;position:relative;padding:10px 0 10px 46px;font-size:17px;line-height:1.5;border-bottom:1px solid var(--line)}
-#sc .passi li::before{content:counter(p);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--terra);color:var(--scuro);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
-#sc .passi li:last-child{border-bottom:0}
-#sc .rtesto{font-size:15.5px;line-height:1.55;color:#d8d4cc}#sc .rtesto+.rtesto{margin-top:8px}
-#sc .fonti a{color:var(--terra-ink);word-break:break-word}#sc .fonti li{margin:4px 0 4px 18px;font-size:14px;color:var(--mute)}
-#sc .prod a{display:inline-block;margin:0 6px 6px 0;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--terra-soft);border-radius:999px;padding:6px 11px;text-decoration:none}
-#sc .nota2{font-size:12.5px;color:var(--mute);margin-top:6px}
-/* mappa d'Italia (stessa base della mappa di Places) */
-#sc .mappaW{position:absolute;inset:0;overflow:hidden;background:#0f1418;touch-action:none}
+#sc .pentola{position:absolute;right:-8%;top:4%;width:62%;opacity:.12;pointer-events:none}
+#sc .fvai{display:block;width:100%;text-align:left;font-weight:800;color:var(--terra-ink);background:var(--terra-soft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+/* pagine della guida ospitate (ricetta, ingredienti) */
+#sc .obarra{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+#sc .obtn{font-size:13.5px;font-weight:750;color:var(--terra-ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 13px;text-decoration:none;white-space:nowrap}
+#sc .obtn.pieno{background:var(--terra);border-color:var(--terra);color:#fff}
+#sc #ospite{display:block}
+#sc #ospite #main{display:block!important;max-width:none;margin:0;padding:0}
+#sc #ospite .rec{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+#sc.inluogo .luogo-pag.ospite{padding-top:0}
+/* mappa d'Italia (stessa base della mappa di Places), su fondo chiaro */
+#sc .mappaW{position:absolute;inset:0;overflow:hidden;background:#e9eef0;touch-action:none}
 #sc .mappaW svg{width:100%;height:100%;display:block}
-#sc .mappaW .reg{fill:#22282c;stroke:#3a4247;stroke-width:.8}
-#sc .mappaW .pt{stroke:#0f1418;stroke-width:1.2;cursor:pointer}
-#sc .popup{position:absolute;z-index:6;left:12px;right:12px;bottom:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#sc .mappaW .reg{fill:#fbfcfa;stroke:#c5cec8;stroke-width:.8;cursor:pointer}
+#sc .mappaW .pt{stroke:#fff;stroke-width:1.2;cursor:pointer}
+#sc .popup{position:absolute;z-index:6;left:12px;right:12px;bottom:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--pop)}
 #sc .popup b{font-family:var(--serif);font-size:18px}#sc .popup p{font-size:13.5px;color:var(--mute);margin:4px 0 8px}
-#sc .popup button.pe{background:var(--terra);color:var(--scuro);border-radius:999px;padding:8px 14px;font-weight:800}
+#sc .popup button.pe{background:var(--terra);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
 #sc .popup .px{position:absolute;right:8px;top:6px;font-size:18px;color:var(--mute);padding:4px 8px}
 #sc .zoom{position:absolute;z-index:5;right:12px;top:60px;display:flex;flex-direction:column;gap:6px}
 #sc .zoom button{width:40px;height:40px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:20px;font-weight:800}
-#sc .legenda{position:absolute;z-index:5;left:12px;bottom:14px;font-size:12px;color:var(--mute);background:rgba(21,21,20,.8);padding:6px 9px;border-radius:10px}
-#sc .nascosto{display:none!important}
+#sc .legenda{position:absolute;z-index:5;left:12px;bottom:14px;right:64px;font-size:12px;color:var(--mute);background:rgba(255,255,255,.88);padding:6px 9px;border-radius:10px}
+#sc .cittab{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1099px){#sc nav.basso button{font-size:10.5px}}
 @media (min-width:1100px){#sc .popup{left:auto;right:20px;width:360px}}
 
-#sc .cittab{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
-#sc .mappaW .reg{cursor:pointer}
+/* le pagine vere della guida (ricetta, «Cerca per ingredienti») in #scospite, fuori da #sc: valgono le regole della guida */
+#scospite{position:fixed;z-index:15;left:0;right:0;top:var(--sc-alto,118px);bottom:calc(64px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+ background:#f5f6f2;color:#14211a;padding:0 12px 110px;color-scheme:light;
+ --bg:#f5f6f2;--paper:#ffffff;--ink:#14211a;--mute:#5d6a62;--faint:#94a09a;--line:#e2e7e1;--terra:#1f7a4d;--terra-soft:#e4f3ea;--terra-ink:#155c39;--on:#fff;
+ --warn:#9a6400;--warn-soft:#fbefd6;--ok:#3f7a4c;--ok-soft:#e3efe5;--c3:#6f6878;--accent:#1f7a4d;--blu:#1f7a4d;--blu2:#2fa36b;
+ --shadow:0 1px 1px rgba(20,40,30,.04),0 6px 18px -6px rgba(20,40,30,.10);--card:#ffffff;--acc:#1f7a4d;--acc2:#2fa36b;--mut:#5d6a62;--gold:#9a6400;
+ --sunk:#eef2ec;--acc-soft:#e4f3ea;--acc-ink:#155c39;--gold-soft:#fbefd6;--pop:0 18px 50px -12px rgba(10,30,20,.28);--grad:linear-gradient(135deg,#1f7a4d,#2fa36b)}
+#scospite[hidden]{display:none!important}
+#scospite .lbarra{display:flex;align-items:center;gap:10px;padding:10px 2px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#scospite .lbarra span{font-size:12px;font-weight:700;color:#5d6a62;text-transform:uppercase;letter-spacing:.06em;margin-left:auto}
+#scospite .lindietro{font:800 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f7a4d;background:none;border:0;padding:6px 10px 6px 4px;cursor:pointer}
+#scospite .obarra{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#scospite .obtn{font-size:13.5px;font-weight:750;color:#155c39;background:#fff;border:1px solid #e2e7e1;border-radius:999px;padding:8px 13px;text-decoration:none;white-space:nowrap;cursor:pointer}
+#scospite .obtn.pieno{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+#scospite #main{display:block!important;max-width:980px;margin:0 auto;padding:0}
+#scospite .piede{max-width:980px;margin:26px auto 0;padding-top:14px;border-top:1px solid #e2e7e1;font:12.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5d6a62}
+#scospite .piede a{color:#155c39;font-weight:650}#scospite .piede .legale{display:block;margin-top:6px}
+#scospite .avvia{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:16;display:flex;align-items:center;gap:6px;background:#1f7a4d;color:#fff;font:800 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:999px;padding:12px 18px 12px 14px;box-shadow:0 6px 20px rgba(21,92,57,.35);cursor:pointer}
+#scospite .avvia svg{width:20px;height:20px;fill:#fff}#scospite .avvia[hidden]{display:none}
+#scospite .ixbar{display:none!important}
+@media (min-width:700px){#scospite{padding:0 20px 110px}}
+@media (min-width:1100px){#scospite{left:228px;bottom:0;padding:0 28px 60px}#scospite .avvia{bottom:28px;right:32px}}
 
 </style>
 <script>
@@ -4694,7 +4705,7 @@ var CSS_=null;function colV(v){CSS_=CSS_||getComputedStyle($("sc"));return CSS_.
 var EM={"Antipasto":"🫒","Primo":"🍝","Secondo":"🍖","Contorno":"🥦","Piatto unico":"🍲","Dolce":"🍰","Pane e lievitati":"🥖"};
 var CV={"Antipasto":"--antipasto","Primo":"--primo","Secondo":"--secondo","Contorno":"--contorno","Piatto unico":"--unico","Dolce":"--dolce","Pane e lievitati":"--pane"};
 var CORTOP={"Antipasto":"Antipasti","Primo":"Primi","Secondo":"Secondi","Contorno":"Contorni","Piatto unico":"Piatti unici","Dolce":"Dolci","Pane e lievitati":"Pane"};
-function colP(p){return colV(CV[p]||"--secondo")}
+function colP(p){return (typeof PCOL!=="undefined"&&PCOL[p])||"#7b605c"}
 function sfondo(c){return "radial-gradient(110% 70% at 15% 10%,"+c+" 0%,transparent 70%),linear-gradient(165deg,"+c+" 0%,#121110 115%)"}
 var DIFF_=["","Facile","Media","Impegnativa"],COSTO_=["","€","€€","€€€"];
 var MESE=new Date().getMonth(),STAG=MESE<2||MESE===11?"Inverno":MESE<5?"Primavera":MESE<8?"Estate":"Autunno";
@@ -4758,6 +4769,7 @@ function struttura(){
    '<div id="vista"></div><div id="schermo" hidden></div>'+
    '<nav class="basso" aria-label="Viste">'+
     '<button data-v="elenco" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Elenco</button>'+
+    '<button data-v="ingr"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>Ingredienti</button>'+
     '<button data-v="luoghi"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Luoghi</button>'+
     '<button data-v="mappa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mappa</button>'+
     '<button data-v="cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cerca</button>'+
@@ -4765,7 +4777,7 @@ function struttura(){
     '<div class="lato-piede"><a href="./">La guida classica</a><br>Prototipo, non pubblicato</div></nav>'+
    '<div class="foglio filtrif" id="filtrifoglio" hidden><div></div></div>'+
    '<div class="foglio" id="foglio" hidden><div><h4>Scegli la regione</h4><div id="elencoCitta"></div></div></div>';
-  document.body.appendChild(root);document.body.classList.add("sc-on");
+  document.body.appendChild(root);var O=document.createElement("div");O.id="scospite";O.hidden=true;document.body.appendChild(O);linkGuidaInterni(O);document.body.classList.add("sc-on");
 }
 /* ---------- testata ---------- */
 function disegnaSezioni(){
@@ -4794,6 +4806,7 @@ function disegnaFiltri(){
   var on=T.querySelector(".on:not(:first-child)");if(on)setTimeout(function(){on.scrollIntoView({inline:"center",block:"nearest"})},0);
   /* riga 4: «☰ Filtri», poi i valori del primo gruppo con il loro numero (le sottocategorie della portata, o l'alimentazione) */
   var n=nFiltri();chip(el,"☰ Filtri"+(n?' <small class="nb">'+n+"</small>":""),n>0,apriFiltri,"filtrib");
+  chip(el,"🧺 Ingredienti"+(IS.con.size?' <small class="nb">'+IS.con.size+"</small>":""),IS.con.size>0,apriIngredienti,"filtrib");
   if(stato.sez==="X"){var cX={};RECIPES.forEach(function(r){if(EXTRA.indexOf(r.portata)>=0&&passes(r,"cat"))cX[r.portata]=(cX[r.portata]||0)+1});
     chip(el,"Tutte",S.cat.size===EXTRA.length,function(){setCat("X");tutto()});
     Object.keys(cX).sort(function(a,b){return cX[b]-cX[a]}).forEach(function(x){chip(el,E(x)+" <small>"+cX[x]+"</small>",S.cat.size===1&&S.cat.has(x),function(){S.cat.clear();S.cat.add(x);tutto()})})}
@@ -4834,7 +4847,7 @@ function apriFiltri(){
     /* Ingredienti: i gruppi della guida (ING_TAX), «Tutti insieme» o «Almeno uno» */
     var aI=!!apertiF.ingr,nI=FAC.filter(ISING).reduce(function(n,f){return n+S.f[f.id].size},0),corpoI="";
     if(aI){var base=RECIPES.filter(function(r){return passes(r,"ingr")});
-      corpoI='<div class="fchips" style="margin-bottom:8px"><button class="chip'+(UI.ingAll!==false?" on":"")+'" data-ingall="1">Tutti insieme</button><button class="chip'+(UI.ingAll===false?" on":"")+'" data-ingall="0">Almeno uno</button></div>';
+      corpoI='<button class="fvai" data-vaiingr>🧺 Apri la pagina «Cerca per ingredienti» (con e senza) ›</button><div class="fchips" style="margin-bottom:8px"><button class="chip'+(UI.ingAll!==false?" on":"")+'" data-ingall="1">Tutti insieme</button><button class="chip'+(UI.ingAll===false?" on":"")+'" data-ingall="0">Almeno uno</button></div>';
       ING_TAX.forEach(function(c){var vals=[];(c._all?[...c._all]:[]).forEach(function(v){var fid=null;FAC.forEach(function(f){if(f.ing&&f.ing.indexOf(ING_CAT[v])>=0)fid=f.id});if(!fid)return;
         var n=0;for(var i=0;i<base.length;i++)if(base[i].ingC.has(v))n++;if(n)vals.push({k:fid+"|"+v,t:v,n:n,on:S.f[fid].has(v)})});
         if(!vals.length)return;vals.sort(function(a,b){return b.n-a.n});
@@ -4854,6 +4867,7 @@ function apriFiltri(){
     var ap=e.target.closest(".fapri");if(ap){var g=ap.dataset.g;apertiF[g]=!ap.parentNode.classList.contains("aperto");disegna();return}
     var b=e.target.closest("button");if(!b)return;
     if(b.dataset.azz!==undefined){azzera();disegna();return}
+    if(b.dataset.vaiingr!==undefined){F.hidden=true;apriIngredienti();return}
     if(b.dataset.reg){alterna(S.reg,b.dataset.v);S.prov.forEach(function(p){if(!S.reg.has(PROV[p].reg))S.prov.delete(p)});disegna();return}
     if(b.dataset.prov){alterna(S.prov,b.dataset.v);disegna();return}
     if(b.dataset.zon){alterna(S.zone,b.dataset.v);disegna();return}
@@ -4896,11 +4910,11 @@ function carta(r){
   var el=document.createElement("section");el.className="carta";el._x=r;
   if(r._prod)return cartaProdotto(el,r._prod);
   var c=colP(r.portata),gen=(EM[r.portata]||"🍽️")+" "+r.portata+((r.sub&&r.sub[0])?" · "+r.sub[0]:"");
-  el.innerHTML='<div class="sfondo" style="background:'+sfondo(c)+'"></div>'+PENTOLA+TIMBRO+
+  el.innerHTML='<div class="sfondo" style="background:'+sfondo(c)+'"></div><div class="simboloS">'+(EM[r.portata]||"🍽️")+"</div>"+TIMBRO+
    '<div class="testo"><span class="genere">'+E(gen)+"</span><h2>"+E(r.nome)+"</h2>"+
    ((r.altri_nomi&&r.altri_nomi.length)?'<div class="chiS">detto anche '+E(r.altri_nomi.slice(0,3).join(", "))+"</div>":"")+
    tempoBlocco(r)+origineBlocco(r)+
-   '<div class="ingS">'+ingPrincipali(r).map(function(i){return "<span>"+E(i)+"</span>"}).join("")+"</div>"+
+   '<div class="ingS"><b>🧺 Ingredienti principali</b>'+ingPrincipali(r).map(function(i){return "<span>"+E(i)+"</span>"}).join("")+"</div>"+
    ((r.riconoscimenti&&r.riconoscimenti.length)?'<span class="prezzoS verde">'+E(r.riconoscimenti.join(" · "))+"</span>":"")+
    '<div class="descrS">'+E(r.storia||r.descrizione)+"</div></div>"+
    '<div class="rotaia"><button class="tasto salva'+(eSalvata(r)?" salvato":"")+'" aria-label="Salva"><span class="icona">'+IC.cuore+'</span><span>Salva</span></button>'+
@@ -4974,12 +4988,12 @@ function voce(r,i){
   var pills=ingPrincipali(r).slice(0,5).map(function(x){return '<span class="pill ing">'+E(x)+"</span>"}).join("")+
     (r.riconoscimenti||[]).map(function(x){return '<span class="pill verde">'+E(x)+"</span>"}).join("")+((r.tipo||[]).indexOf("Vegetariano")>=0?'<span class="pill">Vegetariano</span>':"");
   var dl=L.comune||L.zone[0]||L.prov||L.reg||amb(r);
-  return '<article class="voce" data-i="'+i+'"><div class="cop" style="background:'+sfondo(c)+'"><span class="em">'+(EM[r.portata]||"🍽️")+'</span>'+
-    (t?'<span class="tt">'+(t>=60?Math.floor(t/60)+"h":t)+'</span><span class="tm">'+(t>=60?(t%60?t%60+" min":"totale"):"minuti")+"</span>":'<span class="tm">tempo n.d.</span>')+
+  return '<article class="voce" data-i="'+i+'"><div class="cop" style="background:'+sfondo(c)+'"><span class="simb">'+(EM[r.portata]||"🍽️")+'</span>'+
+    '<span class="tm">'+(t?E(hm(t)):"tempo n.d.")+"</span>"+
     (r.difficolta?'<span class="df">'+DIFF_[r.difficolta]+"</span>":"")+'<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>'+
     '<div class="corpo"><div class="vq">'+E(vq)+"</div><h4>"+E(r.nome)+((r.altri_nomi&&r.altri_nomi[0])?' <span class="alt">'+E(r.altri_nomi[0])+"</span>":"")+"</h4>"+
     '<div class="vl">📍 <b>'+E(dl)+"</b>"+(L.reg&&L.reg!==dl?" · "+E(L.reg):"")+' <span class="entra">ricette di qui ›</span></div>'+
-    '<p class="vd">'+E(r.descrizione)+"</p>"+(pills?'<div class="pills">'+pills+"</div>":"")+
+    '<p class="vd">'+E(r.descrizione)+"</p>"+(pills?'<div class="pills"><span class="plab">🧺 Ingredienti</span>'+pills+"</div>":"")+
     '<div class="vazioni"><button class="va salva'+(eSalvata(r)?" salvato":"")+'" aria-label="Salva">'+IC.cuore+'</button><button class="va invia" aria-label="Invia">'+IC.invia+"</button>"+
     '<button class="va suMappa" aria-label="Mappa">'+IC.mappa+'</button><a class="va scheda" href="https://achdishes.com/#ricetta-'+E(r.id)+'" target="_blank" rel="noopener" aria-label="Scheda sul sito">i</a>'+
     '<button class="va link apri">Ricetta ›</button></div></div></article>';
@@ -5023,8 +5037,9 @@ function ripristina(p){stato.vista=p.vista;stato.sez=p.sez;S.reg=new Set(p.reg);
 function setCatKeep(p){S.cat.clear();if(p==="X")EXTRA.forEach(function(x){S.cat.add(x)});else if(p&&p!=="P")S.cat.add(p)}
 function luogoDi(r){if(r.comune&&COM[r.comune])return {tipo:"comune",id:r.comune};if(r.zone&&r.zone[0]&&ZON[r.zone[0]])return {tipo:"zona",id:r.zone[0]};
   if(r.provincia&&PROV[r.provincia])return {tipo:"provincia",id:r.provincia};return {tipo:"regione",id:r.regione}}
-function apriLuogo(L){if(stato.vista!=="luogo"&&stato.vista!=="ricetta")prima=statoCopia();stato.luogo=L;stato.vista="luogo";tutto()}
-function apriRicetta(r){if(stato.vista!=="luogo"&&stato.vista!=="ricetta")prima=statoCopia();stato.ricetta=r;stato.vista="ricetta";tutto()}
+function apriLuogo(L){if(stato.vista!=="luogo"&&stato.vista!=="ricetta"&&stato.vista!=="ingr")prima=statoCopia();stato.luogo=L;stato.vista="luogo";tutto()}
+function apriIngredienti(){if(stato.vista!=="luogo"&&stato.vista!=="ricetta"&&stato.vista!=="ingr")prima=statoCopia();stato.vista="ingr";tutto()}
+function apriRicetta(r){if(stato.vista!=="luogo"&&stato.vista!=="ricetta"&&stato.vista!=="ingr")prima=statoCopia();stato.ricetta=r;stato.vista="ricetta";tutto()}
 function esci(){var p=prima;prima=null;if(p){ripristina(p);tutto();var P=$("vista").querySelector(".pagina");if(P)setTimeout(function(){P.scrollTop=p.sc},0)}else{stato.vista="elenco";tutto()}}
 function dintorni(chiave,nome){var p=linkGuida("p",chiave,nome),d=linkGuida("d",chiave,nome);
   return '<div class="ldintorni"><span>Nei dintorni</span><a class="dpl" href="'+E(p.u)+'" target="_blank" rel="noopener">🧭 Cosa vedere'+(p.n?" a "+E(p.n):"")+' <small>Places</small></a>'+
@@ -5062,36 +5077,44 @@ function vistaLuogo(){
     if(ev.target.closest(".vl")){apriLuogo(luogoDi(x));return}
     vistaScorri(tutti,+a.dataset.i)});
 }
-var persone=4;
+/* 3/12 07:35 (Stefano: «la parte degli ingredienti non è chiaro dov'è… stiamo perdendo tutte le informazioni che avevamo»):
+   la scheda della ricetta e «Cerca per ingredienti» sono le pagine VERE della guida (viewRicetta e viewIngr di app5.js),
+   ospitate dentro il prototipo: calorie, conservazione, teglia, varianti e altre versioni, storia, fonti, «Della stessa zona»
+   e la ricerca per ingredienti con Con / Senza ci sono tutte, come sul sito. Il contenitore #main della guida si sposta qui
+   e torna al suo posto quando si cambia vista; i link interni della guida (#ricetta-…, #comune-…) restano nel prototipo. */
+var MAIN=null,MAINP=null,MAINN=null,osservaI=null;
+/* il contenitore delle pagine della guida sta FUORI da #sc (#scospite), così le regole del prototipo non toccano la grafica della guida */
+function ospite(html){var O=$("scospite");O.innerHTML=html;O.hidden=false;O.scrollTop=0;return O}
+function prendiMain(dove){MAIN=MAIN||document.getElementById("main");if(!MAIN)return false;if(!MAINP){MAINP=MAIN.parentNode;MAINN=MAIN.nextSibling}dove.appendChild(MAIN);return true}
+function liberaMain(){if(osservaI){osservaI.disconnect();osservaI=null}if(MAIN&&MAINP&&MAIN.parentNode!==MAINP)MAINP.insertBefore(MAIN,MAINN);var O=$("scospite");if(O&&!O.hidden){O.hidden=true;O.innerHTML=""}}
+function linkGuidaInterni(V){V.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a||!V.contains(a))return;var h=a.getAttribute("href"),m;
+  if(!h||h==="#")return;e.preventDefault();e.stopPropagation();
+  if((m=/^#ricetta-(.+)$/.exec(h))&&PER_ID[m[1]])return apriRicetta(PER_ID[m[1]]);
+  if((m=/^#comune-(.+)$/.exec(h))&&COM[m[1]])return apriLuogo({tipo:"comune",id:m[1]});
+  if((m=/^#provincia-(.+)$/.exec(h))&&PROV[m[1].toUpperCase()])return apriLuogo({tipo:"provincia",id:m[1].toUpperCase()});
+  if((m=/^#regione-(.+)$/.exec(h))&&REG[m[1]])return apriLuogo({tipo:"regione",id:m[1]});
+  if((m=/^#zona-(.+)$/.exec(h))&&ZON[m[1]])return apriLuogo({tipo:"zona",id:m[1]});
+  if((m=/^#prodotto-(.+)$/.exec(h)))return apriLuogo({tipo:"prodotto",id:m[1]});
+  if(h==="#ixris"){var x=document.getElementById("ixris");if(x)x.scrollIntoView({behavior:"smooth"})}},true)}
 function vistaRicetta(){
-  var r=stato.ricetta,V=$("vista");V.innerHTML='<div class="pagina luogo-pag"><p class="vuoto chiaro">Apro la ricetta…</p></div>';
-  (typeof caricaRegione==="function"?caricaRegione(r.regione):Promise.resolve()).then(function(){if(stato.vista!=="ricetta"||stato.ricetta!==r)return;persone=r.porzioni||4;disegna()});
-  function disegna(){
-    var L=luogoR(r),f=persone/(r.porzioni||4),t=tempoTot(r),c=colP(r.portata),prods=prodottiDi(r);
-    var wa="https://wa.me/?text="+encodeURIComponent(r.nome+" — su Ach's Dishes "+urlVero(r));
-    var h='<div class="pagina luogo-pag"><div class="lbarra"><button class="lindietro" id="lind">‹ Indietro</button><span>Sei dentro alla ricetta</span></div>'+
-     '<div class="lcopertina" style="background:'+sfondo(c)+'">'+PENTOLA+'<div class="ltipo">'+E(r.portata+((r.sub&&r.sub[0])?" · "+r.sub[0]:""))+"</div><h2>"+E(r.nome)+"</h2>"+
-     ((r.altri_nomi&&r.altri_nomi.length)?'<div class="ldove">detto anche '+E(r.altri_nomi.join(", "))+"</div>":"")+
-     '<div class="ldove">📍 '+E([L.comune,L.zone[0],L.prov!==L.comune?L.prov:"",L.reg].filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(" · ")||amb(r))+"</div>"+
-     '<div class="lnum">'+(t?"<span>⏱ <b>"+E(hm(t))+"</b></span>":"")+(r.tempo_preparazione?"<span>preparazione "+E(hm(r.tempo_preparazione))+"</span>":"")+(r.tempo_cottura?"<span>cottura "+E(hm(r.tempo_cottura))+"</span>":"")+
-       (r.difficolta?"<span>"+DIFF_[r.difficolta]+"</span>":"")+(r.costo?"<span>"+COSTO_[r.costo]+"</span>":"")+(r.riconoscimenti||[]).map(function(x){return "<span>🏅 "+E(x)+"</span>"}).join("")+"</div>"+
-     '<div class="lazioni"><button id="lorig" class="lpr">📍 Ricette di '+E(dove1(r))+'</button><button id="lmappa">🗺 Mappa</button><a href="https://achdishes.com/#ricetta-'+E(r.id)+'" target="_blank" rel="noopener">ℹ Scheda sul sito</a><button id="linvia">↗ Invia</button><a href="'+E(wa)+'" target="_blank" rel="noopener">WhatsApp</a><button id="lsalva">'+(eSalvata(r)?"♥ Salvata":"♡ Salva")+"</button></div></div>"+
-     '<p class="rtesto" style="margin:14px 4px 0">'+E(r.descrizione)+"</p>"+
-     '<section class="rsez"><h4>Ingredienti<span class="pers">persone <button id="pm" aria-label="Una persona in meno">−</button><output id="pn">'+persone+'</output><button id="pp" aria-label="Una persona in più">+</button></span></h4><ul class="ringl">'+
-       r.ingredienti.map(function(i){return "<li><span>"+E(i.nome)+"</span><b>"+E(typeof scaleQ==="function"?scaleQ(i.quantita||"q.b.",f):(i.quantita||""))+"</b></li>"}).join("")+"</ul>"+
-       (f!==1?'<p class="nota2">Dosi ricalcolate per '+persone+" persone (la ricetta è per "+(r.porzioni||4)+").</p>":"")+"</section>"+
-     ((r.procedimento&&r.procedimento.length)?'<section class="rsez"><h4>Procedimento</h4><ol class="passi">'+r.procedimento.map(function(p){return "<li>"+E(typeof procScala==="function"?procScala(p,f,false):p)+"</li>"}).join("")+"</ol></section>":"")+
-     (r.storia?'<section class="rsez"><h4>Storia e curiosità</h4><p class="rtesto">'+E(r.storia)+"</p></section>":"")+
-     (r.varianti?'<section class="rsez"><h4>Varianti</h4><p class="rtesto">'+E(r.varianti)+"</p></section>":"")+
-     (r.vino?'<section class="rsez"><h4>Vino</h4><p class="rtesto">'+E(r.vino)+"</p></section>":"")+
-     (prods.length?'<section class="rsez prod"><h4>Prodotti usati</h4>'+prods.map(function(p){return '<a href="https://achdishes.com/#prodotto-'+E(p.id)+'" target="_blank" rel="noopener">'+E(p.n)+"</a>"}).join("")+"</section>":"")+
-     ((r.fonti&&r.fonti.length)?'<section class="rsez fonti"><h4>Fonti</h4><ul>'+r.fonti.map(function(x){var t=x.titolo||x.t||x[0]||"",u=x.url||x.u||x[1]||"";return "<li>"+(u?'<a href="'+E(u)+'" target="_blank" rel="noopener">'+E(t||u)+"</a>":E(t))+"</li>"}).join("")+"</ul></section>":"")+
-     PIEDE+"</div>";
-    var sc=(V.querySelector(".pagina")||{}).scrollTop||0;V.innerHTML=h;V.querySelector(".pagina").scrollTop=sc;
-    $("lind").onclick=esci;$("pm").onclick=function(){if(persone>1){persone--;disegna()}};$("pp").onclick=function(){if(persone<40){persone++;disegna()}};
-    $("lorig").onclick=function(){apriLuogo(luogoDi(r))};$("lmappa").onclick=function(){mostraSuMappa(r)};
-    $("linvia").onclick=function(){condividi(r,this)};$("lsalva").onclick=function(){var on=alternaS(r);this.textContent=on?"♥ Salvata":"♡ Salva"};
-  }
+  var r=stato.ricetta,V=$("vista"),L=luogoR(r),wa="https://wa.me/?text="+encodeURIComponent(typeof waText==="function"?waText(r):r.nome+" "+urlVero(r));
+  V.innerHTML="";V=ospite('<div class="lbarra"><button class="lindietro" id="lind">‹ Indietro</button><span>Sei dentro alla ricetta</span></div>'+
+   '<div class="obarra"><button id="lorig" class="obtn pieno">📍 Ricette di '+E(dove1(r))+'</button><button id="lmappa" class="obtn">🗺 Mappa</button><button id="lsalva" class="obtn">'+(eSalvata(r)?"♥ Salvata":"♡ Salva")+'</button><button id="linvia" class="obtn">↗ Invia</button><a class="obtn" href="'+E(wa)+'" target="_blank" rel="noopener">WhatsApp</a><a class="obtn" href="https://achdishes.com/#ricetta-'+E(r.id)+'" target="_blank" rel="noopener">ℹ Sul sito</a></div>'+
+   '<div id="ospite"></div>'+PIEDE);
+  if(prendiMain($("ospite"))&&typeof viewRicetta==="function")viewRicetta(r.id);
+  V.scrollTop=0;
+  $("lind").onclick=esci;$("lorig").onclick=function(){apriLuogo(luogoDi(r))};$("lmappa").onclick=function(){mostraSuMappa(r)};
+  $("linvia").onclick=function(){condividi(r,this)};$("lsalva").onclick=function(){var on=alternaS(r);this.textContent=on?"♥ Salvata":"♡ Salva"};
+}
+function vistaIngredienti(){
+  var V=$("vista");
+  V.innerHTML="";ospite('<div class="lbarra"><button class="lindietro" id="lind">‹ Indietro</button><span>Ingredienti</span></div><div id="ospite"></div>'+PIEDE+
+   '<button class="avvia" id="avviaI" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Scorri</span></button>');
+  if(prendiMain($("ospite"))&&typeof viewIngr==="function")viewIngr();
+  function conta(){var b=$("avviaI");if(!b)return;var l=(typeof ingRes==="function"&&IS.con.size)?ingRes():[];b.hidden=!l.length;b.querySelector("span").textContent="Scorri "+l.length.toLocaleString("it-IT")}
+  conta();osservaI=new MutationObserver(conta);osservaI.observe(MAIN,{childList:true});
+  $("avviaI").onclick=function(){var l=ingRes().slice().sort(function(a,b){return a.nome.localeCompare(b.nome,"it")});vistaScorri(l,0)};
+  $("lind").onclick=function(){if(prima)esci();else{stato.vista="elenco";tutto()}};
 }
 /* ---------- Luoghi: le regioni e, dentro, i comuni con le loro ricette ---------- */
 function vistaLuoghi(){
@@ -5144,7 +5167,7 @@ function disegnaPunti(M){
   if(stato.mt==="stag")l=l.filter(stag);else if(stato.mt==="veloci")l=l.filter(veloce);
   var per={},perReg={},fuori=0;l.forEach(function(r){var q=puntoR(r,M);if(!q){if(!r.comune&&!r.provincia&&r.regione){perReg[r.regione]=(perReg[r.regione]||[]).concat([r])}else fuori++;return}(per[q.k]=per[q.k]||{c:q.c,l:[],tipo:q.tipo,sigla:r.provincia}).l.push(r)});
   var maxR=Math.max(1,...Object.keys(perReg).map(function(x){return perReg[x].length}));
-  document.querySelectorAll("#gR path").forEach(function(pth,i){var id=(M.Rid||[])[i],n=(perReg[id]||[]).length;pth.style.fill=n?"rgba(143,187,230,"+(0.08+0.32*n/maxR).toFixed(3)+")":"";pth.dataset.reg=id||"";pth.dataset.n=n});
+  document.querySelectorAll("#gR path").forEach(function(pth,i){var id=(M.Rid||[])[i],n=(perReg[id]||[]).length;pth.style.fill=n?"rgba(31,122,77,"+(0.06+0.30*n/maxR).toFixed(3)+")":"";pth.dataset.reg=id||"";pth.dataset.n=n});
   var k=Math.sqrt(vb[2]/M.box[2]);
   var ks=Object.keys(per).sort(function(a,b){return per[b].l.length-per[a].l.length});
   G.innerHTML=ks.map(function(x){var g=per[x],cnt={};g.l.forEach(function(r){cnt[r.portata]=(cnt[r.portata]||0)+1});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];
@@ -5185,9 +5208,11 @@ function elencoCorrente(){if(stato.sez==="P")return prodottiLista().slice().sort
 function tutto(){
   $("cittab").textContent=(S.reg.size===1?REG[[...S.reg][0]].nome:S.reg.size?S.reg.size+" regioni":"Tutta Italia")+" ▾";
   disegnaSezioni();disegnaFiltri();segnaBasso();
-  $("sc").classList.toggle("inluogo",stato.vista==="luogo"||stato.vista==="ricetta");
+  liberaMain();
+  $("sc").classList.toggle("inluogo",stato.vista==="luogo"||stato.vista==="ricetta"||stato.vista==="ingr");
   if(stato.vista!=="mappa"){var w=document.getElementById("mappaW");if(w)$("vista").innerHTML=""}
   if(stato.vista==="ricetta")return vistaRicetta();
+  if(stato.vista==="ingr")return vistaIngredienti();
   if(stato.vista==="luogo")return vistaLuogo();
   if(stato.vista==="luoghi")return vistaLuoghi();
   if(stato.vista==="mappa")return vistaMappa();
@@ -5195,8 +5220,9 @@ function tutto(){
   if(stato.vista==="salvati")return vistaElenco(salvati().map(function(id){return PER_ID[id]}).filter(Boolean),true);
   vistaElenco(elencoCorrente());
 }
-function altezzaTestata(){var h=document.querySelector("#sc header");if(h)$("sc").style.setProperty("--alto",h.offsetHeight+"px")}
+function altezzaTestata(){var h=document.querySelector("#sc header");if(h){$("sc").style.setProperty("--alto",h.offsetHeight+"px");document.documentElement.style.setProperty("--sc-alto",h.offsetHeight+"px")}}
 function avvia(){
+  if(typeof ICON!=="undefined")Object.keys(ICON).forEach(function(k){EM[k]=ICON[k]});
   RECIPES.forEach(function(r){PER_ID[r.id]=r;if(PORTATE.indexOf(r.portata)<0&&EXTRA.indexOf(r.portata)<0)EXTRA.push(r.portata)});CORTOP.X="Altre";EM.X="🧺";
   struttura();azzera();setCat(stato.sez);
   document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();prima=null;stato.vista=b.dataset.v;tutto()}});
