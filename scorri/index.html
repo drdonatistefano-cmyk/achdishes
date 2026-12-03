@@ -5215,6 +5215,24 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 @media (min-width:1100px){#sc .ltile .agf{height:110px!important}}
 #sc .ltile .agf svg{width:100%;height:100%}
 #sc .terr .lth:first-child{margin-top:8px}
+/* 3/12 20:57: etichette degli ingredienti sobrie e piccole */
+#sc .isel{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 3px!important;border-radius:999px;font-size:13.5px!important;font-weight:700!important;background:#fff!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:0 1px 2px rgba(60,30,10,.06)}
+#sc .isel.con{border-color:var(--terra)}
+#sc .isel.sen{color:#9a2f1f!important;border-color:#e6b5aa;background:#fff8f6!important}
+#sc .isel .isf{display:block;flex:none;width:28px;height:28px;border-radius:50%;background-color:var(--sunk)}
+#sc .isel .isf.nf{display:flex!important;align-items:center;justify-content:center;font-size:15px}
+#sc .isel svg.lin{width:15px;height:15px;margin:0;color:var(--mute)}
+#sc .isel svg.lin.x{width:14px;height:14px;margin-left:2px}
+#sc .isel.sen>svg.lin:first-child{margin-left:6px;color:#9a2f1f}
+#sc span.isel{padding-right:12px!important}
+#sc .ixfasc{gap:6px;padding:4px 0 8px}
+#sc .ixmod{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px!important;border-radius:999px;font-size:13.5px!important;font-weight:750!important;background:var(--sunk)!important;color:var(--ink)!important;border:0}
+#sc .ixmod svg.lin{width:15px;height:15px;margin:0}
+/* 3/12 20:57: piede degli ingredienti chiaro, non nero */
+@media (max-width:1099px){#sc .ixpiede{background:rgba(255,255,255,.96)!important;color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 22px rgba(60,30,10,.14);backdrop-filter:blur(8px)}
+#sc .ixpiede b{color:var(--terra)}
+#sc .ixpiede .ixel{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}}
+#sc .ixcerca span svg.lin,#sc .cerca>svg.lin{width:19px;height:19px;color:var(--mute);flex:none}
 
 </style>
 <script>
@@ -5970,7 +5988,7 @@ function vistaProdotti(){
     var cats=(typeof PCAT!=="undefined"?PCAT.map(function(x){return x[0]}):Object.keys(cC)).filter(function(c){return cC[c]});
     var h='<div class="ixtesta"><h2>Prodotti</h2>'+(PX.t||PX.c||PX.q||PX.cr||PX.drill.length?'<button class="ixazz" id="pxazz">Azzera</button>':"")+pillAgg(LIVP,PX.grp)+"</div>"+
       '<p class="ixaiuto">DOP, IGP, STG, Presìdi Slow Food e prodotti tradizionali, ognuno con il suo territorio e le ricette che lo usano.</p>'+
-      '<label class="ixcerca"><span>🔎</span><input id="pxq" type="search" autocomplete="off" placeholder="Parmigiano, lenticchie, lardo…" value="'+E(PX.q)+'"></label>'+
+      '<label class="ixcerca"><span><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="pxq" type="search" autocomplete="off" placeholder="Parmigiano, lenticchie, lardo…" value="'+E(PX.q)+'"></label>'+
       '<div class="ixsel ptut"><button data-pcr="1" class="pcr'+(PX.cr?" on":"")+'">'+IC_LIB+'Con ricette</button><button data-pt="" class="'+(!PX.t?"on":"")+'">Tutti</button>'+PTUT.filter(function(t){return cT[t[0]]}).map(function(t){return '<button data-pt="'+t[0]+'" class="'+(PX.t===t[0]?"on":"")+'">'+t[1]+" "+t[2]+" <small>"+cT[t[0]]+"</small></button>"}).join("")+"</div>"+
       '<div class="ixtabs"><button data-pc="" class="tf '+(!PX.c?"on":"")+'"><span class="tfi tutti">'+LIN["☰"].replace("lin","lin big")+'</span>Tutti <small>'+nC+"</small></button>"+cats.map(function(c){var x=pcatX(c),pp=prodX("c").filter(function(p){return p.c===c&&fotoPr(p)}).sort(function(a,b){return (b.rs||[]).length-(a.rs||[]).length})[0];return '<button data-pc="'+c+'" class="tf '+(PX.c===c?"on":"")+'">'+(pp?'<span class="tfi" style="'+fotoPr(pp)+'"></span>':"<span>"+x[1]+"</span>")+E(String(x[2]).split(/[ ,]/)[0])+" <small>"+cC[c]+"</small></button>"}).join("")+"</div>";
     if(dr){var Lx=luogoDaKey(dr.g,dr.k);h+='<div class="gcr"><button data-pdr="-1">‹ '+E(NOMI[dr.g]||"Tutti")+'</button><span>›</span><button class="on">'+E(dr.n)+"</button></div>"+
@@ -6092,12 +6110,12 @@ function vistaIngredienti(){
     if(q.length>=2)voci=Object.keys(cnt).filter(function(x){return libero(x)&&pianoT(x).indexOf(q)>=0}).sort(function(a,b){return (pianoT(a).indexOf(q)===0?0:1)-(pianoT(b).indexOf(q)===0?0:1)||cnt[b]-cnt[a]}).slice(0,60);
     else voci=((tabs.find(function(t){return t[0]===ingTab})||[0,0,0,[]])[3]).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,90);
     var senzaTab=IS.senzaCat.has(ingTab)&&q.length<2;
-    var sel=[...IS.con].map(function(x){return '<button class="isel con" data-idel="'+E(x)+'">'+icoIngr(x)+" "+E(x)+" <i>✕</i></button>"}).join("")+
-      [...IS.senza].map(function(x){return '<button class="isel sen" data-idel="'+E(x)+'">🚫 '+E(x)+" <i>✕</i></button>"}).join("")+
-      [...IS.senzaCat].map(function(k){var c=INGCATS.find(function(z){return z[0]===k})||[k,"",k];return '<button class="isel sen" data-idelc="'+k+'">🚫 '+c[1]+" "+E(c[2].split(/[,:]/)[0])+" <i>✕</i></button>"}).join("");
+    var sel=[...IS.con].map(function(x){return '<button class="isel con" data-idel="'+E(x)+'">'+avI(x,"isf")+E(x)+ISX+"</button>"}).join("")+
+      [...IS.senza].map(function(x){return '<button class="isel sen" data-idel="'+E(x)+'">'+avI(x,"isf")+"senza "+E(x)+ISX+"</button>"}).join("")+
+      [...IS.senzaCat].map(function(k){var c=INGCATS.find(function(z){return z[0]===k})||[k,"",k];return '<button class="isel sen" data-idelc="'+k+'">'+ISNO+"senza "+E(c[2].split(/[,:]/)[0].toLowerCase())+ISX+"</button>"}).join("");
     var h='<div class="ixtesta"><button class="ixind" id="ixind" aria-label="Indietro">‹</button><h2>Ingredienti</h2>'+(sel?'<button class="ixazz" id="ixazz">Azzera</button>':"")+"</div>"+
-      '<label class="ixcerca"><span>🔎</span><input id="ixq" type="search" autocomplete="off" placeholder="'+(IS.modo==="con"?"Cosa hai in casa? pomodoro, ceci…":"Cosa non vuoi? aglio, latte…")+'" value="'+E(ingQ)+'"></label>'+
-      '<div class="ixrig"><div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">✓ Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">🚫 Senza</button></div>'+(IS.con.size>1?'<div class="ixmodo ixuno"><button data-iuno="0" class="'+(!IS.uno?"on":"")+'">Tutti insieme</button><button data-iuno="1" class="'+(IS.uno?"on":"")+'">Almeno uno</button></div>':"")+"</div>"+
+      '<label class="ixcerca"><span><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="ixq" type="search" autocomplete="off" placeholder="'+(IS.modo==="con"?"Cosa hai in casa? pomodoro, ceci…":"Cosa non vuoi? aglio, latte…")+'" value="'+E(ingQ)+'"></label>'+
+      '<div class="ixrig"><div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">Senza</button></div>'+(IS.con.size>1?'<div class="ixmodo ixuno"><button data-iuno="0" class="'+(!IS.uno?"on":"")+'">Tutti insieme</button><button data-iuno="1" class="'+(IS.uno?"on":"")+'">Almeno uno</button></div>':"")+"</div>"+
       (sel?'<div class="ixsel">'+sel+"</div>":'<p class="ixaiuto">Tocca gli ingredienti che hai: restano le ricette che li contengono <b>tutti</b>. Con «Senza» togli quelli che non vuoi.</p>')+
       (q.length<2?'<div class="ixtabs">'+tabs.map(function(t){var pf=t[3].slice().sort(function(a,b){return (cnt[b]||0)-(cnt[a]||0)}).map(fotoI).filter(Boolean)[0];return '<button data-itab="'+t[0]+'" class="tf '+(t[0]===ingTab?"on":"")+'">'+(pf?'<span class="tfi" style="'+pf+'"></span>':"<span>"+t[1]+"</span>")+E(t[2])+"</button>"}).join("")+"</div>":'<div class="ixtit">Risultati per «'+E(ingQ)+'»</div>')+
       (senzaTab?'<button class="ixcat on" data-idelc="'+ingTab+'">✓ Esclusa tutta la categoria · rimettila</button>':
@@ -6126,7 +6144,9 @@ function vistaIngredienti(){
 function ingUno(){return RECIPES.filter(function(r){return !r.bozza&&[...IS.con].some(function(c){return r.ingC.has(c)})&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)})}
 function risultatiIngr(){var l=IS.con.size?(IS.uno&&IS.con.size>1?ingUno():ingRes()):RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)});
   return l.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,"it",{ignorePunctuation:true,sensitivity:"base"})})}
-function testaIngr(){return '<div class="ixfasc"><button class="ixmod" id="ixmod">✎ Ingredienti</button>'+[...IS.con].map(function(x){return '<span class="isel con">'+icoIngr(x)+" "+E(x)+"</span>"}).join("")+[...IS.senza].map(function(x){return '<span class="isel sen">🚫 '+E(x)+"</span>"}).join("")+"</div>"}
+/* 3/12 20:57 (Stefano: «il nero dei tag non è bello… modello TikTok, sobrio, delimitato, piccolo»): etichette chiare col tondo della foto */
+var ISX='<svg class="lin x" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',ISNO='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>',ISMOD='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+function testaIngr(){return '<div class="ixfasc"><button class="ixmod" id="ixmod">'+ISMOD+'Modifica</button>'+[...IS.con].map(function(x){return '<span class="isel con">'+avI(x,"isf")+E(x)+"</span>"}).join("")+[...IS.senza].map(function(x){return '<span class="isel sen">'+avI(x,"isf")+"senza "+E(x)+"</span>"}).join("")+"</div>"}
 /* ---------- Luoghi: le regioni e, dentro, i comuni con le loro ricette ---------- */
 function vistaLuoghi(){
   var V=$("vista"),l=lista(),per={},perR={};
@@ -6205,7 +6225,7 @@ function popup(g){var P=$("pop");if(!g){P.innerHTML="";return}var c=g.c;
   P.querySelector(".pe").onclick=function(){var r=g.l.find(function(x){return x.comune});if(r)apriLuogo({tipo:"comune",id:r.comune});else apriLuogo(luogoDi(g.l[0]))}}
 /* ---------- Cerca ---------- */
 function vistaCerca(){
-  var V=$("vista");V.innerHTML='<div class="pagina"><label class="cerca">🔎<input id="scq" type="search" placeholder="Ricetta, ingrediente, paese…" value="'+E(stato.q)+'" autocomplete="off"></label><div id="ris"></div></div>';
+  var V=$("vista");V.innerHTML='<div class="pagina"><label class="cerca"><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="scq" type="search" placeholder="Ricetta, ingrediente, paese…" value="'+E(stato.q)+'" autocomplete="off"></label><div id="ris"></div></div>';
   var I=$("scq");I.focus();
   function cerca(){stato.q=I.value;var t=pianoT(I.value),R=$("ris");if(t.length<2){R.innerHTML='<p style="color:var(--mute)">In tutte le '+RECIPES.length.toLocaleString("it-IT")+" ricette e nei prodotti.</p>";return}
     var ws=t.split(/\s+/).filter(Boolean),r=RECIPES.filter(function(x){var h=x._sh||(x._sh=pianoT(x.nome+" "+(x.altri_nomi||[]).join(" ")+" "+x.descrizione+" "+[...(x.ingC||[])].join(" ")+" "+dove1(x)+" "+((REG[x.regione]||{}).nome||"")));return ws.every(function(w){return h.indexOf(w)>=0})});
