@@ -5382,6 +5382,11 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 /* 4/12 17:14 (Stefano: «Azzera là in alto fa schifo»): quando non c'è niente da azzerare il tasto prendeva per sbaglio lo stile dei riquadri «vuoto» (freccia sopra la scritta): freccia e scritta sulla stessa riga, come quando è acceso */
 #sc .azzfil,#sc .azzfil.vuoto{flex-direction:row;scroll-snap-align:none;text-align:left}
 #sc .azzfil.vuoto{color:#8a7468;border-color:#e3d3c8;background:#fff}
+/* 4/12 18:13 (Stefano: «perché i tondi delle categorie sono ancora disordinati»): sul PC a 1280 punti i 17 tondi non ci stavano e l'ultimo restava tagliato fuori; ora griglia a colonne uguali che va a capo pulita (stesso passo in orizzontale e in verticale), nome sempre su due righe di altezza fissa */
+@media (min-width:1100px){#sc .ixtabs{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));overflow:visible;row-gap:6px;justify-items:center}#sc .ixtabs button.tf{width:78px}}
+#sc .ixtabs button.tf{min-height:96px}#sc .ixtabs button.tf>:last-child{display:block}
+/* 18:20: due righe (13 + 4) non sono eleganti: una riga sola sempre, 17 colonne uguali; il tondo si stringe un poco sugli schermi più piccoli */
+@media (min-width:1100px){#sc .ixtabs{grid-template-columns:repeat(17,minmax(0,1fr));justify-items:stretch}#sc .ixtabs button.tf{width:auto;min-width:0;font-size:11.5px;padding:8px 1px 9px}#sc .ixtabs button.tf .tfi{width:min(52px,calc(100% - 6px));height:auto;aspect-ratio:1}}
 
 </style>
 <script>
