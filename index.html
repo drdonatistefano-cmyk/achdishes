@@ -6457,7 +6457,7 @@ function avvia(){
   window.addEventListener("resize",altezzaTestata);new ResizeObserver(altezzaTestata).observe(document.querySelector("#sc header"));
   /* ogni visita parte da tutte le ricette d'Italia: niente filtri, ingredienti o portata rimasti dalla volta prima (la guida
      classica li ricorda nel browser e Scorri li ereditava). I salvati restano. */
-  try{azzera();if(S.cat)S.cat.clear();IS.con.clear();IS.senza.clear();IS.senzaCat.clear();IS.uno=false;stato.sez="";setCat("")}catch(e){}
+  try{azzera();if(S.cat)S.cat.clear();S.q="";S.grp="p";S.drill=[];DRILL=[];/* 4/12 15:01: anche il raggruppamento (Comuni, Province…) e la ricerca ricordati dalla guida classica: si parte dalle ricette */IS.con.clear();IS.senza.clear();IS.senzaCat.clear();IS.uno=false;stato.sez="";setCat("")}catch(e){}
   contaSalvati();guideVicine();tutto();altezzaTestata();
   apriDaIndirizzo(window.__scHash||location.hash);
   velo();
