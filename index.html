@@ -2791,15 +2791,21 @@ function pgeo(){if(_PG)return;_PG=true;
  const rx=n=>new RegExp("(^|[^A-Za-z'-])"+nz(n).replace(/[.*+?^${}()|[\]\\]/g,"\\/*APP*/")+"(?![A-Za-z-])");
  const PN=Object.values(PROV).map(x=>[x.sigla,rx(x.nome),nz(x.nome)]),pnomi=new Set(PN.map(x=>x[2]));
  const CN=Object.values(COM).filter(c=>c.nome.length>=4).map(c=>[c.id,rx(c.nome),nz(c.nome),c.prov]);
- const ZN=Object.values(ZON).map(z=>[z.id,rx(z.nome),z]);
+ // 4/12 (Cobra, Stefano «velocizza tutti i siti»): un comune vale solo se è nella regione del prodotto o in una provincia
+ // trovata nel testo; si provano quindi solo quei comuni (prima tutti gli ~8.000 per ciascuno dei 991 prodotti: mezzo
+ // secondo all'apertura). Stesso risultato e stesso ordine: CNR tiene i comuni di ogni provincia nell'ordine di CN.
+ const CNR={};CN.forEach((x,i)=>{(CNR[x[3]]=CNR[x[3]]||[]).push(i)});
+ const PDR={};Object.keys(PROV).forEach(s=>{(PDR[PROV[s].reg]=PDR[PROV[s].reg]||[]).push(s)});
+ const ZN=Object.values(ZON).map(z=>[z.id,rx(z.nome),z,z.comuni.map(([n])=>n?nz(n).toLowerCase():"")]);  // 4/12: nomi dei comuni delle zone preparati una volta
  // i nomi delle regioni si tolgono prima: «Friuli Venezia Giulia» non è la provincia di Venezia, «Emilia Romagna» non è la zona Romagna
  const RN=Object.values(REG).map(r=>nz(r.nome)).concat(["Friuli Venezia Giulia","Friuli-Venezia Giulia","Emilia Romagna","Trentino Alto Adige","Valle d'Aosta","Venezia Giulia"]).sort((a,b)=>b.length-a.length);
  for(const p of PRODOTTI){let t=nz(p.z||"");for(const n of RN)t=t.split(n).join(" ");
   const v=PN.filter(([,r])=>r.test(t)).map(([x])=>x);
   let tc=t.replace(/\([^)]*\)/g," ");for(const [x,,n] of PN)if(v.includes(x))tc=tc.split(n).join(" ");
-  const c=CN.filter(([,r,n,pr])=>r.test(tc)&&(!pnomi.has(n)||new RegExp("[Cc]omun\\w* di "+n).test(t))&&(PROV[pr].reg===p.reg||v.includes(pr))).map(([id])=>id);
+  const pv=new Set((PDR[p.reg]||[]).concat(v)),ix=[];pv.forEach(pr=>{if(CNR[pr])ix.push(...CNR[pr])});ix.sort((x,y)=>x-y);
+  const c=ix.map(i=>CN[i]).filter(([,r,n,pr])=>r.test(tc)&&(!pnomi.has(n)||new RegExp("[Cc]omun\\w* di "+n).test(t))&&(PROV[pr].reg===p.reg||v.includes(pr))).map(([id])=>id);
   const cn=c.map(x=>nz(COM[x].nome).toLowerCase());
-  const z=ZN.filter(([,r,zz])=>r.test(t)||zz.comuni.some(([n])=>n&&cn.includes(nz(n).toLowerCase()))).map(([id])=>id);
+  const z=ZN.filter(([,r,zz,zl])=>r.test(t)||zl.some(n=>n&&cn.includes(n))).map(([id])=>id);
   for(const x of c)if(!v.includes(COM[x].prov))v.push(COM[x].prov);
   p.gv=v;p.gc=c;p.gz=z}}
 const PAREA={nord:["piemonte","valle-d-aosta","lombardia","trentino-alto-adige","veneto","friuli-venezia-giulia","liguria","emilia-romagna"],centro:["toscana","umbria","marche","lazio"]};
@@ -5493,8 +5499,11 @@ function nFiltri(){var n=S.reg.size+S.prov.size+S.com.size+S.zone.size+S.sub.siz
 function azzera(){S.q="";["reg","prov","com","zone","sub"].forEach(function(k){S[k].clear()});FAC.forEach(function(f){if(S.f[f.id])S.f[f.id].clear()});stato.q=""}
 function alterna(set,v){if(set.has(v))set.delete(v);else set.add(v)}
 var ORD_REG=Object.keys(REG);
+/* 4/12 (Cobra, Stefano «velocizza tutti i siti»): un solo confronto italiano preparato una volta; localeCompare con le opzioni
+   ne preparava uno nuovo a ogni confronto (4.891 ricette: un blocco di 1 secondo all'apertura). Stesso ordine. */
+var COLL_NOME=new Intl.Collator("it",{ignorePunctuation:true,sensitivity:"base"});
 function lista(){var l=RECIPES.filter(function(r){return passes(r)});
-  return l.sort(function(a,b){return a.nome.localeCompare(b.nome,"it",{ignorePunctuation:true,sensitivity:"base"})})}   /* 3/12 20:20 (Stefano): tutte in fila, in ordine, non per regione */
+  return l.sort(function(a,b){return COLL_NOME.compare(a.nome,b.nome)})}   /* 3/12 20:20 (Stefano): tutte in fila, in ordine, non per regione */
 function tempoTot(r){return (r.tempo_preparazione||0)+(r.tempo_cottura||0)}
 function hm(m){if(!m)return "";var h=Math.floor(m/60),mm=m%60;return h?(h+" h"+(mm?" "+mm:"")):mm+" min"}
 function luogoR(r){var c=r.comune&&COM[r.comune],p=r.provincia&&PROV[r.provincia],g=REG[r.regione];
@@ -6387,7 +6396,7 @@ function vistaIngredienti(){
 }
 function ingUno(){return RECIPES.filter(function(r){return !r.bozza&&([...IS.con].some(function(c){return r.ingC.has(c)})||[...IS.conCat].some(function(k){return haCat(r,k)}))&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)})}
 function risultatiIngr(){var l=ingAtt()?(IS.uno&&ingAtt()>1?ingUno():ingRes()):RECIPES.filter(function(r){return !r.bozza&&![...IS.senza].some(function(c){return r.ingC.has(c)})&&catOk(r)});
-  return l.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,"it",{ignorePunctuation:true,sensitivity:"base"})})}
+  return l.slice().sort(function(a,b){return COLL_NOME.compare(a.nome,b.nome)})}
 /* 3/12 20:57 (Stefano: «il nero dei tag non è bello… modello TikTok, sobrio, delimitato, piccolo»): etichette chiare col tondo della foto */
 var ISX='<svg class="lin x" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',ISNO='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>',ISTUT='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5l4 4L15 8"/><path d="M10.5 15.5l1.5 1.5L21.5 8"/></svg>',ISMOD='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 function testaIngr(){return '<div class="ixfasc"><button class="ixmod" id="ixmod">'+FR_SX+'Ingredienti</button>'+[...IS.con].map(function(x){return '<span class="isel con">'+avI(x,"isf")+E(x)+"</span>"}).join("")+[...IS.conCat].map(function(k){return '<span class="isel con">'+ISTUT+E(INGCAT_TUTTI[k]||k)+"</span>"}).join("")+[...IS.senza].map(function(x){return '<span class="isel sen">'+avI(x,"isf")+"senza "+E(x)+"</span>"}).join("")+"</div>"}

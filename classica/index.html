@@ -2791,15 +2791,21 @@ function pgeo(){if(_PG)return;_PG=true;
  const rx=n=>new RegExp("(^|[^A-Za-z'-])"+nz(n).replace(/[.*+?^${}()|[\]\\]/g,"\\/*APP*/")+"(?![A-Za-z-])");
  const PN=Object.values(PROV).map(x=>[x.sigla,rx(x.nome),nz(x.nome)]),pnomi=new Set(PN.map(x=>x[2]));
  const CN=Object.values(COM).filter(c=>c.nome.length>=4).map(c=>[c.id,rx(c.nome),nz(c.nome),c.prov]);
- const ZN=Object.values(ZON).map(z=>[z.id,rx(z.nome),z]);
+ // 4/12 (Cobra, Stefano «velocizza tutti i siti»): un comune vale solo se è nella regione del prodotto o in una provincia
+ // trovata nel testo; si provano quindi solo quei comuni (prima tutti gli ~8.000 per ciascuno dei 991 prodotti: mezzo
+ // secondo all'apertura). Stesso risultato e stesso ordine: CNR tiene i comuni di ogni provincia nell'ordine di CN.
+ const CNR={};CN.forEach((x,i)=>{(CNR[x[3]]=CNR[x[3]]||[]).push(i)});
+ const PDR={};Object.keys(PROV).forEach(s=>{(PDR[PROV[s].reg]=PDR[PROV[s].reg]||[]).push(s)});
+ const ZN=Object.values(ZON).map(z=>[z.id,rx(z.nome),z,z.comuni.map(([n])=>n?nz(n).toLowerCase():"")]);  // 4/12: nomi dei comuni delle zone preparati una volta
  // i nomi delle regioni si tolgono prima: «Friuli Venezia Giulia» non è la provincia di Venezia, «Emilia Romagna» non è la zona Romagna
  const RN=Object.values(REG).map(r=>nz(r.nome)).concat(["Friuli Venezia Giulia","Friuli-Venezia Giulia","Emilia Romagna","Trentino Alto Adige","Valle d'Aosta","Venezia Giulia"]).sort((a,b)=>b.length-a.length);
  for(const p of PRODOTTI){let t=nz(p.z||"");for(const n of RN)t=t.split(n).join(" ");
   const v=PN.filter(([,r])=>r.test(t)).map(([x])=>x);
   let tc=t.replace(/\([^)]*\)/g," ");for(const [x,,n] of PN)if(v.includes(x))tc=tc.split(n).join(" ");
-  const c=CN.filter(([,r,n,pr])=>r.test(tc)&&(!pnomi.has(n)||new RegExp("[Cc]omun\\w* di "+n).test(t))&&(PROV[pr].reg===p.reg||v.includes(pr))).map(([id])=>id);
+  const pv=new Set((PDR[p.reg]||[]).concat(v)),ix=[];pv.forEach(pr=>{if(CNR[pr])ix.push(...CNR[pr])});ix.sort((x,y)=>x-y);
+  const c=ix.map(i=>CN[i]).filter(([,r,n,pr])=>r.test(tc)&&(!pnomi.has(n)||new RegExp("[Cc]omun\\w* di "+n).test(t))&&(PROV[pr].reg===p.reg||v.includes(pr))).map(([id])=>id);
   const cn=c.map(x=>nz(COM[x].nome).toLowerCase());
-  const z=ZN.filter(([,r,zz])=>r.test(t)||zz.comuni.some(([n])=>n&&cn.includes(nz(n).toLowerCase()))).map(([id])=>id);
+  const z=ZN.filter(([,r,zz,zl])=>r.test(t)||zl.some(n=>n&&cn.includes(n))).map(([id])=>id);
   for(const x of c)if(!v.includes(COM[x].prov))v.push(COM[x].prov);
   p.gv=v;p.gc=c;p.gz=z}}
 const PAREA={nord:["piemonte","valle-d-aosta","lombardia","trentino-alto-adige","veneto","friuli-venezia-giulia","liguria","emilia-romagna"],centro:["toscana","umbria","marche","lazio"]};
