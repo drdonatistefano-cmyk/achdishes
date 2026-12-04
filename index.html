@@ -5365,7 +5365,7 @@ var EMS={"Primavera":"🌸","Estate":"☀️","Autunno":"🍂","Inverno":"❄️
 /* l'occasione che arriva prima, per il mese (dicembre → Natale e Vigilia, febbraio → Carnevale, marzo-aprile → Pasqua) */
 var OCCMESE=[["Natale","Vigilia"],["Carnevale"],["Carnevale","Quaresima"],["Pasqua","San Giuseppe","Quaresima"],["Pasqua"],["Festa"],["Sagra"],["Ferragosto","Sagra"],["Sagra"],["Festa"],["Ognissanti"],["Natale","Vigilia"]][MESE];
 var stato={sez:"",vista:"elenco",q:"",mt:"",luogo:null,ricetta:null};
-try{var mem=JSON.parse(localStorage.getItem("ach-dishes-scorri")||"{}");if(mem.sez!=null)stato.sez=mem.sez}catch(e){}
+/* 4/12/2026 08:53 (Stefano: «perché parte filtrato? lo voglio con le ricette in bella mostra»): la portata scelta non si ricorda più fra una visita e l'altra */
 function ricorda(){try{localStorage.setItem("ach-dishes-scorri",JSON.stringify({sez:stato.sez}))}catch(e){}}
 /* ---------- filtri: lo stato S della guida ---------- */
 /* le portate fuori dall'elenco della guida (Pane, Conserva, Bevanda, Street food: 26 ricette al 3/12) vanno in «Altre», in fondo */
@@ -6379,6 +6379,9 @@ function avvia(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("schermo").hidden)chiudiScorri();else if(stato.vista==="luogo"||stato.vista==="ricetta")esci()}});
   document.addEventListener("keydown",function(e){var F=$("flusso");if(!F||$("schermo").hidden)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();F.scrollBy({top:(e.key==="ArrowDown"?1:-1)*F.clientHeight,behavior:"smooth"})}},true);
   window.addEventListener("resize",altezzaTestata);new ResizeObserver(altezzaTestata).observe(document.querySelector("#sc header"));
+  /* ogni visita parte da tutte le ricette d'Italia: niente filtri, ingredienti o portata rimasti dalla volta prima (la guida
+     classica li ricorda nel browser e Scorri li ereditava). I salvati restano. */
+  try{azzera();if(S.cat)S.cat.clear();IS.con.clear();IS.senza.clear();IS.senzaCat.clear();IS.uno=false;stato.sez="";setCat("")}catch(e){}
   contaSalvati();guideVicine();tutto();altezzaTestata();
   apriDaIndirizzo(window.__scHash||location.hash);
 }
