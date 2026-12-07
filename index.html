@@ -5407,6 +5407,29 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
 /* 18:20: due righe (13 + 4) non sono eleganti: una riga sola sempre, 17 colonne uguali; il tondo si stringe un poco sugli schermi più piccoli */
 @media (min-width:1100px){#sc .ixtabs{grid-template-columns:repeat(17,minmax(0,1fr));justify-items:stretch}#sc .ixtabs button.tf{width:auto;min-width:0;font-size:11.5px;padding:8px 1px 9px}#sc .ixtabs button.tf .tfi{width:min(52px,calc(100% - 6px));height:auto;aspect-ratio:1}}
 
+/* 7/12/2026 11:20 (Stefano: «quando apri la scheda della ricetta non è chiaro come si chiude… c'è indietro ma è scritto in modo
+   molto piccolo… ogni volta che si apre una scheda sia chiaro come chiudere o tornare indietro»): un solo pulsante «‹ Indietro»
+   uguale dappertutto (ricetta, luogo, prodotto, ingredienti, foto), grande, scuro e scritto; nella ricetta resta in alto anche
+   scorrendo; le ✕ di chiusura diventano tonde e grandi. */
+#sc .ixind,#sc .pbi.torna,.rhead .rh-ind{position:static!important;display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:44px!important;min-height:44px;padding:0 18px 0 12px!important;border:0!important;border-radius:999px!important;background:#3a2418!important;color:#fff!important;font:800 16px/1 var(--sans,system-ui)!important;box-shadow:0 3px 10px rgba(58,36,24,.25);cursor:pointer;flex:none}
+#sc .ixind svg,#sc .pbi.torna svg,.rhead .rh-ind svg{width:22px!important;height:22px!important;fill:none!important;stroke:#fff!important;stroke-width:2.8!important;stroke-linecap:round;stroke-linejoin:round}
+#sc .ixind span,#sc .pbi.torna span,.rhead .rh-ind span{color:#fff!important;display:inline!important}
+#sc .ixind:active,#sc .pbi.torna:active,.rhead .rh-ind:active{transform:scale(.97)}
+.rhead .rh-top{position:sticky;top:0;z-index:6;justify-content:space-between!important;gap:10px;padding:8px 6px;margin:0 -4px;background:rgba(251,246,241,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rhead .rh-top .rh-p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sc .ixx,#sc .filtrif .fx,#sc .fx{width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;background:#3a2418!important;color:#fff!important;font-size:20px!important;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border:0!important}
+#sc .ixx svg,#sc .fx svg{stroke:#fff!important}
+#sc .popup .px{width:36px;height:36px;border-radius:50%;background:#3a2418;color:#fff;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center}
+.torna-fissa{position:fixed;left:12px;top:calc(var(--sc-alto,60px) + 10px);z-index:60;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 12px;border:0;border-radius:999px;background:#3a2418;color:#fff;font:800 16px/1 var(--sans,system-ui);box-shadow:0 4px 14px rgba(58,36,24,.35);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;cursor:pointer}
+.torna-fissa.vedi{opacity:1;pointer-events:auto;transform:none}
+.torna-fissa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+/* 11:40: il «✕ Chiudi» dei filtri è scritto: pillola come «Indietro»; anche «✕ Elenco» della scheda a tutto schermo più grande */
+#sc .ftesta .fx{width:auto!important;padding:0 18px 0 12px!important;border-radius:999px!important;gap:6px;font:800 16px/1 var(--sans,system-ui)!important}
+#sc .ftesta .fx svg{width:20px;height:20px;fill:none;stroke:#fff!important;stroke-width:2.8;stroke-linecap:round}
+#sc .ftesta .fx span{color:#fff}
+#sc .chiudi{height:44px!important;padding:0 18px 0 12px!important;background:#3a2418!important;font:800 16px/1 var(--sans,system-ui)!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#sc .chiudi svg{width:20px!important;height:20px!important;stroke-width:2.8!important}
+
 </style>
 <script>
 /* Disegni delle pietanze (3/12/2026, Stefano 07:49-07:50: «dove non abbiamo la foto precisa della pietanza mettiamo
@@ -6118,7 +6141,7 @@ function vistaLuogo(){
   var ini=String(nome).replace(/^(Sant'|San |Santa |Santo )/,"").charAt(0).toUpperCase();
   var tab=stato.ltab||"r";if(tab==="p"&&!nPr)tab="r";if(tab==="l"&&!terr)tab="r";
   var handle="@"+String(nome).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"")+(L.tipo==="provincia"?".provincia":L.tipo==="zona"?".zona":L.tipo==="regione"?".regione":"");
-  var h='<div class="pagina luogo-pag prof vtg"><div class="pbar"><button class="pbi" id="lind" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>'+E(nome)+'</b><button class="pbi" id="linvia" aria-label="Invia"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg></button></div>'+
+  var h='<div class="pagina luogo-pag prof vtg"><div class="pbar"><button class="pbi torna" id="lind" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button><b>'+E(nome)+'</b><button class="pbi" id="linvia" aria-label="Invia"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg></button></div>'+
    '<div class="ptesta"><div class="pav" style="background:'+sfondo(colore)+'"><span>'+E(ini)+'</span><i>'+(ICL[L.tipo]||"🧀")+"</i></div>"+
    "<h2>"+E(nome)+'</h2><div class="phandle">'+E(handle)+"</div>"+
    '<div class="pnum"><span><b>'+tutti.length+"</b>"+(tutti.length===1?"ricetta":"ricette")+"</span>"+(L.tipo!=="prodotto"?"<span><b>"+Math.max(0,nLu)+"</b>luoghi</span><span><b>"+nPr+"</b>prodotti</span>":"")+"</div>"+
@@ -6200,6 +6223,11 @@ function vistaRicetta(){
   if(prendiMain($("ospite"))&&typeof viewRicetta==="function")viewRicetta(r.id);
   V.scrollTop=0;
   $("lind").onclick=function(){esci()};legaBarraRicetta();
+  /* 7/12/2026 11:20 (Stefano: «sia chiaro come chiudere o tornare indietro»): scorrendo la ricetta il pulsante in alto esce dallo
+     schermo; allora compare lo stesso «‹ Indietro» fisso in alto a sinistra, sempre a portata di dito */
+  (function(){var O=$("scospite"),h=O.querySelector(".rh-top");if(!h||!("IntersectionObserver" in window))return;var f=document.createElement("button");
+   f.type="button";f.className="torna-fissa";f.setAttribute("aria-label","Indietro");f.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span>';
+   O.appendChild(f);f.onclick=function(){esci()};new IntersectionObserver(function(es){f.classList.toggle("vedi",!es[0].isIntersecting)},{root:O}).observe(h)})();
   $("linvia").onclick=function(){condividi(r,this)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
   if(eSalvata(r))$("lsalva").classList.add("on");
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
@@ -6283,7 +6311,7 @@ function vistaProdotto(){
   if(vicini.length<6)vicini=vicini.concat(P.filter(function(q){return q!==p&&q.reg===p.reg&&vicini.indexOf(q)<0}));
   vicini=vicini.sort(function(x,y){return (y.rs||[]).length-(x.rs||[]).length}).slice(0,20);
   var info=typeof pinfo==="function"?pinfo(p):"",infoL=typeof pinfoLab==="function"?pinfoLab(p):"Scheda";
-  var h='<div class="pagina luogo-pag prpag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro">‹</button><h2 style="font-size:17px;color:var(--mute)">'+c[1]+" "+E(c[2])+"</h2></div>"+
+  var h='<div class="pagina luogo-pag prpag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button><h2 style="font-size:17px;color:var(--mute)">'+c[1]+" "+E(c[2])+"</h2></div>"+
     '<div class="phero">'+avP(p,"pcerchio")+'<div class="pbds">'+(p.t||[]).map(badgeP).join("")+"</div><h2>"+E(p.n)+"</h2>"+
     '<div class="pdove"><b>📍 Dove si produce</b>'+E(p.z||(REG[p.reg]||{}).nome||"")+"</div>"+
     (a.length?'<div class="catS chiaro">'+a.map(function(y){return '<button data-fl="'+y[0]+"|"+E(y[1])+'">'+ICL[y[0]]+" "+E(nomeLuogo(y[0],y[1]))+" ›</button>"}).join("")+"</div>":"")+
@@ -6343,7 +6371,7 @@ function fotoK(n){n=String(n).toLowerCase();for(var i=0;i<FOTOK.length;i++)if(FO
 function fotoI(n){var f=FOTOI.i[n];if(!f){var w=String(n).split(/\s+/);for(var j=w.length-1;j>=1&&!f;j--)f=FOTOI.i[w.slice(0,j).join(" ")]}if(!f)f=fotoK(n);return stileF(f)}
 function fotoPr(p){var f=FOTOI.p[p.id]||FOTOI.i[String(p.n).toLowerCase()]||fotoK(p.n)||FOTOI.i[PCATF[p.c]];return stileF(f)}
 /* i crediti delle foto (CC BY e CC BY-SA li chiedono): autore, licenza e pagina del file su Commons */
-function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro">‹</button><h2>Foto: autori e licenze</h2></div>'+
+function vistaCrediti(){var V=$("vista"),h='<div class="pagina crediti-pag"><div class="ixtesta"><button class="ixind" id="lind" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button><h2>Foto: autori e licenze</h2></div>'+
   '<p class="ixaiuto">Le foto degli ingredienti e dei prodotti vengono da Wikipedia e Wikimedia Commons, con licenza libera. Ecco chi le ha scattate.</p><div class="credl">';
   var riga=function(nome,f){return '<a class="cred" href="'+E(f.u)+'" target="_blank" rel="noopener"><span class="credf" style="'+stileF(f)+'"></span><span><b>'+E(nome)+"</b><small>"+E(f.a||"autore sconosciuto")+" · "+E(f.l)+"</small></span></a>"};
   Object.keys(FOTOI.i).sort(function(a,b){return a.localeCompare(b,"it")}).forEach(function(n){h+=riga(n,FOTOI.i[n])});
