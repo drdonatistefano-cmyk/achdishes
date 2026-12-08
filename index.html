@@ -5481,12 +5481,23 @@ var NUOVI=[
  {id:"carbo",g:"dieta",e:"🍞",l:"Carboidrati a porzione",opts:function(){return [["30","🥗","Fino a 30 g"],["60","🍝","30 – 60 g"],["90","🍞","60 – 90 g"],["999","🥖","Oltre 90 g"]]},
   test:function(r,v){var x=n(r);if(!x)return false;var c=x[2];return v==="30"?c<=30:v==="60"?c>30&&c<=60:v==="90"?c>60&&c<=90:c>90}}];
 
+/* 8/12 23:21 (Stefano: «perché non c'è l'aderenza OMS sulla prima scheda? hai controllato che ci sia per tutto?»): i valori ci
+   sono per tutte le 5.615 ricette, ma l'indice arrivava qualche secondo dopo l'apertura e la slide o la scheda aperte prima
+   restavano senza voto. Ora: la scheda ricetta è agganciata subito; se l'indice non c'è ancora si scarica in quel momento e il
+   voto si mette appena arriva, nella scheda e nelle slide già disegnate (segnaposto data-attesa). */
+var ULTIMA=null,INDICE=null;
+function indice(){return INDICE||(INDICE=prendi("nutri-i").then(function(d){if(!X)carica(d);return X}))}
+function agganciaScheda(){if(typeof viewRicetta!=="function"||viewRicetta.__nut)return;var vr=viewRicetta;
+  window.viewRicetta=viewRicetta=function(id){ULTIMA=id;var o=vr.apply(this,arguments);try{riquadro(id)}catch(e){console.error(e)}return o};viewRicetta.__nut=1}
+function riempi(){var M=null;document.querySelectorAll("[data-attesa]").forEach(function(e){if(!M){M={};RECIPES.forEach(function(r){M[r.id]=r})}var r=M[e.dataset.attesa];
+  var t=document.createElement("div");t.innerHTML=r?window.nutBadgeC(r):"";e.replaceWith.apply(e,t.childNodes.length?[t.firstChild]:[])});
+  if(ULTIMA&&document.getElementById("kcal")&&!document.getElementById("nutbox"))riquadro(ULTIMA)}
 function aggancia(){
   if(typeof FAC==="undefined"||typeof S==="undefined"||typeof FACM==="undefined")return false;
   if(FACM.oms)return true;
   NUOVI.forEach(function(x){FAC.push(x);FACM[x.id]=x;S.f[x.id]=S.f[x.id]||new Set()});
   /* il riquadro nella scheda ricetta (la scheda di Scorri usa viewRicetta della guida) */
-  if(typeof viewRicetta==="function"&&!viewRicetta.__nut&&X){var vr=viewRicetta;window.viewRicetta=viewRicetta=function(id){var o=vr.apply(this,arguments);try{riquadro(id)}catch(e){console.error(e)}return o};viewRicetta.__nut=1}
+  agganciaScheda();
   return true;
 }
 window.nutBadge=function(r){var x=r&&!r._prod&&n(r);return x?'<span class="nutOms" data-nid="'+E(r.id)+'" style="background:'+col(x[0])+'">OMS '+x[0]+'/10 · '+f(x[1])+' kcal</span>':""};
@@ -5495,12 +5506,12 @@ window.nutMeta=function(r){var t=(r.tempo_preparazione||0)+(r.tempo_cottura||0),
   return [h?"⏱ "+h:"",r.porzioni?"👥 "+r.porzioni+" persone":"",["","🟢 Facile","🟠 Media","🔴 Impegnativa"][r.difficolta]||"",["","€","€€","€€€"][r.costo]||""].filter(Boolean).map(function(x){return "<span>"+E(x)+"</span>"}).join("")};
 /* per la scheda Pasti (prototipo 8/12): voto di una ricetta e indice caricato a richiesta */
 window.nutVoto=function(id){var x=X&&X[id];return x?x[0]:0};
-window.nutPronto=function(){return X?Promise.resolve(X):prendi("nutri-i").then(function(d){if(!X)carica(d);return X})};
-window.nutBadgeC=function(r){var x=r&&!r._prod&&n(r);if(!x)return "";return '<button type="button" class="nutOmsC" data-nid="'+E(r.id)+'"><span class="n" style="background:'+col(x[0])+'">'+x[0]+'</span><span class="t"><b>OMS '+x[0]+'/10 · '+parola(x[0])+'</b><small>'+f(x[1])+' kcal a porzione · valori nutrizionali ›</small></span></button>'};
+window.nutPronto=function(){return X?Promise.resolve(X):indice()};
+window.nutBadgeC=function(r){if(!r||r._prod)return "";if(!X){indice();return '<span class="nutAtt" data-attesa="'+E(r.id)+'"></span>'}var x=n(r);if(!x)return "";return '<button type="button" class="nutOmsC" data-nid="'+E(r.id)+'"><span class="n" style="background:'+col(x[0])+'">'+x[0]+'</span><span class="t"><b>OMS '+x[0]+'/10 · '+parola(x[0])+'</b><small>'+f(x[1])+' kcal a porzione · valori nutrizionali ›</small></span></button>'};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-nid]");if(!b||!X)return;e.preventDefault();e.stopPropagation();var id=b.dataset.nid,q=X[id];
   var r=(typeof PER_ID!=="undefined"&&PER_ID[id])||RECIPES.find(function(y){return y.id===id});if(r&&q)apriFoglio(r,q)},true);
 function riga(nm,val,ar,sub,forte){return '<tr class="'+(sub?"s":"")+(forte?" f":"")+'"><td>'+nm+'</td><td class="v">'+val+'</td><td class="p">'+(ar!=null?f(ar)+"%":"")+"</td></tr>"}
-function riquadro(id){var k=document.getElementById("kcal");if(!k||!X)return;var old=document.getElementById("nutbox");if(old)old.remove();var q=X[id];if(!q)return;
+function riquadro(id){var k=document.getElementById("kcal");if(!k)return;if(!X){indice().then(function(){if(ULTIMA===id||!ULTIMA)riquadro(id)});return}var old=document.getElementById("nutbox");if(old)old.remove();var q=X[id];if(!q)return;
   var r=(typeof PER_ID!=="undefined"&&PER_ID[id])||RECIPES.find(function(y){return y.id===id});if(!r)return;
   var b=document.createElement("div");b.id="nutbox";b.className="nutBar";
   b.innerHTML='<span class="nutVotoS" style="background:'+col(q[0])+'">'+q[0]+'<small>/10</small></span><span class="nutBarT"><b>OMS · '+parola(q[0])+'</b><small>'+f(q[1])+' kcal a porzione</small></span><button type="button" class="nutBtn">🥗 Valori nutrizionali</button>';
@@ -5600,7 +5611,7 @@ var css='#ingl li .nutAdO{color:#a99d8f;font-size:.8em;font-weight:500}.nutAdT{f
 function carica(d){if(typeof RECIPES==="undefined"||RECIPES.length<d.n||RECIPES[0].id!==d.primo||RECIPES[d.n-1].id!==d.ultimo||(d.mezzo&&RECIPES[d.n>>1].id!==d.mezzo)){console.warn("nutri: indice non allineato alle ricette");return}
   var v=d.v.split(";");X={};for(var i=0;i<v.length;i++){if(!v[i]||v[i]===",,,")continue;var p=v[i].split(",");X[RECIPES[i].id]=[+p[0],+p[1],+p[2],+p[3]]}META=d._;NRV=META.nrv;K=META.k;
   if(aggancia()){/* 8/12 20:18 (Stefano «togli OMS dalla facciata iniziale… lento»): niente voto sulle carte dell'elenco e niente ridisegno
-   dell'elenco quando arrivano i valori: il voto resta nella slide, nella scheda e nei filtri */var h=location.hash||"";if(/^#ricetta-/.test(h)&&document.getElementById("kcal"))riquadro(decodeURIComponent(h.slice(9)))}}
+   dell'elenco quando arrivano i valori: il voto resta nella slide, nella scheda e nei filtri */riempi();var h=location.hash||"";if(/^#ricetta-/.test(h)&&document.getElementById("kcal"))riquadro(decodeURIComponent(h.slice(9)))}}
 
 /* ---------- «Adegua a OMS» (Stefano 8/12 20:49): dosi più aderenti all'OMS, con il ritorno all'originale ----------
    Le dosi nuove le calcola la costruzione (nutrizione/adegua.py: sale fino a metà, condimenti e formaggi fino a −40%,
@@ -5647,9 +5658,9 @@ function avvolgi(){if(typeof renderIngr!=="function"||renderIngr.__ad)return;var
     o.rows=parti.map(function(p,j){if(!j)return p;var ix=j-1,t=nota[ix]?p.replace("</span>",' <small class="nutAdO">(era '+E(typeof scaleQ==="function"&&!/q\.?\s*b/i.test(nota[ix])?scaleQ(nota[ix],n/(r.porzioni||4)):nota[ix])+")</small></span>"):p;
       return cambia[ix]?'<li class="nutAdR '+(cambia[ix]>1?"su":"giu")+'"><i>'+pct(cambia[ix])+"</i>"+t:"<li>"+t}).join("");return o};
   nuova.__ad=1;window.renderIngr=renderIngr=nuova}
-function avvia(){avvolgi();var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
+function avvia(){avvolgi();var ta=setInterval(function(){if(typeof viewRicetta==="function"){clearInterval(ta);agganciaScheda()}},150);setTimeout(function(){clearInterval(ta)},20000);var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
   /* niente all'avvio: l'indice (36 KB compresso) arriva quando la pagina è ferma */
-  var vai=function(){var t=setInterval(function(){if(typeof RECIPES!=="undefined"&&RECIPES.length&&typeof FAC!=="undefined"){clearInterval(t);prendi("nutri-i").then(carica).catch(function(){})}},200)};
+  var vai=function(){var t=setInterval(function(){if(typeof RECIPES!=="undefined"&&RECIPES.length&&typeof FAC!=="undefined"){clearInterval(t);indice().catch(function(){})}},200)};
   /* 8/12 20:18: dopo le foto (foto-ingr.json e le strisce), non insieme */
   var dopo=function(){setTimeout(function(){(window.requestIdleCallback||function(c){setTimeout(c,300)})(vai,{timeout:2500})},2500)};
   if(document.readyState==="complete")dopo();else window.addEventListener("load",dopo)}
