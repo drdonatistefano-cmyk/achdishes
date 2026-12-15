@@ -5623,7 +5623,13 @@ if(document.body)via();else document.addEventListener("DOMContentLoaded",via);
 var X=null,META=null,DET={},CAR={},A=null,NRV={},K=[];
 var NF=null;function urlD(n){if(NF===null){try{NF=JSON.parse(document.getElementById("nutrif").textContent)}catch(e){NF={}}}return NF[n]||"d/"+n+".json"}
 /* 15/12/2026: un file non arrivato non resta «fallito per sempre»: al tentativo dopo si riscarica (scheda Dieta e valori delle ricette) */
-function prendi(n){return CAR[n]||(CAR[n]=fetch(urlD(n)).then(function(r){if(!r.ok)throw new Error(n);return r.json()}).catch(function(e){delete CAR[n];throw e}))}
+/* 15/12/2026 (Stefano: sul PC la Dieta resta su «Valori non raggiungibili»): una pagina rimasta aperta da prima di una pubblicazione
+   chiede il file della sua versione, che le pulizie tolgono dal sito (404). Allora la pagina si ricarica da sola una volta (al massimo
+   una ogni 10 minuti) per prendere la versione nuova; se non può, prende la copia col nome fisso d/<nome>.json, sempre aggiornata. */
+function ricaricaUna(){try{var t=+sessionStorage.getItem("achRicVersione")||0;if(Date.now()-t<600000)return false;sessionStorage.setItem("achRicVersione",String(Date.now()));if(document.getElementById("pax"))sessionStorage.setItem("achApri","pasti");location.reload();return true}catch(e){return false}}
+function scaricaN(n,u){return fetch(u).then(function(r){if(r.ok)return r.json();if(r.status===404&&ricaricaUna())return new Promise(function(){});
+  return fetch("d/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(x){if(!x.ok)throw new Error(n+" "+x.status);return x.json()})})}
+function prendi(n){return CAR[n]||(CAR[n]=scaricaN(n,urlD(n)).catch(function(e){delete CAR[n];throw e}))}
 var COMP=["Grassi saturi","Grassi totali","Zuccheri liberi","Sale (sodio)","Fibre","Frutta, verdura, legumi"];
 var COMPU=["% dell'energia","% dell'energia","% dell'energia","g di sodio ogni 1000 kcal","g ogni 1000 kcal","g ogni 1000 kcal"];
 var COMPT=["≤ 10%","≤ 30%","meno del 10%, meglio del 5%","≤ 1 g (meno di 5 g di sale al giorno)","≥ 12,5 g (25 g al giorno)","≥ 200 g (400 g al giorno)"];
@@ -7108,7 +7114,16 @@ try{var sv=JSON.parse(localStorage.getItem("ach_pasti2")||"null");if(sv&&sv.v===
 ST.stile="b";
 function salva(){try{var o={v:2};Object.keys(ST).forEach(function(k){o[k]=ST[k]});localStorage.setItem("ach_pasti2",JSON.stringify(o))}catch(e){}}
 function url(n){try{var m=JSON.parse(document.getElementById("nutrif").textContent);if(m[n])return m[n]}catch(e){}return "d/"+n+".json"}
-function carica(){return CAR||(CAR=fetch(url("nutri-p")).then(function(r){if(!r.ok)throw new Error("nutri-p "+r.status);return r.json()}).then(function(d){
+/* 15/12/2026 (Stefano: sul PC la Dieta resta su «Valori non raggiungibili»): una pagina rimasta aperta da prima di una pubblicazione
+   chiede il file della sua versione, che le pulizie tolgono dal sito (404). Allora la pagina si ricarica da sola una volta (al massimo
+   una ogni 10 minuti) per prendere la versione nuova; se non può, prende la copia col nome fisso d/<nome>.json, sempre aggiornata. */
+function ricaricaUna(){try{var t=+sessionStorage.getItem("achRicVersione")||0;if(Date.now()-t<600000)return false;sessionStorage.setItem("achRicVersione",String(Date.now()));if(document.getElementById("pax"))sessionStorage.setItem("achApri","pasti");location.reload();return true}catch(e){return false}}
+function scaricaN(n,u){return fetch(u).then(function(r){if(r.ok)return r.json();if(r.status===404&&ricaricaUna())return new Promise(function(){});
+  return fetch("d/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(x){if(!x.ok)throw new Error(n+" "+x.status);return x.json()})})}
+/* dopo la ricarica partita dalla Dieta, la pagina nuova riapre la Dieta da sola */
+(function(){try{if(sessionStorage.getItem("achApri")!=="pasti")return;sessionStorage.removeItem("achApri");var k=0,t=setInterval(function(){
+  if(document.getElementById("pax")||++k>80){clearInterval(t);return}var b=document.querySelector('button[data-v="pasti"]');if(b&&typeof RECIPES!=="undefined")b.click()},250)}catch(e){}})();
+function carica(){return CAR||(CAR=scaricaN("nutri-p",url("nutri-p")).then(function(d){
   if(typeof RECIPES==="undefined"||RECIPES.length<d.n||RECIPES[0].id!==d.primo||RECIPES[d.n-1].id!==d.ultimo)throw new Error("non allineato");
   COL={};d.c.forEach(function(c,i){COL[c]=i});var v=d.v.split(";");P={};
   for(var i=0;i<d.n;i++)if(v[i])P[RECIPES[i].id]=v[i].split(",").map(Number);return P})
