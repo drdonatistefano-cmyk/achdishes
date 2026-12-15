@@ -7159,7 +7159,10 @@ function caso(a){return a[Math.floor(Math.random()*a.length)]}
 /* un giorno: si parte a caso e si migliora un piatto alla volta; i piatti fissati restano; nessuna ricetta due volte nella settimana */
 function componi(giorno,usate,b){var S=slots(),g=S.map(function(s,i){var v=giorno&&giorno[i];return v&&v.lock&&v.p===s.pasto?v:{id:null,lock:false,p:s.pasto}}),pl=S.map(function(s){return pool(s.portate)});
   var ids=function(){return g.map(function(x){return x.id})};
-  g.forEach(function(x,i){if(!x.id){var c=pl[i].filter(function(r){return !usate[r.id]});x.id=((c.length?caso(c):caso(pl[i]))||{}).id||null}});
+  /* 15/12/2026: la prima scelta esclude anche i piatti già messi nello stesso giorno (pranzo e cena pescavano a volte lo stesso
+     primo: una ricetta due volte nella settimana, circa una settimana su 150); se proprio mancano, si ripete il meno possibile */
+  g.forEach(function(x,i){if(!x.id){var gia=ids(),c=pl[i].filter(function(r){return !usate[r.id]&&gia.indexOf(r.id)<0}),d=c.length?c:pl[i].filter(function(r){return gia.indexOf(r.id)<0});
+    x.id=((d.length?caso(d):caso(pl[i]))||{}).id||null}});
   var best=costo(ids(),b);
   for(var it=0;it<600&&best>0.01;it++){var i=Math.floor(Math.random()*g.length);if(g[i].lock||!pl[i].length)continue;var mig=g[i].id;
     for(var k=0;k<14;k++){var r=caso(pl[i]);if(usate[r.id]||ids().indexOf(r.id)>=0)continue;g[i].id=r.id;var c=costo(ids(),b);if(c<best){best=c;mig=r.id}}g[i].id=mig}
