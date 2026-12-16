@@ -7201,13 +7201,18 @@ function schFoglio(){var F=document.getElementById("schedaI");if(F)return F;F=do
     if(a==="reg"){F.querySelectorAll('[data-sch="reg"]').forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});var R=F.querySelector("#sch-ric");if(R){R.dataset.g=b.dataset.g;R.dataset.tutte="";schAggR(R)}return}
     if(a==="piuP"){var on=!b.dataset.on;b.dataset.on=on?"1":"";F.querySelectorAll(".schP button").forEach(function(x,i){if(i>=4)x.hidden=!on});b.textContent=on?(skEn()?"Show fewer":"Mostra meno"):(skEn()?"Show all":"Mostra tutti");return}
     if(a==="piu"){var R2=F.querySelector("#sch-ric");if(R2){R2.dataset.tutte=R2.dataset.tutte?"":"1";schAggR(R2)}return}
-    if(a==="ric"){var r=RECIPES.find(function(x){return x.id===b.dataset.id});if(!r)return;chiudiSchedaI();chiudiScorri();apriRicetta(r);return}
+    if(a==="ric"){var r=RECIPES.find(function(x){return x.id===b.dataset.id});if(!r)return;schDopo(function(){chiudiScorri();apriRicetta(r);cima()});return}
     if(a==="prod"){SCH_PILA.push({t:"p",id:b.dataset.id});disegnaScheda(SCH_PILA[SCH_PILA.length-1]);return}});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!F.hidden)chiudiSchedaI()});
   return F}
 function apriSchedaI(nome,fonte){var pid=ING_PROD[nome];if(pid&&prodGeo().some(function(p){return p.id===pid}))schApri({t:"p",id:pid,ing:nome},fonte);else schApri({t:"i",n:nome},fonte)}
 function apriSchedaP(id,fonte){schApri({t:"p",id:id},fonte)}
 function schApri(x,fonte){var F=schFoglio();SCH_FONTE=fonte||"";SCH_PILA=[x];F.hidden=false;document.body.classList.add("sch-on");try{history.pushState({scheda:1},"")}catch(e){}disegnaScheda(x)}
+/* 16/12 18:06 (Stefano: «le ricette sopra non si aprono»): chiudere la scheda fa un passo indietro nella cronologia, e
+   quel passo arriva DOPO: se la ricetta si apre subito, il passo indietro la richiude. Si apre solo a passo fatto. */
+function schDopo(fn){var fatto=false,h=function(){if(fatto)return;fatto=true;window.removeEventListener("popstate",h);setTimeout(fn,0)};
+  var torna=false;try{torna=!!(history.state&&history.state.scheda)}catch(e){}
+  if(!torna){chiudiSchedaI(true);fn();return}window.addEventListener("popstate",h);chiudiSchedaI();setTimeout(h,500)}
 function chiudiSchedaI(daPop){var F=document.getElementById("schedaI");if(!F||F.hidden)return;F.hidden=true;F.innerHTML="";SCH_PILA=[];document.body.classList.remove("sch-on");
   if(!daPop){try{if(history.state&&history.state.scheda){ignoraPop++;history.back()}}catch(e){}}}
 var SCH_FR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -7219,15 +7224,19 @@ function testaScheda(){var su=SCH_PILA.length>1,prima=SCH_PILA[SCH_PILA.length-2
    spazi»): si vedono le prime SCH_R ricette a griglia (2 colonne sul telefono, 3 o più su iPad e PC), il filtro per regione,
    e «Mostra tutte» le apre solo a chi le vuole. */
 var SCH_R=6;
-function schAggR(R){var g=R.dataset.g||"",tutte=!!R.dataset.tutte,k=0;
-  R.querySelectorAll(".schR li").forEach(function(li){var ok=!g||li.dataset.g===g;li.hidden=!ok||(!tutte&&k>=SCH_R);if(ok)k++});
-  var n=R.querySelector(".schRn");if(n)n.textContent=k;var p=R.querySelector('[data-sch="piu"]');
-  if(p){p.hidden=k<=SCH_R;p.textContent=tutte?(skEn()?"Show fewer":"Mostra meno"):(skEn()?"Show all "+k+" recipes":"Mostra tutte le "+k+" ricette")}}
-function listaRicette(rs){var c={};rs.forEach(function(r){var g=(REG[r.regione]||{}).nome||"Italia";c[g]=(c[g]||0)+1});
-  var gg=Object.keys(c).sort(function(a,b){return c[b]-c[a]||COLL_NOME.compare(a,b)}),k=0;
+/* 18:06 (Stefano: «più lento, si blocca»): nella pagina ci sono solo le ricette che si vedono (6, o quelle della regione
+   scelta); l'elenco intero si disegna solo con «Mostra tutte». Prima c'erano sempre tutte (fino a 900 bottoni nascosti). */
+var SCH_RS=[];
+function liRic(r){var g=(REG[r.regione]||{}).nome||"Italia";return '<li data-g="'+E(g)+'"><button data-sch="ric" data-id="'+E(r.id)+'"><i>'+E(g)+"</i><b>"+E(r.nome)+"</b></button></li>"}
+function schAggR(R){var g=R.dataset.g||"",tutte=!!R.dataset.tutte,l=SCH_RS.filter(function(r){return !g||((REG[r.regione]||{}).nome||"Italia")===g});
+  var U=R.querySelector(".schR");if(U)U.innerHTML=(tutte?l:l.slice(0,SCH_R)).map(liRic).join("");
+  var n=R.querySelector(".schRn");if(n)n.textContent=l.length;var p=R.querySelector('[data-sch="piu"]');
+  if(p){p.hidden=l.length<=SCH_R;p.textContent=tutte?(skEn()?"Show fewer":"Mostra meno"):(skEn()?"Show all "+l.length+" recipes":"Mostra tutte le "+l.length+" ricette")}}
+function listaRicette(rs){SCH_RS=rs;var c={};rs.forEach(function(r){var g=(REG[r.regione]||{}).nome||"Italia";c[g]=(c[g]||0)+1});
+  var gg=Object.keys(c).sort(function(a,b){return c[b]-c[a]||COLL_NOME.compare(a,b)});
   return '<section class="schSez schRic" id="sch-ric"><h3><span class="schRn">'+rs.length+"</span> "+(rs.length===1?skT("ric1"):skT("ricN"))+"</h3>"+
     (gg.length>1?'<div class="schF"><button data-sch="reg" data-g="" aria-pressed="true">'+skT("tutte")+'</button>'+gg.map(function(g){return '<button data-sch="reg" data-g="'+E(g)+'" aria-pressed="false">'+E(g)+" · "+c[g]+"</button>"}).join("")+"</div>":"")+
-    '<ul class="schR">'+rs.map(function(r){var g=(REG[r.regione]||{}).nome||"Italia";return '<li data-g="'+E(g)+'"'+(k++>=SCH_R?" hidden":"")+'><button data-sch="ric" data-id="'+E(r.id)+'"><i>'+E(g)+"</i><b>"+E(r.nome)+"</b></button></li>"}).join("")+"</ul>"+
+    '<ul class="schR">'+rs.slice(0,SCH_R).map(liRic).join("")+"</ul>"+
     (rs.length>SCH_R?'<button class="schPiu" data-sch="piu">'+(skEn()?"Show all "+rs.length+" recipes":"Mostra tutte le "+rs.length+" ricette")+"</button>":"")+"</section>"}
 /* 16/12 17:01 (Stefano: «allergeni e aziende USL mettili nelle fonti, non andare a sporcare la parte estetica»): niente
    riquadro colorato in cima; l'eventuale nota di salute sta in fondo, in piccolo, nella sezione delle fonti. */
