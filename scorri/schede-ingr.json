@@ -1,0 +1,21 @@
+{
+ "_leggimi": "16/12/2026 (Stefano 14:34): testi delle schede degli ingredienti («nome canonico»: {...}) e dei prodotti («p:<id>»). Solo fatti con fonte, scritti con parole nostre; ogni scheda elenca le sue fonti. La parte automatica (ricette, valori, prodotti) la fa scorri/scheda.js.",
+ "fave": {
+  "sottotitolo": "Vicia faba · legume antichissimo del Mediterraneo: fresco in primavera, secco tutto l'anno",
+  "avviso": ["Favismo.", "Chi ha la carenza dell'enzima G6PD non deve mangiare fave, né fresche né secche, crude o cotte. In Italia la carenza è più frequente in Sardegna (14,3% in media)."],
+  "sezioni": [
+   {"t": "Un po' di storia", "p": ["È uno dei primi legumi coltivati dall'uomo: le tracce più antiche di coltivazione, nel Levante meridionale, risalgono a circa 10.200 anni fa.", "Il nome viene dal latino faba. Nell'antichità era legata al mondo dei morti, e Pitagora ne vietava il consumo ai suoi seguaci.", "Nel Medioevo i semi diventano più grandi: i trattati di agronomia distinguono la «fava minuta» dalla «fava grossa»."]},
+   {"t": "Com'è", "p": ["Fresche: sapore dolce, appena amarognolo; seme tenero, si mangiano anche crude, tolta la pellicina se è dura.", "Secche: sapore più deciso; con la cottura lunga diventano cremose: zuppe, purè, macco.", "Tre tipi: fava grossa (major) da orto, favetta (equina) e favino (minor), dal seme più piccolo."]},
+   {"t": "Come si conserva", "p": ["Fresche sgranate: in frigorifero, in un contenitore chiuso, 2–3 giorni al massimo; nei baccelli pochi giorni.", "Cotte: in frigorifero 3–4 giorni, nel congelatore fino a 3 mesi.", "Secche: in un luogo fresco, asciutto e areato, sotto i 15 °C."]},
+   {"t": "Dove nasce", "p": ["Coltivata in tutto il Mediterraneo; in Italia circa tre quarti della produzione stanno nel Centro-Sud, con la stagione delle fresche da marzo a luglio. In Sicilia è la leguminosa da granella più importante."]}
+  ],
+  "fonti": [
+   {"t": "Journal of Ethnic Foods (2020): domesticazione e varietà", "u": "https://journalofethnicfoods.biomedcentral.com/articles/10.1186/s42779-020-00073-1"},
+   {"t": "Grasso, D'Aquino, Fiorentino (2020), Università del Salento: la fava nel Medioevo", "u": "https://iris.unisalento.it/handle/11587/462047"},
+   {"t": "Linkiesta (2024): etimologia, stagione, produzione", "u": "https://www.linkiesta.it/2024/07/fava-storia-antica-proprieta-ricette/"},
+   {"t": "Ministero della Salute, parere CNSA (2024): carenza di G6PD", "u": "https://www.salute.gov.it/new/it/pubblicazione/parere-cnsa-correlazione-tra-lesposizione-pollini-di-fave-e-piselli-e-linsorgere-di"},
+   {"t": "ISTAT, censimento dell'agricoltura, Sicilia: fava da granella", "u": ""},
+   {"t": "GreenMe e Giallozafferano (blog): conservazione", "u": "https://www.greenme.it/?p=889120"}
+  ]
+ }
+}
