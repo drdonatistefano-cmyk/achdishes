@@ -7163,11 +7163,16 @@ function avvia(){
   /* ogni visita parte da tutte le ricette d'Italia: niente filtri, ingredienti o portata rimasti dalla volta prima (la guida
      classica li ricorda nel browser e Scorri li ereditava). I salvati restano. */
   try{azzera();if(S.cat)S.cat.clear();S.q="";S.grp="p";S.drill=[];DRILL=[];/* 4/12 15:01: anche il raggruppamento (Comuni, Province…) e la ricerca ricordati dalla guida classica: si parte dalle ricette */IS.con.clear();IS.conCat.clear();IS.senza.clear();IS.senzaCat.clear();IS.uno=false;stato.sez="";setCat("")}catch(e){}
-  contaSalvati();quandoFermo(guideVicine,1500);tutto();/* altezzaTestata la chiama il ResizeObserver qui sopra, senza misurare due volte */
+  contaSalvati();quandoFermo(guideVicine,1500);
+  /* 18/12/2026 (Cobra, indice di efficienza: «blocco» giallo all'apertura): il primo disegno in un compito suo, dopo una pausa,
+     invece che in coda alla preparazione (ricette, icone, filtri): stesso risultato, nessun compito lungo unico. */
+  setTimeout(function(){
+  tutto();/* altezzaTestata la chiama il ResizeObserver qui sopra, senza misurare due volte */
   apriDaIndirizzo(window.__scHash||location.hash);
   velo();
   /* 8/12/2026: ora che Scorri è viva si rifanno i tocchi fatti sulla fotografia della prima schermata (build2.js, __achRifai) */
   if(window.__achRifai)window.__achRifai();
+  },0);
 }
 /* 7/12/2026 (Stefano: «Velocizza il sito.»): i file che non servono alla prima schermata (foto degli ingredienti, guide
    vicine) si scaricano quando la pagina è ferma, così non rubano banda e processore all'apertura */
