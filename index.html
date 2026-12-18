@@ -2169,7 +2169,7 @@ body.sc-on>*:not(#sc):not(#scospite){display:none!important}
    scritta sotto (dentro il tondo c'è già EN o IT) per lasciare spazio a «Tutta Italia»; in inglese la scritta sotto Azzera */
 #sc .tondo.lingua svg text{font-family:system-ui,-apple-system,sans-serif}
 @media (max-width:430px){#sc .tondo.lingua span{display:none}#sc .tondo.lingua{align-self:flex-start}#sc .guide{gap:3px!important}#sc .marchio span{font-size:15px!important}#sc .marchio .sig{width:28px!important;height:28px!important}#sc .riga1{gap:4px!important;padding-left:7px!important;padding-right:7px!important}#sc .tondo svg{width:26px!important;height:26px!important}#sc .tondo{font-size:8.5px!important;min-width:0!important}#sc .cittab{padding:5px 9px!important;max-width:40vw}}
-html[lang=en] #sc .azzfil::after{content:"Reset"}
+@media (max-width:430px){html[lang=en] #sc .azzfil::after{content:"Reset"}} /* 18/12/2026: solo sul telefono, come «Azzera»; sul PC dava «Reset Reset» */
 /* ===== 9/12/2026 20:48 (Stefano: «sui phone un po' più in grossetto le scritte… colorazioni leggermente diverse per
    distinguere le strisce… magari stampatello, ma grosso modo mantieniti su quello che c'è adesso»): tre prove.
    a = strisce color terracotta, azzurro e verde chiari; b = come a, in stampatello; c = fondo come oggi, un'etichetta
