@@ -13,7 +13,7 @@
 "use strict";
 var VERSIONE = "6dcf76aff1", SPEGNI = false;
 var C = "achdishes-v1";
-var IMPRONTA = /\/d\/[a-z-]+\.[0-9a-f]{10}\.json$/;
+var IMPRONTA = /\/d\/[a-z-]+\.[0-9a-f]{10}\.(json|js)$/;  // 23/12/2026: anche d/prod.<impronta>.js (prodotti tutelati a parte)
 self.addEventListener("install", function (e) { self.skipWaiting() });
 self.addEventListener("activate", function (e) {
   e.waitUntil((SPEGNI ? caches.delete(C).then(function () { return self.registration.unregister() }) :
@@ -23,7 +23,7 @@ self.addEventListener("activate", function (e) {
 function pagina(u) { return u.pathname === "/" || /\/index\.html$/.test(u.pathname) || /\/classica\/?$/.test(u.pathname) }
 /* dopo una pagina nuova: via i file con l'impronta che non nomina più (le pagine aperte da prima li hanno già in memoria) */
 function pulisci(testo) {
-  var usati = {}, m, re = /d\/[a-z-]+\.[0-9a-f]{10}\.json/g; while ((m = re.exec(testo))) usati[m[0]] = 1;
+  var usati = {}, m, re = /d\/[a-z-]+\.[0-9a-f]{10}\.(json|js)\b/g; while ((m = re.exec(testo))) usati[m[0]] = 1;
   try { var nf = JSON.parse((testo.match(/<script type="application\/json" id="nutrif">([^<]*)<\/script>/) || [])[1] || "{}"); Object.keys(nf).forEach(function (k) { usati[nf[k]] = 1 }) } catch (e) { }
   return caches.open(C).then(function (c) {
     return c.keys().then(function (ks) {
