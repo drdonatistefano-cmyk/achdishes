@@ -671,7 +671,7 @@ function scomparsa(P){if(!P)return;var y0=0,R=$("sc");R.classList.remove("giu");
 var PILA=[],prima=null,ignoraPop=0;
 Object.defineProperty(window,"__pilaDishes",{get:function(){return PILA.length},configurable:true});
 function spingi(){PILA.push(statoCopia());if(PILA.length>40)PILA.shift();prima=PILA[PILA.length-1];try{history.pushState({sc:PILA.length},"")}catch(e){}}
-window.addEventListener("popstate",function(){if(ignoraPop>0){ignoraPop--;return}var SI=document.getElementById("schedaI");if(SI&&!SI.hidden){chiudiSchedaI(true);return}var F=$("filtrifoglio");if(F&&!F.hidden){F.hidden=true;tutto();return}
+window.addEventListener("popstate",function(){if(ignoraPop>0){ignoraPop--;return}if(chiudiAI(true))return;var SI=document.getElementById("schedaI");if(SI&&!SI.hidden){chiudiSchedaI(true);return}var F=$("filtrifoglio");if(F&&!F.hidden){F.hidden=true;tutto();return}
   var sc=$("schermo");if(sc&&!sc.hidden){chiudiScorri();return}if(PILA.length)esci(true)});
 function statoCopia(){var O=$("scospite");return {seq:stato.seq,ricetta:stato.ricetta,luogo:stato.luogo,prodotto:stato.prodotto,ltab:stato.ltab,px:JSON.stringify({t:PX.t,c:PX.c,q:PX.q,grp:PX.grp,drill:PX.drill}),
   sco:O&&!O.hidden?O.scrollTop:null,grp:S.grp,drill:DRILL.slice(),vista:stato.vista,sez:stato.sez,reg:[...S.reg],prov:[...S.prov],com:[...S.com],zone:[...S.zone],sub:[...S.sub],f:FAC.map(function(f){return [f.id,[...S.f[f.id]]]}),sc:($("vista").querySelector(".pagina")||{}).scrollTop||0}}
@@ -836,7 +836,8 @@ function vistaRicetta(){
    (a.length?'<div class="rh-cat">'+a.map(function(y){return '<button data-fl="'+y[0]+"|"+E(y[1])+'">'+E(nomeLuogo(y[0],y[1]))+"</button>"}).join('<i>›</i>')+"</div>":"")+
    '<div class="rh-az">'+tasto("",IC_FOTO,"Foto",fotoURL(r)," pr")+tasto("lsalva",'<svg class="lin" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-8.7C2.2 8 4.2 5 7.3 5c2 0 3.4 1.1 4.7 2.7C13.3 6.1 14.7 5 16.7 5c3.1 0 5.1 3 3.9 6.3C19 15.6 12 20 12 20z"/></svg>',eSalvata(r)?"Salvata":"Salva")+
    tasto("linvia",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>',"Invia")+
-   tasto("",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',"WhatsApp",wa)+"</div>"+
+   tasto("",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',"WhatsApp",wa)+
+   '<button class="rk rk-ai" id="lai" data-noen><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>'+E(AI_T[skEn()?"en":"it"].tasto)+"</span></button>"+"</div>"+
    (ig.length?'<div class="rh-ing">'+ig.map(function(x){return '<span class="rh-i" data-ingr="'+E(x)+'" role="button" tabindex="0" aria-label="'+((window.ACH_LANG||document.documentElement.lang)==="en"?"Card: ":"Scheda: ")+E(x)+'">'+avI(x,"rh-f")+"<small>"+E(x)+"</small></span>"}).join("")+"</div>":"")+"</header>"+
    '<div id="ospite"></div>'+PIEDE+barraRicetta(r));
   if(prendiMain($("ospite"))&&typeof viewRicetta==="function")viewRicetta(r.id);
@@ -847,7 +848,7 @@ function vistaRicetta(){
   (function(){var O=$("scospite"),h=O.querySelector(".rh-top");if(!h||!("IntersectionObserver" in window))return;var f=document.createElement("button");
    f.type="button";f.className="torna-fissa";f.setAttribute("aria-label","Indietro");f.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span>';
    O.appendChild(f);f.onclick=function(){esci()};new IntersectionObserver(function(es){f.classList.toggle("vedi",!es[0].isIntersecting)},{root:O}).observe(h)})();
-  $("linvia").onclick=function(){condividi(r,this)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
+  $("linvia").onclick=function(){condividi(r,this)};$("lai").onclick=function(){apriAI(r)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
   if(eSalvata(r))$("lsalva").classList.add("on");
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
   /* le foto vere anche nella tabella degli ingredienti della guida */
@@ -1376,6 +1377,153 @@ document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" "
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a||!skEn())return;
   var m=decodeURIComponent(a.href).match(/\/r\/([^\/\s.]+)\.html/);if(!m)return;var r=RECIPES.find(function(x){return x.id===m[1]});
   if(r)a.href="https://wa.me/?text="+encodeURIComponent(testoWA(r))},true);
+
+/* 28/12/2026 (Stefano 13:40: «per ogni ricetta il programma creasse un prompt da condividere a richiesta con app di
+   intelligenza artificiale… utile per tutte le ai (gemini, claude, chatgpt)»). PROTOTIPO, non pubblicato.
+   Il testo nasce qui, dai dati della ricetta, solo quando si tocca «Cucina con l'AI»: nessun file in più, nessun servizio
+   esterno, nessun costo. Uno solo per tutte le AI: ciascuna usa ciò che sa fare (immagini, disegni, ricerca di video).
+   28/12 13:59 (Stefano: «il prompt venga automaticamente incollato»): ChatGPT e Claude si aprono con il testo già scritto
+   (?q=, funziona ma non è documentato per il web); Gemini non lo permette e si incolla. Il testo si copia SEMPRE, così se
+   la casella resta vuota basta incollare. Oltre AI_MAX caratteri nell'indirizzo si apre la pagina vuota. */
+/*
+   Va dentro la funzione di ui.js, come scheda.js. Prova: strumenti/prove_dishes_prompt_ai.py */
+var AI_S={modo:"foto",n:4,liv:"base",es:{}};
+var AI_APP=[["ChatGPT","https://chatgpt.com/",1],["Gemini","https://gemini.google.com/app",0],["Claude","https://claude.ai/new",1]],AI_MAX=14000;
+var AI_T={
+it:{tasto:"Cucina con l'AI",tit:"Cucina con l'AI",sotto:"Scegli come vuoi essere aiutato: la guida prepara la richiesta con la ricetta vera, la trovi pronta nella tua AI.",
+ come:"Che cosa ti serve",per:"Persone",meno:"Una persona in meno",piu:"Una persona in più",liv:"In cucina sei",es:"Esigenze",
+ vai:"Copia e apri in",copia:"Copia",cond:"Condividi",fatto:"Richiesta copiata: ora incollala nella chat.",scritta:"In {a} la trovi già scritta. Se la casella è vuota, incolla: è già copiata.",incolla:"Copiata: in {a} tocca la casella e scegli Incolla.",no:"Copia non riuscita: tieni premuto sul testo qui sotto e copialo.",
+ vedi:"Leggi la richiesta",nota:"Le immagini create dall'AI sono illustrazioni, non foto della ricetta. Per allergie e cotture vale sempre il tuo controllo.",chiudi:"Chiudi",
+ modi:{foto:["Passo passo con immagini","un'immagine per ogni passaggio, video dove servono"],riscopri:["Riscoprire il piatto","nome, usanze, ingredienti introvabili"],voce:["Cucina con me","un passaggio alla volta, anche a voce"],bimbi:["Con i bambini","chi fa che cosa, senza pericoli"],
+  capire:["Capire il piatto","perché funziona, storia, errori"],menu:["Menu completo","contorni, vino, spesa e orari"],frigo:["Con quello che ho","sostituzioni con ciò che c'è in casa"],controllo:["Guarda il mio piatto","mandi una foto e ti dice come va"]},
+ livelli:{base:"alle prime armi",medio:"pratico",esperto:"esperto"},
+ esig:{glutine:"senza glutine",latte:"senza latticini",uova:"senza uova",veg:"vegetariana",vegana:"vegana",sale:"poco sale"}},
+en:{tasto:"Cook with AI",tit:"Cook with AI",sotto:"Choose the help you want: the guide prepares the request with the real recipe, you find it ready in your AI.",
+ come:"What you need",per:"People",meno:"One person fewer",piu:"One person more",liv:"In the kitchen you are",es:"Needs",
+ vai:"Copy and open in",copia:"Copy",cond:"Share",fatto:"Request copied: now paste it into the chat.",scritta:"In {a} it is already written. If the box is empty, paste: it is already copied.",incolla:"Copied: in {a} tap the box and choose Paste.",no:"Copying failed: press and hold the text below and copy it.",
+ vedi:"Read the request",nota:"Pictures made by AI are illustrations, not photos of the recipe. For allergies and cooking, always check for yourself.",chiudi:"Close",
+ modi:{foto:["Step by step with pictures","a picture for every step, videos where needed"],riscopri:["Rediscover the dish","name, customs, hard-to-find ingredients"],voce:["Cook with me","one step at a time, by voice too"],bimbi:["With children","who does what, safely"],
+  capire:["Understand the dish","why it works, history, mistakes"],menu:["Full menu","sides, wine, shopping and timing"],frigo:["With what I have","swaps with what is at home"],controllo:["Look at my dish","send a photo and hear how it is going"]},
+ livelli:{base:"a beginner",medio:"practised",esperto:"experienced"},
+ esig:{glutine:"gluten-free",latte:"dairy-free",uova:"egg-free",veg:"vegetarian",vegana:"vegan",sale:"low in salt"}}};
+/* le consegne di ogni esperienza: {n} = numero dei passaggi della ricetta */
+var AI_M={
+it:{foto:["Guidami passo passo. Per ogni passaggio (sono {n}) scrivi: che cosa fare, quanto tempo, che cosa devo vedere, sentire o toccare quando è pronto, l'errore più comune.",
+  "IMMAGINI. Se sai creare immagini, creane una per ogni passaggio, tutte nello stesso stile realistico, stessa cucina e stessi utensili, senza scritte dentro, con le quantità giuste; comincia dai primi passaggi e continua quando scrivo «avanti», se non puoi farle tutte insieme. Se non sai creare immagini, fai per ogni passaggio un disegno semplice o uno schema, oppure una pagina interattiva con i passaggi e un timer.",
+  "VIDEO. Solo per i gesti difficili da capire a parole (per esempio impastare, tirare la sfoglia, chiudere la pasta, sfilettare). Se puoi cercare sul web, dammi il link a un video vero che hai trovato davvero; se non puoi, scrivi le parole esatte da cercare. Se sai creare video, proponimelo prima di farlo."],
+ voce:["Cucina insieme a me, come se fossi accanto ai fornelli. Prima dimmi che cosa preparare sul tavolo, poi un solo passaggio alla volta, con frasi brevi adatte anche a essere ascoltate.",
+  "Dopo ogni passaggio fermati e aspetta che io scriva o dica «avanti». Ricordami i tempi e che cosa posso fare mentre aspetto. Se ti dico che qualcosa va storto, aiutami a rimediare prima di proseguire."],
+ bimbi:["Trasforma la ricetta in un'attività da fare con bambini. Chiedimi prima quanti anni hanno.","Dividi i passaggi in «fa il bambino» e «fa solo l'adulto»: coltelli, fuoco, forno, olio caldo e carne, pesce o uova crudi sono sempre dell'adulto. Aggiungi una curiosità per passaggio e una piccola prova da superare."],
+ capire:["Spiegami il piatto a fondo: perché ogni passaggio si fa così, che cosa succede agli ingredienti, quali sono i tre errori più comuni e come si rimedia.","Racconta la storia e il luogo partendo da ciò che c'è scritto qui sotto. Se aggiungi altro, cercalo sul web e metti la fonte; se non sei sicuro, dillo."],
+ menu:["Costruisci un pranzo o una cena completi intorno a questa ricetta, con altri piatti della stessa zona o che stiano bene insieme, e il vino.","Dammi la lista della spesa divisa per reparto e una tabella con gli orari, dall'inizio fino a quando ci si siede a tavola. Chiedimi prima a che ora si mangia."],
+ frigo:["Chiedimi quali ingredienti e quali attrezzi ho in casa (posso anche mandarti una foto del frigorifero).","Poi dimmi che cosa mi manca, che cosa posso sostituire e con quale dose, che cosa cambia nel sapore, e quali ingredienti invece non si possono cambiare senza fare un altro piatto."],
+ controllo:["Ti manderò una o più foto del mio piatto mentre cucino o alla fine. Aspetta la foto.","Confrontala con i passaggi qui sotto: dimmi a che punto sono, che cosa va bene, che cosa correggere subito e che cosa cambiare la prossima volta. Da una foto non si può sapere se carne, pesce o uova sono cotti dentro: in quel caso dimmi come controllare."],
+ riscopri:["È un piatto di tradizione che forse non ho mai assaggiato. Dimmi com'è fatto quando è riuscito: aspetto, profumo, consistenza, sapore, e a quale piatto più noto somiglia.",
+  "Spiegami il nome, il luogo e l'occasione in cui si mangia, partendo da ciò che c'è scritto qui sotto. Se cerchi altro sul web metti la fonte; se le notizie sono poche o discordi, dillo.",
+  "Per ogni ingrediente o attrezzo difficile da trovare dimmi che cos'è, in che stagione c'è, dove cercarlo e il sostituto più vicino, con la dose e con ciò che si perde. Per erbe, funghi e altri prodotti selvatici ricordami di usare solo quelli riconosciuti da chi li conosce.",
+  "Poi guidami nei {n} passaggi, spiegando i gesti di una volta e come farli in una cucina di oggi."]},
+en:{foto:["Guide me step by step. For every step ({n} in all) write: what to do, how long it takes, what I should see, hear or feel when it is ready, the most common mistake.",
+  "PICTURES. If you can create images, make one for every step, all in the same realistic style, same kitchen and same tools, with no text inside, with the right quantities; start with the first steps and go on when I write “next” if you cannot make them all at once. If you cannot create images, make a simple drawing or diagram for each step, or an interactive page with the steps and a timer.",
+  "VIDEOS. Only for movements that are hard to explain in words (for example kneading, rolling out dough, sealing pasta, filleting). If you can search the web, give me the link to a real video you have actually found; if you cannot, write the exact words to search for. If you can create videos, suggest it before doing it."],
+ voce:["Cook with me, as if you were next to me at the stove. First tell me what to put on the table, then one single step at a time, in short sentences that also work when listened to.",
+  "After each step stop and wait until I write or say “next”. Remind me of the times and of what I can do while I wait. If I tell you something is going wrong, help me fix it before going on."],
+ bimbi:["Turn the recipe into an activity to do with children. First ask me how old they are.","Split the steps into “the child does” and “only the adult does”: knives, flames, oven, hot oil and raw meat, fish or eggs are always for the adult. Add one fun fact per step and a small challenge."],
+ capire:["Explain the dish in depth: why each step is done this way, what happens to the ingredients, the three most common mistakes and how to fix them.","Tell its history and place starting from what is written below. If you add anything, look it up on the web and give the source; if you are not sure, say so."],
+ menu:["Build a complete lunch or dinner around this recipe, with other dishes from the same area or that go well with it, and the wine.","Give me the shopping list by section and a timetable from the start until everyone sits down. First ask me what time we eat."],
+ frigo:["Ask me which ingredients and tools I have at home (I can also send you a photo of the fridge).","Then tell me what is missing, what I can replace and with how much, what changes in the flavour, and which ingredients cannot be changed without making a different dish."],
+ controllo:["I will send you one or more photos of my dish while I cook or at the end. Wait for the photo.","Compare it with the steps below: tell me where I am, what is fine, what to correct now and what to change next time. A photo cannot show whether meat, fish or eggs are cooked inside: in that case tell me how to check."],
+ riscopri:["This is a traditional dish I may never have tasted. Tell me what it is like when it turns out well: look, aroma, texture, taste, and which better-known dish it resembles.",
+  "Explain the name, the place and the occasion on which it is eaten, starting from what is written below. If you look up more on the web give the source; if information is scarce or conflicting, say so.",
+  "For every ingredient or tool that is hard to find tell me what it is, its season, where to look for it and the closest substitute, with the quantity and what is lost. For wild herbs, mushrooms and other foraged foods remind me to use only those identified by someone who knows them.",
+  "Then guide me through the {n} steps, explaining the old techniques and how to do them in a modern kitchen."]}};
+/* icone a linea, una per ogni scelta (28/12 13:58, Stefano: «più elegante con icone»); niente marchi delle AI */
+var AI_I={foto:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="M4 17l5-4.5 3.2 2.8 3.3-3.6 4.7 4.8"/>',
+ voce:'<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+ bimbi:'<circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="10.5" r="2.2"/><path d="M3 20c0-4 2.3-6.5 5.5-6.5S14 16 14 20M14.8 15.6c3.300-1.400 6.200.500 6.200 4.400"/>',
+ capire:'<path d="M9.200 17.500h5.600M10 20.500h4M12 3.500a6 6 0 0 0-3.500 10.900c.6.5.9 1.200.9 1.900h5.200c0-.7.3-1.400.9-1.900A6 6 0 0 0 12 3.500z"/>',
+ menu:'<path d="M7 3.500v6.500M4.500 3.500v4a2.500 2.500 0 0 0 5 0v-4M7 10v10.500M17 20.500v-7M17 13.500c-2 0-2.700-1.800-2.700-4.500 0-3 1-5.500 2.700-5.500z"/>',
+ frigo:'<rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M6 10h12M9 6v1.800M9 13v3"/>',
+ controllo:'<path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+ riscopri:'<circle cx="12" cy="12" r="8.500"/><path d="M15.600 8.400l-2.100 5.100-5.100 2.100 2.100-5.100z"/>',
+ persone:'<circle cx="9" cy="8" r="3.200"/><path d="M3 19.500c0-3.700 2.500-6 6-6s6 2.300 6 6M15.500 5.200a3.200 3.200 0 0 1 0 5.700M17.500 14.200c2.100.8 3.500 2.700 3.500 5.300"/>',
+ livello:'<path d="M7.500 14.500A4 4 0 1 1 8.300 6.600a4.200 4.200 0 0 1 7.400 0 4 4 0 1 1 .8 7.900v5h-9zM7.500 17h9"/>',
+ esigenze:'<path d="M5 19C5 10 10 5 19.500 4.500 20 14 15 19.500 8 18.500M5 19c2-4.500 5-7.500 9-9.500"/>',
+ glutine:'<path d="M12 21V8M12 8c-1.800-1.300-1.800-3.300 0-5 1.800 1.700 1.800 3.700 0 5zM12 13c-2.800.2-4.300-1.200-4.500-4 2.800-.2 4.300 1.200 4.500 4zM12 13c2.800.2 4.300-1.200 4.500-4-2.800-.2-4.300 1.200-4.500 4zM12 18c-2.800.2-4.300-1.200-4.500-4 2.800-.2 4.300 1.200 4.500 4zM12 18c2.800.2 4.300-1.200 4.500-4-2.800-.2-4.300 1.200-4.500 4z"/>',
+ latte:'<path d="M9 3h6v3.500l2 3.500v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l2-3.500zM7 13h10"/>',
+ uova:'<path d="M12 3.500c3.300 0 6 5 6 9.300a6 6 0 0 1-12 0c0-4.300 2.700-9.300 6-9.300z"/>',
+ veg:'<path d="M14.500 9.500c1.500 2.500-5 9.500-9.500 11 1.500-4.500 7-12.500 9.500-11zM14.500 9.500c0-3 1-5 3-6M14.500 9.500c3 0 5-1 6-3M10 13l1.500 1.500"/>',
+ vegana:'<path d="M12 21v-9M12 12c0-4-2.500-6.500-7.500-6.500C4.500 10 7 12 12 12zM12 14.500c0-3.500 2.300-5.500 7.500-5.500 0 4-2.500 5.500-7.500 5.500z"/>',
+ sale:'<path d="M8.500 8h7l1.500 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM8.500 8a3.500 3.500 0 0 1 7 0M11 6v.1M13 6v.1"/>',
+ copia:'<rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 5.500a2 2 0 0 0-2-1.500H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 1.500 2"/>',
+ cond:'<path d="M5 12v7.500h14V12M12 15V3.500M7.500 8L12 3.500 16.500 8"/>',apri:'<path d="M8 16L16.500 7.500M9.500 7.500h7v7"/>',testo:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/>',
+ giu:'<path d="M6 9.500l6 6 6-6"/>',ok:'<path d="M5.500 12.500l4.300 4.300 8.700-9.300"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>'};
+function aiI(k){return '<svg class="aiSv" viewBox="0 0 24 24" aria-hidden="true">'+AI_I[k]+"</svg>"}
+function promptAI(r,o){
+  var en=skEn(),L=en?"en":"it",T=function(x){return en&&x&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},X=AI_T[L],k=r.porzioni||4,P=r.procedimento||[],G=luogoR(r),
+    dove=[G.comune,G.prov,G.reg].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(", ")||(en?"Italy":"Italia"),
+    es=Object.keys(X.esig).filter(function(x){return o.es[x]}).map(function(x){return X.esig[x]}),s=[],q=function(x){return String(x||"").replace(/\s+/g," ").trim()};
+  var riga=function(a,b){if(b)s.push(a+": "+b)};
+  s.push(en?"You are a patient Italian cook and a clear teacher. Help me cook the recipe below. Reply in English.":"Sei un cuoco italiano paziente e un bravo insegnante. Aiutami a cucinare la ricetta qui sotto. Rispondi in italiano.","");
+  s.push(en?"# What I want: "+X.modi[o.modo][0].toLowerCase():"# Che cosa voglio: "+X.modi[o.modo][0].toLowerCase());
+  AI_M[L][o.modo].forEach(function(x){s.push("- "+x.replace("{n}",P.length))});
+  s.push("",en?"# For me":"# Per me");
+  s.push((en?"- People: ":"- Persone: ")+o.n+(o.n===k?"":en?" (the recipe is for "+k+": recalculate the quantities, show them, and tell me if cooking times or the tin change)":" (la ricetta è per "+k+": ricalcola le dosi, mostrale e dimmi se cambiano i tempi o la teglia)"));
+  s.push((en?"- In the kitchen I am ":"- In cucina sono ")+X.livelli[o.liv]+".");
+  if(es.length)s.push(en?"- It must be: "+es.join(", ")+". If the recipe already is, tell me; otherwise say clearly which ingredients you replace, with what and how much, and how the dish changes. For allergies remind me to check the labels.":"- Deve essere: "+es.join(", ")+". Se la ricetta lo è già, dimmelo; altrimenti di' con chiarezza quali ingredienti sostituisci, con che cosa e quanto, e come cambia il piatto. Per le allergie ricordami di controllare le etichette.");
+  s.push("",en?"# Rules":"# Regole");
+  (en?["The recipe below is the source: do not change ingredients, quantities, times or order unless I ask, and do not mix it with other versions.",
+    "If you add advice of your own, mark it “Extra tip”. If something is missing or unclear, say so: do not invent it.",
+    "Never invent links, videos, sources or stories.",
+    "Tell me about food safety where it matters (raw eggs, meat, fish, mushrooms, preserves, hot oil).",
+    "Pictures you create are illustrations: say so, do not pass them off as photos of the real dish."]:
+   ["La ricetta qui sotto è la fonte: non cambiare ingredienti, dosi, tempi o ordine se non te lo chiedo, e non mescolarla con altre versioni.",
+    "Se aggiungi un consiglio tuo, segnalo con «Consiglio in più». Se qualcosa manca o non è chiaro, dillo: non inventarlo.",
+    "Non inventare mai link, video, fonti o storie.",
+    "Avvisami sulla sicurezza dove conta (uova, carne, pesce, funghi, conserve, olio caldo).",
+    "Le immagini che crei sono illustrazioni: dillo, non farle passare per foto del piatto vero."]).forEach(function(x){s.push("- "+x)});
+  s.push("",(en?"# The recipe: ":"# La ricetta: ")+r.nome);
+  riga(en?"Place":"Luogo",dove);riga(en?"Course":"Portata",T(r.portata));riga(en?"What it is":"Che cos'è",T(q(r.descrizione)));
+  riga(en?"Preparation":"Preparazione",r.tempo_preparazione?r.tempo_preparazione+(en?" minutes":" minuti"):"");riga(en?"Cooking":"Cottura",r.tempo_cottura?r.tempo_cottura+(en?" minutes":" minuti"):"");
+  s.push("",en?"Ingredients for "+k+":":"Ingredienti per "+k+":");
+  (r.ingredienti||[]).forEach(function(i){var d=q(i.quantita),nm=T(q(i.nome));s.push("- "+(/^q\.?\s?b\.?$/i.test(d)?nm+(en?", to taste":", q.b."):[T(d),nm].filter(Boolean).join(" ")))});
+  s.push("",en?"Method:":"Procedimento:");P.forEach(function(x,i){s.push((i+1)+". "+T(q(x)))});s.push("");
+  riga(en?"Wine":"Vino",T(q(r.vino)));riga(en?"Storage":"Conservazione",T(q(r.cons)));riga(en?"Variations":"Varianti",T(q(r.varianti)));riga(en?"History":"Storia",T(q(r.storia)));
+  var f=(r.fonti||[]).filter(function(x){return x&&x.url})[0];if(f)riga(en?"Original source":"Fonte originale",q(f.titolo)+" "+f.url);
+  riga(en?"Recipe page":"Scheda della ricetta",urlVero(r)+" (Ach's Dishes)");
+  s.push("",en?"Start now (with your questions, if you need answers first), without repeating this request.":"Comincia subito (dalle domande, se ti servono risposte), senza ripetere questa richiesta.");
+  return s.join("\n").replace(/\n{3,}/g,"\n\n")}
+function aiFoglio(){var F=document.getElementById("fogliAI");if(F)return F;F=document.createElement("div");F.id="fogliAI";F.hidden=true;F.setAttribute("role","dialog");F.setAttribute("aria-modal","true");F.setAttribute("data-noen","");document.body.appendChild(F);
+  F.addEventListener("click",function(e){if(e.target===F){chiudiAI();return}var b=e.target.closest("[data-pa]");if(!b)return;var a=b.dataset.pa,v=b.dataset.pav;
+    if(a==="x"){chiudiAI();return}
+    if(a==="app"||a==="copia"){aiCopia(a==="app"?AI_APP[+v]:null);return}
+    if(a==="cond"){navigator.share({text:F._testo}).catch(function(e){if(!e||e.name!=="AbortError")aiCopia()/* muto: annullare la condivisione non è un errore */});return}
+    if(a==="modo")AI_S.modo=v;else if(a==="liv")AI_S.liv=v;else if(a==="es")AI_S.es[v]=!AI_S.es[v];else if(a==="n")AI_S.n=Math.max(1,Math.min(60,AI_S.n+(+v)));
+    aiAggiorna()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!F.hidden)chiudiAI()});return F}
+function aiURL(a,t){var u=a[1]+(a[2]?"?q="+encodeURIComponent(t):"");return u.length>AI_MAX?a[1]:u}
+function aiCopia(app){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],m=F.querySelector(".aiMsg"),t=F._testo,
+    esito=function(ok){m.textContent=!ok?X.no:!app?X.fatto:(aiURL(app,t)===app[1]?X.incolla:X.scritta).replace("{a}",app[0]);m.classList.toggle("ko",!ok);if(!ok)F.querySelector("details").open=true},
+    vecchio=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";F.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){ok=false}a.remove();esito(ok)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){esito(true)},vecchio);else vecchio()}
+function aiAggiorna(){var F=aiFoglio();F._testo=promptAI(F._r,AI_S);F.querySelector("pre").textContent=F._testo;F.querySelector(".aiN b").textContent=AI_S.n;F.querySelector(".aiMsg").textContent="";
+  F.querySelectorAll(".aiA a").forEach(function(a){a.href=aiURL(AI_APP[+a.dataset.pav],F._testo)});
+  F.querySelectorAll("[data-pa][aria-pressed]").forEach(function(b){var a=b.dataset.pa,v=b.dataset.pav;b.setAttribute("aria-pressed",String(a==="modo"?AI_S.modo===v:a==="liv"?AI_S.liv===v:!!AI_S.es[v]))})}
+/* ingredienti e passaggi arrivano col file della regione: finché non ci sono, niente richiesta a metà */
+function apriAI(r){if(r._full||typeof caricaRegione!=="function"){disegnaAI(r);return}
+  caricaRegione(r.regione).then(function(){if(r._full&&stato.ricetta===r)disegnaAI(r)})}
+function disegnaAI(r){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],ch=function(a,v,h,c){return '<button type="button" class="'+c+'" data-pa="'+a+'" data-pav="'+v+'" aria-pressed="false">'+h+"</button>"};
+  F._r=r;AI_S.n=r.porzioni||4;F.setAttribute("aria-label",X.tit);
+  var tit=function(k,t){return '<h3>'+aiI(k)+"<span>"+E(t)+"</span></h3>"},ft=ingOrdine(r).filter(fotoI).map(function(x){return avI(x,"aiF")}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4).join("");
+  F.innerHTML='<div class="aiC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.chiudi)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(r.nome)+"</h2>"+(ft?'<div class="aiFt" aria-hidden="true">'+ft+"</div>":"")+"</div>"+
+   '<p class="aiS aiIn">'+E(X.sotto)+'</p><div class="aiM" role="group" aria-label="'+E(X.come)+'">'+Object.keys(X.modi).map(function(k){return ch("modo",k,'<i class="aiIc">'+aiI(k)+'</i><span><b>'+E(X.modi[k][0])+"</b><small>"+E(X.modi[k][1])+"</small></span>","aiB")}).join("")+"</div>"+
+   '<div class="aiR">'+tit("persone",X.per)+'<div class="aiN"><button type="button" data-pa="n" data-pav="-1" aria-label="'+E(X.meno)+'">'+aiI("meno")+'</button><b aria-live="polite"></b><button type="button" data-pa="n" data-pav="1" aria-label="'+E(X.piu)+'">'+aiI("piu")+"</button></div></div>"+
+   '<div class="aiL">'+tit("livello",X.liv)+'<div class="aiV">'+Object.keys(X.livelli).map(function(k){return ch("liv",k,E(X.livelli[k]),"aiVb")}).join("")+"</div></div>"+
+   '<div class="aiL">'+tit("esigenze",X.es)+'<div class="aiK">'+Object.keys(X.esig).map(function(k){return ch("es",k,aiI(k)+"<span>"+E(X.esig[k])+"</span>","aiP")}).join("")+"</div></div>"+
+   "<details><summary>"+aiI("testo")+"<span>"+E(X.vedi)+"</span>"+aiI("giu")+'</summary><pre tabindex="0"></pre></details><p class="aiS aiNo">'+E(X.nota)+"</p>"+
+   '<div class="aiG"><p class="aiMsg" role="status"></p><div class="aiGt"><span>'+E(X.vai)+'</span><button type="button" data-pa="copia">'+aiI("copia")+E(X.copia)+"</button>"+(navigator.share?'<button type="button" data-pa="cond">'+aiI("cond")+E(X.cond)+"</button>":"")+'</div><div class="aiA">'+AI_APP.map(function(a,i){return '<a data-pa="app" data-pav="'+i+'" href="'+a[1]+'" target="_blank" rel="noopener">'+a[0]+aiI("apri")+"</a>"}).join("")+"</div></div></div>";
+  F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}aiAggiorna();F.querySelector(".aiX").focus({preventScroll:true})}
+function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidden)return false;F.hidden=true;document.body.classList.remove("ai-on");var b=document.getElementById("lai");if(b)b.focus({preventScroll:true});
+  if(!daPop){try{if(history.state&&history.state.ai){ignoraPop++;history.back()}}catch(e){/* muto: come sopra */}}return true}
 
 parti();
 })();
