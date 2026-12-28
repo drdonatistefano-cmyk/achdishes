@@ -837,6 +837,7 @@ function vistaRicetta(){
    '<div class="rh-az">'+tasto("",IC_FOTO,"Foto",fotoURL(r)," pr")+tasto("lsalva",'<svg class="lin" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-8.7C2.2 8 4.2 5 7.3 5c2 0 3.4 1.1 4.7 2.7C13.3 6.1 14.7 5 16.7 5c3.1 0 5.1 3 3.9 6.3C19 15.6 12 20 12 20z"/></svg>',eSalvata(r)?"Salvata":"Salva")+
    tasto("linvia",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>',"Invia")+
    tasto("",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',"WhatsApp",wa)+
+   '<button class="rk rk-lib" id="llib" data-noen><svg class="lin" viewBox="0 0 24 24" aria-hidden="true">'+AI_I.pdf+"</svg><span>"+E(LIB_T[skEn()?"en":"it"].tasto)+"</span></button>"+
    '<button class="rk rk-ai" id="lai" data-noen><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>'+E(AI_T[skEn()?"en":"it"].tasto)+"</span></button>"+"</div>"+
    (ig.length?'<div class="rh-ing">'+ig.map(function(x){return '<span class="rh-i" data-ingr="'+E(x)+'" role="button" tabindex="0" aria-label="'+((window.ACH_LANG||document.documentElement.lang)==="en"?"Card: ":"Scheda: ")+E(x)+'">'+avI(x,"rh-f")+"<small>"+E(x)+"</small></span>"}).join("")+"</div>":"")+"</header>"+
    '<div id="ospite"></div>'+PIEDE+barraRicetta(r));
@@ -848,7 +849,7 @@ function vistaRicetta(){
   (function(){var O=$("scospite"),h=O.querySelector(".rh-top");if(!h||!("IntersectionObserver" in window))return;var f=document.createElement("button");
    f.type="button";f.className="torna-fissa";f.setAttribute("aria-label","Indietro");f.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span>';
    O.appendChild(f);f.onclick=function(){esci()};new IntersectionObserver(function(es){f.classList.toggle("vedi",!es[0].isIntersecting)},{root:O}).observe(h)})();
-  $("linvia").onclick=function(){condividi(r,this)};$("lai").onclick=function(){apriAI(r)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
+  $("linvia").onclick=function(){condividi(r,this)};$("lai").onclick=function(){apriAI(r)};$("llib").onclick=function(){apriLibretto(r)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
   if(eSalvata(r))$("lsalva").classList.add("on");
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
   /* le foto vere anche nella tabella degli ingredienti della guida */
@@ -1387,32 +1388,32 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
    la casella resta vuota basta incollare. Oltre AI_MAX caratteri nell'indirizzo si apre la pagina vuota. */
 /*
    Va dentro la funzione di ui.js, come scheda.js. Prova: strumenti/prove_dishes_prompt_ai.py */
-var AI_S={modo:"foto",n:4,liv:"base",es:{}};
-var AI_APP=[["ChatGPT","https://chatgpt.com/",1],["Gemini","https://gemini.google.com/app",0],["Claude","https://claude.ai/new",1]],AI_MAX=14000;
+var AI_S={modo:"foto",fmt:"tel",n:4,liv:"base",es:{}};
+var AI_APP=[["ChatGPT","https://chatgpt.com/",1],["Gemini","https://gemini.google.com/app",0,"canvas"],["Claude","https://claude.ai/new",1]],AI_MAX=14000;
 var AI_T={
 it:{tasto:"Cucina con l'AI",tit:"Cucina con l'AI",sotto:"Scegli come vuoi essere aiutato: la guida prepara la richiesta con la ricetta vera, la trovi pronta nella tua AI.",
  come:"Che cosa ti serve",per:"Persone",meno:"Una persona in meno",piu:"Una persona in più",liv:"In cucina sei",es:"Esigenze",
  vai:"Copia e apri in",copia:"Copia",cond:"Condividi",fatto:"Richiesta copiata: ora incollala nella chat.",scritta:"In {a} la trovi già scritta. Se la casella è vuota, incolla: è già copiata.",incolla:"Copiata: in {a} tocca la casella e scegli Incolla.",no:"Copia non riuscita: tieni premuto sul testo qui sotto e copialo.",
- vedi:"Leggi la richiesta",nota:"Le immagini create dall'AI sono illustrazioni, non foto della ricetta. Per allergie e cotture vale sempre il tuo controllo.",chiudi:"Chiudi",
- modi:{pdf:["Il libretto in PDF","tutta la ricetta sviluppata, da stampare e conservare, con la grafica di Dishes"],foto:["Passo passo con immagini","un'immagine per ogni passaggio, video dove servono"],riscopri:["Riscoprire il piatto","nome, usanze, ingredienti introvabili"],voce:["Cucina con me","un passaggio alla volta, anche a voce"],bimbi:["Con i bambini","chi fa che cosa, senza pericoli"],
+ gem:"Con Gemini esce una pagina da sfogliare al posto del PDF.",vedi:"Leggi la richiesta",nota:"Le immagini create dall'AI sono illustrazioni, non foto della ricetta. Per allergie e cotture vale sempre il tuo controllo.",chiudi:"Chiudi",
+ modi:{pdf:["Il libretto in PDF","tutta la ricetta sviluppata, comoda sul telefono o da stampare"],foto:["Passo passo con immagini","un'immagine per ogni passaggio, video dove servono"],riscopri:["Riscoprire il piatto","nome, usanze, ingredienti introvabili"],voce:["Cucina con me","un passaggio alla volta, anche a voce"],bimbi:["Con i bambini","chi fa che cosa, senza pericoli"],
   capire:["Capire il piatto","perché funziona, storia, errori"],menu:["Menu completo","contorni, vino, spesa e orari"],frigo:["Con quello che ho","sostituzioni con ciò che c'è in casa"],controllo:["Guarda il mio piatto","mandi una foto e ti dice come va"]},
  livelli:{base:"alle prime armi",medio:"pratico",esperto:"esperto"},
  esig:{glutine:"senza glutine",latte:"senza latticini",uova:"senza uova",veg:"vegetariana",vegana:"vegana",sale:"poco sale"}},
 en:{tasto:"Cook with AI",tit:"Cook with AI",sotto:"Choose the help you want: the guide prepares the request with the real recipe, you find it ready in your AI.",
  come:"What you need",per:"People",meno:"One person fewer",piu:"One person more",liv:"In the kitchen you are",es:"Needs",
  vai:"Copy and open in",copia:"Copy",cond:"Share",fatto:"Request copied: now paste it into the chat.",scritta:"In {a} it is already written. If the box is empty, paste: it is already copied.",incolla:"Copied: in {a} tap the box and choose Paste.",no:"Copying failed: press and hold the text below and copy it.",
- vedi:"Read the request",nota:"Pictures made by AI are illustrations, not photos of the recipe. For allergies and cooking, always check for yourself.",chiudi:"Close",
- modi:{pdf:["The PDF booklet","the whole recipe in depth, to print and keep, in the Dishes style"],foto:["Step by step with pictures","a picture for every step, videos where needed"],riscopri:["Rediscover the dish","name, customs, hard-to-find ingredients"],voce:["Cook with me","one step at a time, by voice too"],bimbi:["With children","who does what, safely"],
+ gem:"With Gemini you get a page to browse instead of a PDF.",vedi:"Read the request",nota:"Pictures made by AI are illustrations, not photos of the recipe. For allergies and cooking, always check for yourself.",chiudi:"Close",
+ modi:{pdf:["The PDF booklet","the whole recipe in depth, handy on the phone or to print"],foto:["Step by step with pictures","a picture for every step, videos where needed"],riscopri:["Rediscover the dish","name, customs, hard-to-find ingredients"],voce:["Cook with me","one step at a time, by voice too"],bimbi:["With children","who does what, safely"],
   capire:["Understand the dish","why it works, history, mistakes"],menu:["Full menu","sides, wine, shopping and timing"],frigo:["With what I have","swaps with what is at home"],controllo:["Look at my dish","send a photo and hear how it is going"]},
  livelli:{base:"a beginner",medio:"practised",esperto:"experienced"},
  esig:{glutine:"gluten-free",latte:"dairy-free",uova:"egg-free",veg:"vegetarian",vegana:"vegan",sale:"low in salt"}}};
 /* le consegne di ogni esperienza: {n} = numero dei passaggi della ricetta */
 var AI_M={
-it:{pdf:["Prepara un libretto in PDF molto elegante di questa ricetta: un file A4 verticale da scaricare, di 5-8 pagine. Se non sai creare un PDF, fai una pagina pronta da stampare con le stesse regole e dimmi come salvarla in PDF.",
+it:{pdf:["Prepara un libretto in PDF molto elegante di questa ricetta: un file da scaricare, da consultare mentre si cucina. Se non sai creare un PDF, fai una pagina pronta da stampare con le stesse regole e dimmi come salvarla in PDF.",
   "CONTENUTO, in quest'ordine: 1) copertina con nome del piatto, luogo, una frase, tempi, persone e difficoltà; 2) ingredienti con le dosi e a che cosa servono, attrezzi, lista della spesa; 3) il piano dei tempi, dalla prima cosa da fare al piatto in tavola, con ciò che si può preparare prima; 4) i {n} passaggi; 5) errori comuni e rimedi, sostituzioni, varianti, avanzi e conservazione, vino; 6) storia del piatto e fonti.",
   "OGNI PASSAGGIO va sviluppato molto più di com'è scritto qui sotto: titolo breve, che cosa fare gesto per gesto, tempo e fuoco, come capire che è pronto (vista, profumo, tatto), l'errore da evitare e come rimediare, il perché. Dosi, tempi e ordine restano quelli della ricetta; ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
   "IMMAGINI. Se sai crearle: una grande per la copertina e una per ogni passaggio, stesso stile realistico, stessa luce, stessa cucina, senza scritte dentro; sotto ognuna «Illustrazione AI». Se non sai crearle, disegna per ogni passaggio un'illustrazione a linea nei colori qui sotto.",
-  "GRAFICA DI ACH'S DISHES: fondo crema #fdfaf6, terracotta #a4462b per titoli e numeri, bruno #33211a per il testo, riquadri #f8ece2, linee sottili #ecdfd2. Titoli in un carattere con grazie (Palatino, Georgia o simile), testo in un carattere semplice da almeno 11 punti, margini larghi, icone a linea, niente faccine. In alto su ogni pagina «Ach's Dishes» scritto in piccolo, in fondo «achdishes.com» e il numero di pagina. Non inventare un logo.",
+  "GRAFICA DI ACH'S DISHES: fondo crema #fdfaf6, terracotta #a4462b per titoli e numeri, bruno #33211a per il testo, riquadri #f8ece2, linee sottili #ecdfd2. Titoli in un carattere con grazie (Palatino, Georgia o simile), testo in un carattere semplice, margini ariosi, icone a linea, niente faccine. In alto su ogni pagina «Ach's Dishes» scritto in piccolo, in fondo «achdishes.com» e il numero di pagina. Non inventare un logo.",
   "CONTROLLO. Prima di consegnarlo guarda ogni pagina: nessun testo tagliato o sovrapposto, nessun passaggio spezzato fra due pagine, nessuna pagina mezza vuota, tutti i {n} passaggi presenti. Correggi e poi dammi il file."],
  foto:["Guidami passo passo. Per ogni passaggio (sono {n}) scrivi: che cosa fare, quanto tempo, che cosa devo vedere, sentire o toccare quando è pronto, l'errore più comune.",
   "IMMAGINI. Se sai creare immagini, creane una per ogni passaggio, tutte nello stesso stile realistico, stessa cucina e stessi utensili, senza scritte dentro, con le quantità giuste; comincia dai primi passaggi e continua quando scrivo «avanti», se non puoi farle tutte insieme. Se non sai creare immagini, fai per ogni passaggio un disegno semplice o uno schema, oppure una pagina interattiva con i passaggi e un timer.",
@@ -1428,11 +1429,11 @@ it:{pdf:["Prepara un libretto in PDF molto elegante di questa ricetta: un file A
   "Spiegami il nome, il luogo e l'occasione in cui si mangia, partendo da ciò che c'è scritto qui sotto. Se cerchi altro sul web metti la fonte; se le notizie sono poche o discordi, dillo.",
   "Per ogni ingrediente o attrezzo difficile da trovare dimmi che cos'è, in che stagione c'è, dove cercarlo e il sostituto più vicino, con la dose e con ciò che si perde. Per erbe, funghi e altri prodotti selvatici ricordami di usare solo quelli riconosciuti da chi li conosce.",
   "Poi guidami nei {n} passaggi, spiegando i gesti di una volta e come farli in una cucina di oggi."]},
-en:{pdf:["Make a very elegant PDF booklet of this recipe: a downloadable A4 portrait file, 5-8 pages. If you cannot create a PDF, make a print-ready page following the same rules and tell me how to save it as a PDF.",
+en:{pdf:["Make a very elegant PDF booklet of this recipe: a downloadable file, to consult while cooking. If you cannot create a PDF, make a print-ready page following the same rules and tell me how to save it as a PDF.",
   "CONTENT, in this order: 1) cover with the name of the dish, place, one sentence, times, servings and difficulty; 2) ingredients with quantities and what each is for, tools, shopping list; 3) the timetable, from the first thing to do to the dish on the table, with what can be made ahead; 4) the {n} steps; 5) common mistakes and fixes, substitutions, variations, leftovers and storage, wine; 6) history of the dish and sources.",
   "EVERY STEP must be developed much further than it is written below: short title, what to do gesture by gesture, time and heat, how to tell it is ready (look, smell, touch), the mistake to avoid and how to fix it, the reason why. Quantities, times and order stay those of the recipe; whatever you add is labelled “Extra tip”.",
   "PICTURES. If you can create them: a large one for the cover and one for every step, same realistic style, same light, same kitchen, no text inside; under each one “AI illustration”. If you cannot, draw a line illustration for every step in the colours below.",
-  "ACH'S DISHES STYLE: cream background #fdfaf6, terracotta #a4462b for titles and numbers, brown #33211a for text, boxes #f8ece2, thin lines #ecdfd2. Titles in a serif typeface (Palatino, Georgia or similar), text in a plain typeface of at least 11 points, wide margins, line icons, no emoji. At the top of every page “Ach's Dishes” in small type, at the bottom “achdishes.com” and the page number. Do not invent a logo.",
+  "ACH'S DISHES STYLE: cream background #fdfaf6, terracotta #a4462b for titles and numbers, brown #33211a for text, boxes #f8ece2, thin lines #ecdfd2. Titles in a serif typeface (Palatino, Georgia or similar), text in a plain typeface, airy margins, line icons, no emoji. At the top of every page “Ach's Dishes” in small type, at the bottom “achdishes.com” and the page number. Do not invent a logo.",
   "CHECK. Before handing it over look at every page: no cut or overlapping text, no step split across two pages, no half-empty page, all {n} steps present. Fix it, then give me the file."],
  foto:["Guide me step by step. For every step ({n} in all) write: what to do, how long it takes, what I should see, hear or feel when it is ready, the most common mistake.",
   "PICTURES. If you can create images, make one for every step, all in the same realistic style, same kitchen and same tools, with no text inside, with the right quantities; start with the first steps and go on when I write “next” if you cannot make them all at once. If you cannot create images, make a simple drawing or diagram for each step, or an interactive page with the steps and a timer.",
@@ -1449,6 +1450,33 @@ en:{pdf:["Make a very elegant PDF booklet of this recipe: a downloadable A4 port
   "For every ingredient or tool that is hard to find tell me what it is, its season, where to look for it and the closest substitute, with the quantity and what is lost. For wild herbs, mushrooms and other foraged foods remind me to use only those identified by someone who knows them.",
   "Then guide me through the {n} steps, explaining the old techniques and how to do them in a modern kitchen."]}};
 /* icone a linea, una per ogni scelta (28/12 13:58, Stefano: «più elegante con icone»); niente marchi delle AI */
+/* 28/12 15:33 (Stefano: «quello di ChatGPT è bello ma è impossibile da consultare agevolmente», «quello di Gemini non è un
+   granché»): il libretto nasce per il telefono (pagine strette, un passaggio per pagina, indice da toccare) oppure in A4 da
+   stampare; a Gemini si chiede una pagina da sfogliare in Canvas invece del PDF. */
+var AI_F={it:{t:"Dove lo leggi",tel:"sul telefono",carta:"stampato"},en:{t:"Where you read it",tel:"on the phone",carta:"printed"}};
+var AI_P={it:{
+ tel:["FORMATO PER IL TELEFONO: pagine strette e alte, 110 × 220 mm, senza spazio vuoto ai lati. Si deve leggere a un metro di distanza senza ingrandire: testo da almeno 14 punti, titoli da almeno 24, una sola colonna, mai tabelle larghe.",
+  "UN PASSAGGIO PER PAGINA: immagine in alto (al massimo un terzo della pagina), numero grande, titolo, tempo e fuoco ben visibili, le dosi che servono in quel momento, che cosa fare, quando è pronto, che cosa evitare. Il perché e i consigli in più vanno in pagine finali «Per capire meglio», con un link dal passaggio e uno per tornare. Se non ci sta, accorcia le frasi: mai rimpicciolire il testo o l'immagine.",
+  "PER MUOVERSI: dopo la copertina una pagina indice con i {n} passaggi e le altre parti, ogni voce da toccare; in fondo a ogni pagina i link «Indice», «Indietro» e «Avanti»; segnalibri del PDF. Il testo deve essere testo vero, che si seleziona e si cerca, mai pagine salvate come immagini."],
+ carta:["FORMATO DA STAMPARE: A4 verticale, 5-8 pagine, testo da almeno 12 punti, due passaggi per pagina al massimo. Accanto a ogni passaggio ripeti le dosi che servono in quel momento. Aggiungi un indice da toccare dopo la copertina e i segnalibri del PDF; il testo deve essere testo vero, mai pagine salvate come immagini."]},en:{
+ tel:["PHONE FORMAT: narrow, tall pages, 110 × 220 mm, with no empty space at the sides. It must be readable from a metre away without zooming: text at least 14 points, titles at least 24, a single column, never wide tables.",
+  "ONE STEP PER PAGE: picture at the top (a third of the page at most), large number, title, time and heat clearly visible, then the quantities needed at that moment, what to do, when it is ready, what to avoid. The reasons why and the extra tips go on final pages called “To understand more”, with a link from the step and one to go back. If it does not fit, shorten the sentences: never shrink the text or the picture.",
+  "MOVING AROUND: after the cover an index page with the {n} steps and the other parts, each entry tappable; at the bottom of every page the links “Index”, “Back” and “Next”; PDF bookmarks. The text must be real text that can be selected and searched, never pages saved as images."],
+ carta:["PRINT FORMAT: A4 portrait, 5-8 pages, text at least 12 points, two steps per page at most. Next to each step repeat the quantities needed at that moment. Add a tappable index after the cover and PDF bookmarks; the text must be real text, never pages saved as images."]}};
+var AI_G={it:["Apri Canvas e crea lì, in un unico file HTML, una pagina interattiva molto elegante per cucinare questa ricetta, da consultare sul telefono. Non un documento di testo e non un PDF: mostrami la pagina già funzionante.",
+  "COME SI SFOGLIA: prima una copertina con nome del piatto, luogo, una frase, tempi e il tasto «Cominciamo»; poi una schermata per ogni passaggio, con tasti grandi «Indietro» e «Avanti» fissi in basso, il numero del passaggio (per esempio 3 di {n}) e una barra di avanzamento. In alto un tasto «Indice» per saltare dove si vuole. Tasti alti almeno 48 punti, testo da almeno 18.",
+  "PRIMA DEI PASSAGGI: ingredienti con caselle da spuntare e dosi, attrezzi, piano dei tempi. DOPO: errori comuni e rimedi, sostituzioni, conservazione, vino, storia e fonti.",
+  "OGNI PASSAGGIO va sviluppato molto più di com'è scritto qui sotto: che cosa fare gesto per gesto, le dosi che servono in quel momento, tempo e fuoco, come capire che è pronto, l'errore da evitare, il perché; e un timer da avviare quando c'è un tempo di attesa. Ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
+  "DISEGNI: per la copertina e per ognuno dei {n} passaggi un'illustrazione a linea disegnata in SVG dentro la pagina, con gli oggetti veri del passaggio e i colori qui sotto. Niente immagini prese da link esterni.",
+  "GRAFICA DI ACH'S DISHES: fondo #fdfaf6, terracotta #a4462b per titoli, numeri e tasti, bruno #33211a per il testo, riquadri #f8ece2 con angoli tondi, linee #ecdfd2. Titoli in un carattere con grazie (Georgia), testo in un carattere semplice. Niente faccine, niente sfumature viola o blu, niente logo inventato; in fondo «Ach's Dishes · achdishes.com».",
+  "CONTROLLO: tutti i {n} passaggi presenti, ogni tasto funziona, niente testo tagliato su uno schermo largo 360 punti."],
+ en:["Open Canvas and create there, in a single HTML file, a very elegant interactive page for cooking this recipe, to consult on a phone. Not a text document and not a PDF: show me the page already working.",
+  "HOW TO BROWSE IT: first a cover with the name of the dish, place, one sentence, times and a “Let's start” button; then one screen per step, with large “Back” and “Next” buttons fixed at the bottom, the step number (for example 3 of {n}) and a progress bar. At the top an “Index” button to jump anywhere. Buttons at least 48 points tall, text at least 18.",
+  "BEFORE THE STEPS: ingredients with tick boxes and quantities, tools, timetable. AFTER: common mistakes and fixes, substitutions, storage, wine, history and sources.",
+  "EVERY STEP must be developed much further than it is written below: what to do gesture by gesture, the quantities needed at that moment, time and heat, how to tell it is ready, the mistake to avoid, the reason why; and a timer to start when there is a waiting time. Whatever you add is labelled “Extra tip”.",
+  "DRAWINGS: for the cover and for each of the {n} steps a line illustration drawn in SVG inside the page, with the real objects of the step and the colours below. No pictures from external links.",
+  "ACH'S DISHES STYLE: background #fdfaf6, terracotta #a4462b for titles, numbers and buttons, brown #33211a for text, boxes #f8ece2 with rounded corners, lines #ecdfd2. Titles in a serif typeface (Georgia), text in a plain typeface. No emoji, no purple or blue gradients, no invented logo; at the bottom “Ach's Dishes · achdishes.com”.",
+  "CHECK: all {n} steps present, every button works, no cut text on a screen 360 points wide."]};
 var AI_I={pdf:'<path d="M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20M6.300 8.300c1.200 0 2.200.2 3.200.6M6.300 11.500c1.200 0 2.200.2 3.200.6M17.700 8.300c-1.200 0-2.200.2-3.200.6M17.700 11.500c-1.200 0-2.200.2-3.200.6"/>',foto:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="M4 17l5-4.5 3.2 2.8 3.3-3.6 4.7 4.8"/>',
  voce:'<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
  bimbi:'<circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="10.5" r="2.2"/><path d="M3 20c0-4 2.3-6.5 5.5-6.5S14 16 14 20M14.8 15.6c3.300-1.400 6.200.500 6.200 4.400"/>',
@@ -1479,7 +1507,8 @@ function promptAI(r,o){
   var riga=function(a,b){if(b)s.push(a+": "+b)};
   s.push(en?"You are a patient Italian cook and a clear teacher. Help me cook the recipe below. Reply in English.":"Sei un cuoco italiano paziente e un bravo insegnante. Aiutami a cucinare la ricetta qui sotto. Rispondi in italiano.","");
   s.push(en?"# What I want: "+X.modi[o.modo][0].toLowerCase():"# Che cosa voglio: "+X.modi[o.modo][0].toLowerCase());
-  AI_M[L][o.modo].forEach(function(x){s.push("- "+x.replace("{n}",P.length))});
+  var M=AI_M[L][o.modo];if(o.modo==="pdf")M=o.canvas?AI_G[L]:[M[0]].concat(AI_P[L][o.fmt||"tel"],M.slice(1));
+  M.forEach(function(x){s.push("- "+x.split("{n}").join(P.length))});
   s.push("",en?"# For me":"# Per me");
   s.push((en?"- People: ":"- Persone: ")+o.n+(o.n===k?"":en?" (the recipe is for "+k+": recalculate the quantities, show them, and tell me if cooking times or the tin change)":" (la ricetta è per "+k+": ricalcola le dosi, mostrale e dimmi se cambiano i tempi o la teglia)"));
   s.push((en?"- In the kitchen I am ":"- In cucina sono ")+X.livelli[o.liv]+".");
@@ -1511,17 +1540,19 @@ function aiFoglio(){var F=document.getElementById("fogliAI");if(F)return F;F=doc
     if(a==="x"){chiudiAI();return}
     if(a==="app"||a==="copia"){aiCopia(a==="app"?AI_APP[+v]:null);return}
     if(a==="cond"){navigator.share({text:F._testo}).catch(function(e){if(!e||e.name!=="AbortError")aiCopia()/* muto: annullare la condivisione non è un errore */});return}
-    if(a==="modo")AI_S.modo=v;else if(a==="liv")AI_S.liv=v;else if(a==="es")AI_S.es[v]=!AI_S.es[v];else if(a==="n")AI_S.n=Math.max(1,Math.min(60,AI_S.n+(+v)));
+    if(a==="modo")AI_S.modo=v;else if(a==="fmt")AI_S.fmt=v;else if(a==="liv")AI_S.liv=v;else if(a==="es")AI_S.es[v]=!AI_S.es[v];else if(a==="n")AI_S.n=Math.max(1,Math.min(60,AI_S.n+(+v)));
     aiAggiorna()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!F.hidden)chiudiAI()});return F}
 function aiURL(a,t){var u=a[1]+(a[2]?"?q="+encodeURIComponent(t):"");return u.length>AI_MAX?a[1]:u}
-function aiCopia(app){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],m=F.querySelector(".aiMsg"),t=F._testo,
+/* il testo per l'AI scelta: Gemini riceve la pagina da sfogliare al posto del PDF */
+function aiTesto(app){var F=aiFoglio();if(!app||!app[3]||AI_S.modo!=="pdf")return F._testo;var o={};Object.keys(AI_S).forEach(function(k){o[k]=AI_S[k]});o[app[3]]=true;return promptAI(F._r,o)}
+function aiCopia(app){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],m=F.querySelector(".aiMsg"),t=aiTesto(app),
     esito=function(ok){m.textContent=!ok?X.no:!app?X.fatto:(aiURL(app,t)===app[1]?X.incolla:X.scritta).replace("{a}",app[0]);m.classList.toggle("ko",!ok);if(!ok)F.querySelector("details").open=true},
     vecchio=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";F.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){ok=false}a.remove();esito(ok)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){esito(true)},vecchio);else vecchio()}
-function aiAggiorna(){var F=aiFoglio();F._testo=promptAI(F._r,AI_S);F.querySelector("pre").textContent=F._testo;F.querySelector(".aiN b").textContent=AI_S.n;F.querySelector(".aiMsg").textContent="";
+function aiAggiorna(){var F=aiFoglio();F._testo=promptAI(F._r,AI_S);F.querySelector("pre").textContent=F._testo;F.querySelector(".aiN b").textContent=AI_S.n;F.querySelector(".aiMsg").textContent="";F.querySelector(".aiFm").hidden=AI_S.modo!=="pdf";
   F.querySelectorAll(".aiA a").forEach(function(a){a.href=aiURL(AI_APP[+a.dataset.pav],F._testo)});
-  F.querySelectorAll("[data-pa][aria-pressed]").forEach(function(b){var a=b.dataset.pa,v=b.dataset.pav;b.setAttribute("aria-pressed",String(a==="modo"?AI_S.modo===v:a==="liv"?AI_S.liv===v:!!AI_S.es[v]))})}
+  F.querySelectorAll("[data-pa][aria-pressed]").forEach(function(b){var a=b.dataset.pa,v=b.dataset.pav;b.setAttribute("aria-pressed",String(a==="modo"?AI_S.modo===v:a==="fmt"?AI_S.fmt===v:a==="liv"?AI_S.liv===v:!!AI_S.es[v]))})}
 /* ingredienti e passaggi arrivano col file della regione: finché non ci sono, niente richiesta a metà */
 function apriAI(r){if(r._full||typeof caricaRegione!=="function"){disegnaAI(r);return}
   caricaRegione(r.regione).then(function(){if(r._full&&stato.ricetta===r)disegnaAI(r)})}
@@ -1530,6 +1561,7 @@ function disegnaAI(r){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],ch=function(a,v,
   var tit=function(k,t){return '<h3>'+aiI(k)+"<span>"+E(t)+"</span></h3>"},ft=ingOrdine(r).filter(fotoI).map(function(x){return avI(x,"aiF")}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4).join("");
   F.innerHTML='<div class="aiC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.chiudi)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(r.nome)+"</h2>"+(ft?'<div class="aiFt" aria-hidden="true">'+ft+"</div>":"")+"</div>"+
    '<p class="aiS aiIn">'+E(X.sotto)+'</p><div class="aiM" role="group" aria-label="'+E(X.come)+'">'+Object.keys(X.modi).map(function(k){return ch("modo",k,'<i class="aiIc">'+aiI(k)+'</i><span><b>'+E(X.modi[k][0])+"</b><small>"+E(X.modi[k][1])+"</small></span>"+(k==="pdf"?AI_LIB:""),"aiB"+(k==="pdf"?" aiPdf":""))}).join("")+"</div>"+
+   '<div class="aiL aiFm" hidden>'+tit("pdf",AI_F[skEn()?"en":"it"].t)+'<div class="aiV">'+["tel","carta"].map(function(k){return ch("fmt",k,E(AI_F[skEn()?"en":"it"][k]),"aiVb")}).join("")+'</div><p class="aiS aiFn">'+E(X.gem)+"</p></div>"+
    '<div class="aiR">'+tit("persone",X.per)+'<div class="aiN"><button type="button" data-pa="n" data-pav="-1" aria-label="'+E(X.meno)+'">'+aiI("meno")+'</button><b aria-live="polite"></b><button type="button" data-pa="n" data-pav="1" aria-label="'+E(X.piu)+'">'+aiI("piu")+"</button></div></div>"+
    '<div class="aiL">'+tit("livello",X.liv)+'<div class="aiV">'+Object.keys(X.livelli).map(function(k){return ch("liv",k,E(X.livelli[k]),"aiVb")}).join("")+"</div></div>"+
    '<div class="aiL">'+tit("esigenze",X.es)+'<div class="aiK">'+Object.keys(X.esig).map(function(k){return ch("es",k,aiI(k)+"<span>"+E(X.esig[k])+"</span>","aiP")}).join("")+"</div></div>"+
@@ -1538,6 +1570,34 @@ function disegnaAI(r){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],ch=function(a,v,
   F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}aiAggiorna();F.querySelector(".aiX").focus({preventScroll:true})}
 function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidden)return false;F.hidden=true;document.body.classList.remove("ai-on");var b=document.getElementById("lai");if(b)b.focus({preventScroll:true});
   if(!daPop){try{if(history.state&&history.state.ai){ignoraPop++;history.back()}}catch(e){/* muto: come sopra */}}return true}
+
+/* 28/12/2026 15:40: il tasto «Libretto» nella scheda della ricetta. Il programma che compone il PDF (scorri/lib/, circa 200 KB in tutto)
+   si scarica solo al primo tocco; il PDF nasce nel telefono e non pesa sul sito. Va dentro la funzione di ui.js, come prompt_ai.js. */
+var LIB_T={it:{tasto:"Libretto",tit:"Il libretto",att:"Preparo il libretto…",ok:"Il libretto è pronto",sub:"Un passaggio per pagina, con l'indice da toccare. Se lo salvi, lo hai anche senza rete.",apri:"Apri",salva:"Salva",inv:"Invia",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",pag:"pagine"},
+ en:{tasto:"Booklet",tit:"The booklet",att:"Preparing the booklet…",ok:"The booklet is ready",sub:"One step per page, with contents you can tap. Save it to have it offline too.",apri:"Open",salva:"Save",inv:"Send",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",pag:"pages"}};
+var LIB_V="0462bc2e33",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
+function libScript(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=function(){s.remove();no(new Error(u))};document.head.appendChild(s)})}
+function libCarica(){if(libP)return libP;var b="scorri/lib/",v="?v="+LIB_V;libP=Promise.all([libScript(b+"jspdf.js"+v),libScript(b+"scene.js"+v).then(function(){return libScript(b+"libretto.js"+v)})]).catch(function(e){libP=null;throw e});return libP}
+function libDati(r){var en=skEn(),url=function(n){var u=/url\(([^)]+)\)/.exec(fotoI(n)||"");return u&&u[1]};
+ var X={en:en,base:"scorri/lib/",url:urlVero(r),canon:function(n){return typeof canonIngr==="function"?canonIngr(n)||[]:[]},ingr:ingOrdine,
+  tr:function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},
+  foto:function(n){var u=url(n);if(!u)return null;var m=/background-position:([\d.]+)%/.exec(fotoI(n)),k=+(/background-size:(\d+)%/.exec(fotoI(n))||[0,800])[1]/100;return {u:u,p:Math.round((m?+m[1]:0)/100*(k-1))}},
+  crediti:function(n){var s=fotoI(n),x=null;Object.keys(FOTOI.i).some(function(k){var f=FOTOI.i[k];if(f&&!Array.isArray(f)&&stileF(f)===s){x=f;return true}return false});return x},
+  luogo:function(r){var L=luogoR(r),l=[L.comune,L.prov,L.reg].filter(function(x,i,a){return x&&a.indexOf(x)===i});return l.join(" · ")||(en?"Italy":"Italia")}};
+ var foto=new Promise(function(ok){if(!FOTOI.corto)return ok();var t=setTimeout(ok,6000);caricaFotoI(function(){clearTimeout(t);ok()})});
+ var piu=LIB_PIU.indexOf(r.id)>=0?fetch("scorri/lib/piu/"+r.id+".json?v="+LIB_V).then(function(x){return x.ok?x.json():null}).catch(function(){return null}):Promise.resolve(null);
+ return Promise.all([foto,piu,r._full?null:caricaRegione(r.regione)]).then(function(a){X.piu=a[1];if(!r._full)throw new Error("ricetta non caricata");return X})}
+function componiLibretto(r){return libCarica().then(function(){return libDati(r)}).then(function(X){return LIBRETTO.crea(r,X)})}
+function apriLibretto(r){var F=aiFoglio(),X=LIB_T[skEn()?"en":"it"],nome=r.nome.normalize("NFC").replace(/[^\p{L}\p{N} .\-]/gu," ").replace(/ +/g," ").trim()+" - Achs Dishes.pdf";
+ var testa='<div class="aiC libC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.ch)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(r.nome)+"</h2></div>";
+ F._r=r;F.setAttribute("aria-label",X.tit);F.innerHTML=testa+'<p class="libA" role="status"><i></i>'+E(X.att)+"</p></div>";
+ if(F.hidden){F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}}
+ F.querySelector(".aiX").focus({preventScroll:true});
+ componiLibretto(r).then(function(d){if(F.hidden||F._r!==r)return;var b=d.output("blob"),n=d.getNumberOfPages(),f=null;if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(b);
+  try{f=new File([b],nome,{type:"application/pdf"});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+  F.innerHTML=testa+'<div class="libO">'+AI_LIB+"<p><b>"+E(X.ok)+"</b><span>"+n+" "+E(X.pag)+" · "+Math.max(1,Math.round(b.size/1024))+' KB</span></p></div><p class="aiS">'+E(X.sub)+'</p><div class="aiA libB"><a href="'+libURL+'" target="_blank" rel="noopener">'+E(X.apri)+'</a><a href="'+libURL+'" download="'+E(nome)+'">'+E(X.salva)+"</a>"+(f?'<button type="button">'+aiI("cond")+E(X.inv)+"</button>":"")+"</div></div>";
+  var i=F.querySelector(".libB button");if(i)i.onclick=function(){navigator.share({files:[f],title:r.nome}).catch(function(){/* muto: chi invia può annullare */})}})
+ .catch(function(e){console.warn("libretto",e);if(F.hidden||F._r!==r)return;F.innerHTML=testa+'<p class="libA" role="alert">'+E(X.ko)+'</p><div class="aiA libB"><button type="button">'+E(X.ri)+"</button></div></div>";F.querySelector(".libB button").onclick=function(){apriLibretto(r)}})}
 
 parti();
 })();

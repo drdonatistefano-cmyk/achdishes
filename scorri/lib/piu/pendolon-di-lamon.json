@@ -1,0 +1,118 @@
+{
+ "it": [
+  {
+   "t": "L'ammollo",
+   "ok": "Sono lisci e, tagliandone uno, il centro ha il colore del bordo.",
+   "no": "Poca acqua: quelli in alto restano duri. Aggiungine e aspetta ancora.",
+   "pe": "L'acqua entra piano fino al cuore: così cuociono tutti insieme e non si spaccano.",
+   "co": "In estate tieni la ciotola in frigorifero."
+  },
+  {
+   "t": "I fagioli",
+   "ok": "Un fagiolo si schiaccia fra le dita, senza cuore duro.",
+   "no": "Bollore sempre forte: si spellano.",
+   "pe": "La cottura lenta rende la polpa cremosa, ed è lei a legare l'impasto.",
+   "co": "Per i primi 10 minuti tieni un bollore forte: i fagioli poco cotti fanno male."
+  },
+  {
+   "t": "Le patate",
+   "ok": "La forchetta entra ed esce senza sforzo.",
+   "no": "Pezzi di misura diversa: alcuni si sfaldano e altri restano crudi. Tagliali tutti grandi come un uovo.",
+   "pe": "Pezzi uguali arrivano a cottura nello stesso momento.",
+   "co": "Scegli patate farinose, a pasta bianca: assorbono meglio e tengono la fetta."
+  },
+  {
+   "t": "Il passaverdure",
+   "ok": "La purea è ruvida, chiara, punteggiata di rosa, senza pezzi interi.",
+   "no": "Scolare in fretta: l'acqua rimasta allunga la cottura. Lascia sgocciolare due minuti.",
+   "pe": "Il passaverdure trattiene parte delle bucce e lascia l'impasto rustico.",
+   "co": "Non usare il frullatore: rende le patate collose."
+  },
+  {
+   "t": "Il soffritto",
+   "ok": "La cipolla è dorata, la pancetta croccante, il profumo dolce.",
+   "no": "Fuoco alto: la cipolla brucia e diventa amara. Se è scura, conviene rifarla.",
+   "pe": "Il grasso raccoglie il sapore di cipolla e pancetta e lo porta in tutto l'impasto.",
+   "co": "Parti con pancetta e padellino freddi: il grasso si scioglie meglio."
+  },
+  {
+   "t": "Il paiolo",
+   "ok": "L'impasto è sodo e si stacca dalle pareti tutto insieme.",
+   "no": "Fermarsi: si attacca. Se accade, non raschiare il fondo.",
+   "pe": "L'acqua evapora e l'impasto si compatta: è il gesto che permette di tagliarlo.",
+   "co": "È sodo al punto giusto quando il mestolo resta in piedi da solo."
+  },
+  {
+   "t": "La forma",
+   "ok": "La superficie è asciutta e la forma non si allarga più.",
+   "no": "Tagliare subito: la fetta si rompe. Aspetta ancora qualche minuto.",
+   "pe": "Raffreddandosi, l'amido delle patate si rassoda e tiene insieme la fetta.",
+   "co": "Liscia la pagnotta con il mestolo bagnato."
+  },
+  {
+   "t": "Il taglio",
+   "ok": "La fetta sta in piedi e il taglio è netto.",
+   "no": "Coltello asciutto: trascina l'impasto. Bagna la lama a ogni taglio.",
+   "pe": "Bagnata, la lama scivola e le fette restano intere.",
+   "co": "Le fette del giorno dopo, ripassate in padella, fanno una crosta dorata."
+  }
+ ],
+ "en": [
+  {
+   "t": "Soaking",
+   "ok": "They are smooth and, when you cut one, the centre is the same colour as the edge.",
+   "no": "Too little water: the ones on top stay hard. Add more and wait.",
+   "pe": "Water reaches the core slowly: this way they all cook together and do not split.",
+   "co": "In summer keep the bowl in the fridge."
+  },
+  {
+   "t": "The beans",
+   "ok": "A bean squashes between your fingers with no hard core.",
+   "no": "Boiling hard all the way through: the skins come off.",
+   "pe": "Slow cooking makes the flesh creamy, and that is what binds the mixture.",
+   "co": "Boil them hard for the first 10 minutes: undercooked beans are harmful."
+  },
+  {
+   "t": "The potatoes",
+   "ok": "The fork goes in and out with no effort.",
+   "no": "Pieces of different sizes: some fall apart while others stay raw. Cut them all to the size of an egg.",
+   "pe": "Pieces of the same size are cooked at the same moment.",
+   "co": "Choose floury, white-fleshed potatoes: they absorb better and hold the slice."
+  },
+  {
+   "t": "The food mill",
+   "ok": "The purée is coarse, pale and speckled with pink, with no whole pieces.",
+   "no": "Draining in a hurry: leftover water makes cooking longer. Let them drip for two minutes.",
+   "pe": "The food mill holds back some of the skins and keeps the mixture rustic.",
+   "co": "Do not use a blender: it makes potatoes gluey."
+  },
+  {
+   "t": "The soffritto",
+   "ok": "The onion is golden, the pancetta crisp, the smell sweet.",
+   "no": "High heat: the onion burns and turns bitter. If it is dark, start again.",
+   "pe": "The fat picks up the flavour of onion and pancetta and carries it through the mixture.",
+   "co": "Start with cold pancetta in a cold pan: the fat melts better."
+  },
+  {
+   "t": "The cauldron",
+   "ok": "The mixture is firm and comes away from the sides in one piece.",
+   "no": "Stopping: it sticks. If it does, do not scrape the bottom.",
+   "pe": "The water evaporates and the mixture firms up: this is what lets you slice it.",
+   "co": "It is firm enough when the spoon stands up on its own."
+  },
+  {
+   "t": "Shaping",
+   "ok": "The surface is dry and the shape no longer spreads.",
+   "no": "Cutting at once: the slice breaks. Wait a few more minutes.",
+   "pe": "As it cools, the potato starch sets and holds the slice together.",
+   "co": "Smooth the loaf with the wet spoon."
+  },
+  {
+   "t": "Slicing",
+   "ok": "The slice stands up and the cut is clean.",
+   "no": "A dry knife: it drags the mixture. Wet the blade at every cut.",
+   "pe": "When wet, the blade slides and the slices stay whole.",
+   "co": "The next day, fried in a pan, the slices get a golden crust."
+  }
+ ]
+}
