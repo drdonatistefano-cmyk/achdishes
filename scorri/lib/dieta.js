@@ -126,4 +126,4 @@ function crea(D,X){
   function tasto(x,t,p,pieno){var w=L/3-1.4;trat(pieno?TC:LN,.3);pie(pieno?TC:[255,255,255]);d.roundedRect(x,GIU+1,w,11,3,3,"FD");col(pieno?[255,255,255]:TC);fnt("b",13);d.text(t,x+w/2,GIU+8.2,{align:"center"});d.link(x,GIU+1,w,11,{pageNumber:p})}
   for(var n=2;n<=N;n++){d.setPage(n);fnt("g",12.5);col(BR);d.text("Ach's",M,11);var w1=d.getTextWidth("Ach's ");col(TC);d.text("Dishes",M+w1,11);col([122,101,85]);fnt("o",12);d.text(n+T.di+N,M+L,11,{align:"right"});tasto(M,"‹ "+T.ie,n-1);if(n!==casa)tasto(M+L/3+.7,sette?T.sett:T.oggi,casa);tasto(M+2*L/3+1.4,n<N?T.av+" ›":T.cop,n<N?n+1:1,1)}
   d.setPage(1);d.link(M,173,L,13,{pageNumber:casa});if(N>MAXP)fuori();d.conta={giorni:pagG.length,spesa:vs.length-Lsp.length,caratteri:ss};return d})}
-return {cat:function(c,en){return (en?EN:IT).cat[c]||c},crea:crea,misura:misura,pezzi:pezzi,unita:unita,bella:bella,lunghi:lunghi,spesa:spesa,MAXP:MAXP}})();
+return {fattore:fattore,cat:function(c,en){return (en?EN:IT).cat[c]||c},crea:crea,misura:misura,pezzi:pezzi,unita:unita,bella:bella,lunghi:lunghi,spesa:spesa,MAXP:MAXP}})();
