@@ -1577,7 +1577,7 @@ function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidde
    si scarica solo al primo tocco; il PDF nasce nel telefono e non pesa sul sito. Va dentro la funzione di ui.js, come prompt_ai.js. */
 var LIB_T={it:{tasto:"Libretto",tit:"Il libretto",att:"Preparo il libretto…",ok:"Il libretto è pronto",sub:"Un passaggio per pagina, con l'indice da toccare. Se lo salvi, lo hai anche senza rete.",apri:"Apri",salva:"Salva",inv:"Invia",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",pag:"pagine"},
  en:{tasto:"Booklet",tit:"The booklet",att:"Preparing the booklet…",ok:"The booklet is ready",sub:"One step per page, with contents you can tap. Save it to have it offline too.",apri:"Open",salva:"Save",inv:"Send",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",pag:"pages"}};
-var LIB_V="0462bc2e33",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
+var LIB_V="8cc3f931f8",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
 function libScript(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=function(){s.remove();no(new Error(u))};document.head.appendChild(s)})}
 function libCarica(){if(libP)return libP;var b="scorri/lib/",v="?v="+LIB_V;libP=Promise.all([libScript(b+"jspdf.js"+v),libScript(b+"scene.js"+v).then(function(){return libScript(b+"libretto.js"+v)})]).catch(function(e){libP=null;throw e});return libP}
 function libDati(r){var en=skEn(),url=function(n){var u=/url\(([^)]+)\)/.exec(fotoI(n)||"");return u&&u[1]};
@@ -1600,6 +1600,77 @@ function apriLibretto(r){var F=aiFoglio(),X=LIB_T[skEn()?"en":"it"],nome=r.nome.
   F.innerHTML=testa+'<div class="libO">'+AI_LIB+"<p><b>"+E(X.ok)+"</b><span>"+n+" "+E(X.pag)+" · "+Math.max(1,Math.round(b.size/1024))+' KB</span></p></div><p class="aiS">'+E(X.sub)+'</p><div class="aiA libB"><a href="'+libURL+'" target="_blank" rel="noopener">'+E(X.apri)+'</a><a href="'+libURL+'" download="'+E(nome)+'">'+E(X.salva)+"</a>"+(f?'<button type="button">'+aiI("cond")+E(X.inv)+"</button>":"")+"</div></div>";
   var i=F.querySelector(".libB button");if(i)i.onclick=function(){navigator.share({files:[f],title:r.nome}).catch(function(){/* muto: chi invia può annullare */})}})
  .catch(function(e){console.warn("libretto",e);if(F.hidden||F._r!==r)return;F.innerHTML=testa+'<p class="libA" role="alert">'+E(X.ko)+'</p><div class="aiA libB"><button type="button">'+E(X.ri)+"</button></div></div>";F.querySelector(".libB button").onclick=function(){apriLibretto(r)}})}
+/* 29/12/2026 10:38 (Stefano: «un libretto della dieta con l'intelligenza artificiale sulla scorta del libretto delle ricette»): il foglio
+   che si apre dal tasto «Libretto» della scheda Dieta. Prepara il PDF nel telefono (scorri/lib/dieta.js) e, sotto, la richiesta da dare
+   all'AI, che riceve il menu vero. Sotto 1.200 kcal al giorno non si prepara niente: lì serve un medico. */
+var DI_MIN=1200,DI_S={n:2};
+var DI_T={it:{tit:"Il libretto della dieta",g7:"La tua settimana",g1:"La tua giornata",sotto:"Un giorno per pagina, con i valori, la tabella della settimana, la spesa e le avvertenze. Tocchi un piatto e si apre la ricetta.",n:"Per quante persone",meno:"Una persona in meno",piu:"Una persona in più",fai:"Prepara il libretto",
+  att:"Preparo il libretto…",ok:"Il libretto è pronto",apri:"Apri",salva:"Salva",inv:"Invia",pag:"pagine",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",a4:"Stampa le ricette in A4",
+  ai:"Approfondisci con l'AI",ais:"L'AI riceve questo menu, ti fa qualche domanda e prepara un libretto su misura.",cp:"Copia la richiesta",copiata:"Richiesta copiata.",vedi:"Leggi la richiesta",nota:"L'AI può sbagliare e non è un medico. Non scriverle dati che non vuoi condividere.",poco:"Per meno di 1.200 kcal al giorno il libretto non si prepara: un'alimentazione così va decisa e seguita da un medico o da un dietista.",avv:"Per adulti in buona salute. Con malattie, medicine, gravidanza o sotto i 18 anni parlane prima col medico."},
+ en:{tit:"The diet booklet",g7:"Your week",g1:"Your day",sotto:"One day per page with its values, the table of the week, the shopping list and the warnings. Tap a dish to open the recipe.",n:"For how many people",meno:"One person fewer",piu:"One person more",fai:"Prepare the booklet",
+  att:"Preparing the booklet…",ok:"The booklet is ready",apri:"Open",salva:"Save",inv:"Send",pag:"pages",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",a4:"Print the recipes in A4",
+  ai:"Go deeper with AI",ais:"The AI receives this menu, asks you a few questions and prepares a booklet made for you.",cp:"Copy the request",copiata:"Request copied.",vedi:"Read the request",nota:"AI can make mistakes and is not a doctor. Do not write anything you do not want to share.",poco:"The booklet is not prepared for less than 1,200 kcal a day: eating like that has to be decided and followed by a doctor or a dietitian.",avv:"For healthy adults. With an illness, medicine, pregnancy or under 18, talk to your doctor first."}};
+function promptDieta(D,canvas){var en=skEn(),X=function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},NM=en?{pr:"protein",fe:"iron",kp:"potassium",fi:"fibre",ca:"calcium",vc:"vitamin C",b12:"vitamin B12",fo:"folate",mg:"magnesium",vd:"vitamin D",na:"sodium",sa:"saturated fat"}:{pr:"proteine",fe:"ferro",kp:"potassio",fi:"fibre",ca:"calcio",vc:"vitamina C",b12:"vitamina B12",fo:"folati",mg:"magnesio",vd:"vitamina D",na:"sodio",sa:"grassi saturi"},
+  GG=en?["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]:["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],PP=en?{colazione:"Breakfast",pranzo:"Lunch",merenda:"Snack",cena:"Dinner"}:{colazione:"Colazione",pranzo:"Pranzo",merenda:"Merenda",cena:"Cena"},n=D.giorni.length,f=function(v){return v<10?Math.round(v*10)/10:Math.round(v)},
+  v=function(k,t){return NM[k]+" "+f(t[k])+(k==="sa"?"%":" "+D.OB[k][4])},s=en?["You are helping me turn a weekly menu into a practical booklet. Reply in English.",""]:["Aiutami a trasformare un menu in un libretto pratico. Rispondi in italiano.",""];
+  var P=function(a){a.forEach(function(x){s.push("- "+x)});s.push("")};
+  s.push(en?"# Before you start":"# Prima di cominciare");
+  P(en?["Ask me, in one message: age range, whether I am pregnant or breastfeeding, illnesses, daily medicines, allergies and intolerances, how active I am, how much time I have to cook, what I do not eat. Tell me I can skip any question.",
+    "If I am under 18, pregnant or breastfeeding, have an illness, take medicine every day, have or have had a difficult relationship with food, or want to lose a lot of weight, do not adapt the menu: tell me to take it to a doctor or dietitian and offer a list of questions to ask them.",
+    "Do not go below "+DI_MIN+" kcal a day, do not suggest fasting, supplements or skipping meals, do not promise weight loss."]:
+   ["Chiedimi, in un solo messaggio: fascia d'età, se sono in gravidanza o allatto, malattie, medicine di ogni giorno, allergie e intolleranze, quanto mi muovo, quanto tempo ho per cucinare, che cosa non mangio. Dimmi che posso saltare qualsiasi domanda.",
+    "Se ho meno di 18 anni, sono in gravidanza o allatto, ho una malattia, prendo medicine ogni giorno, ho o ho avuto un rapporto difficile col cibo o voglio perdere molto peso, non adattare il menu: dimmi di portarlo a un medico o a un dietista e proponimi le domande da fargli.",
+    "Non scendere sotto "+DI_MIN.toLocaleString("it-IT")+" kcal al giorno, non proporre digiuni, integratori o pasti saltati, non promettere che si dimagrisce."]);
+  s.push(en?"# Then make the booklet":"# Poi prepara il libretto");
+  P(canvas?(en?["If Canvas is not switched on, do not write any code: just tell me to tap “+”, choose Canvas and send you this request again.","Create in Canvas, in a single HTML file, an elegant page to browse on the phone: a cover, contents to tap, one screen per day with large “Back” and “Next” buttons, text at least 18 points. No pictures from external links."]:
+     ["Se Canvas non è acceso, non scrivere codice: dimmi soltanto di toccare «+», scegliere Canvas e rimandarti questa richiesta.","Crea in Canvas, in un unico file HTML, una pagina elegante da sfogliare sul telefono: copertina, indice da toccare, una schermata per giorno con tasti grandi «Indietro» e «Avanti», testo da almeno 18 punti. Niente immagini prese da link esterni."]):
+    (en?["A PDF to download, narrow and tall pages 110 × 220 mm, text at least 14 points, real text, contents to tap after the cover, links “Contents”, “Back” and “Next” at the bottom of every page. If you cannot create a PDF, make a page ready to print."]:
+     ["Un PDF da scaricare, pagine strette e alte 110 × 220 mm, testo da almeno 14 punti, testo vero, indice da toccare dopo la copertina, in fondo a ogni pagina i link «Indice», «Indietro» e «Avanti». Se non sai creare un PDF, fai una pagina pronta da stampare."]));
+  s.pop();P(en?["LENGTH: 15 pages at most, one page per day. Short sentences, tables for the numbers. Do not copy out the recipes: link to them.","CONTENT, in this order: warnings; the days one by one, with the dishes of each meal, what to prepare the evening before, the order of work in the kitchen and what can be made ahead; shopping list by section; what each dish contributes and why; how to use leftovers safely; sources.",
+    "For each day add one short paragraph that explains something true and useful about its dishes. Whatever you add is labelled “Extra tip”.",
+    "ACH'S DISHES STYLE: cream background #fdfaf6, terracotta #a4462b for titles, brown #33211a for text, boxes #f8ece2. Titles in a serif typeface. No emoji, no invented logo. At the bottom “Ach's Dishes · achdishes.com”.",
+    "CHECK before handing it over: all the days and all the dishes present, no cut text."]:
+   ["LUNGHEZZA: al massimo 15 pagine, una per giorno. Frasi brevi, tabelle per i numeri. Non ricopiare le ricette: metti il link.","CONTENUTO, in quest'ordine: avvertenze; i giorni uno per uno, con i piatti di ogni pasto, che cosa preparare la sera prima, l'ordine dei lavori in cucina e ciò che si può anticipare; spesa divisa per reparto; che cosa porta ogni piatto e perché; come usare gli avanzi senza rischi; fonti.",
+    "Per ogni giorno aggiungi un paragrafo breve che spiega qualcosa di vero e utile sui suoi piatti. Ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
+    "GRAFICA DI ACH'S DISHES: fondo crema #fdfaf6, terracotta #a4462b per i titoli, bruno #33211a per il testo, riquadri #f8ece2. Titoli in un carattere con grazie. Niente faccine, niente logo inventato. In fondo «Ach's Dishes · achdishes.com».",
+    "CONTROLLO prima di consegnarlo: tutti i giorni e tutti i piatti presenti, nessun testo tagliato."]);
+  s.push(en?"# Rules":"# Regole");
+  P(en?["The menu below is the source: do not change dishes, calories or values unless I ask. They are estimates for one portion.","The recipes are at the addresses given. If you can open them, use those quantities; if you cannot, say so and do not invent them.","Fruit, bread at the table and drinks are not counted: remind me to add fruit.","Never invent sources, studies or links. Do not diagnose anything."]:
+   ["Il menu qui sotto è la fonte: non cambiare piatti, calorie o valori se non te lo chiedo. Sono stime per una porzione.","Le ricette sono agli indirizzi indicati. Se puoi aprirli usa quelle dosi; se non puoi, dillo e non inventarle.","Frutta, pane a tavola e bevande non sono contati: ricordami di aggiungere la frutta.","Non inventare fonti, studi o link. Non fare diagnosi."]);
+  s.push(en?"# The menu":"# Il menu");var dt={"Senza carne":en?"meat-free":"senza carne",Vegetariano:en?"vegetarian":"vegetariana",Vegano:en?"vegan":"vegana"}[D.dieta];
+  s.push((en?"Target: ":"Obiettivo: ")+D.kcal+(en?" kcal a day":" kcal al giorno")+(dt?" · "+dt:"")+(D.ob.length?" · "+D.ob.map(function(k){return NM[k]+(D.OB[k][3]>0?(en?" at least ":" almeno "):(en?" at most ":" al massimo "))+f(D.b[k])+(k==="sa"?"%":" "+D.OB[k][4])}).join(", "):""));
+  s.push((en?"People: ":"Persone: ")+DI_S.n);if(D.b.q<.99)s.push((en?"The meals chosen cover ":"I pasti scelti coprono il ")+Math.round(D.b.q*100)+(en?"% of the day.":"% della giornata."));
+  D.giorni.forEach(function(g){s.push("",(n>1?GG[g.i]:en?"The day":"La giornata")+": "+Math.round(g.t.kcal)+" kcal"+(D.ob.length?"; "+D.ob.map(function(k){return v(k,g.t)}).join(", "):""));var u="";g.piatti.forEach(function(p){if(!p.r)return;s.push((p.pasto!==u?PP[p.pasto]+": ":"  + ")+p.r.nome+" ("+X(p.r.portata).toLowerCase()+", "+Math.round(p.k)+" kcal) "+urlVero(p.r));u=p.pasto})});
+  s.push("",en?"Start with your questions, without repeating this request.":"Comincia dalle domande, senza ripetere questa richiesta.");return s.join("\n").replace(/\n{3,}/g,"\n\n")}
+var dietaP=null;
+function dietaCarica(){var b="scorri/lib/",v="?v="+LIB_V;return dietaP||(dietaP=libCarica().then(function(){return Promise.all([libScript(b+"dieta_testi.js"+v),libScript(b+"dieta.js"+v)])}).catch(function(e){dietaP=null;throw e}))}
+function componiDieta(D){var R=[];D.giorni.forEach(function(g){g.piatti.forEach(function(p){if(p.r)R.push(p.r)})});if(!R.length)return Promise.reject(new Error("menu vuoto"));if(D.kcal<DI_MIN)return Promise.reject(new Error("calorie sotto il minimo"));
+ return dietaCarica().then(function(){return Promise.all(R.map(function(r){return r._full?null:caricaRegione(r.regione)}))}).then(function(){return libDati(R[0])}).then(function(X){var m=R.filter(function(r){return !r._full});if(m.length)throw new Error("ricette non caricate: "+m.length);
+  X.url=urlVero;X.scala=scaleQ;X.proc=function(t,f){return procScala(t,f,X.en)};X.cat=function(c){return ING_CAT[c]&&ING_CAT[c]!=="altro"?ING_CAT[c]:catIngr(c)};X.salta=function(c){return ING_SKIP.test(c)};D.n=DI_S.n;return LIBRETTO_DIETA.crea(D,X)})}
+function apriDieta(D){var F=aiFoglio(),en=skEn(),X=DI_T[en?"en":"it"],n=D.giorni.length,basso=D.kcal<DI_MIN;F._r=null;F._dieta=D;F.setAttribute("aria-label",X.tit);
+ var testa='<div class="aiC libC diC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.ch)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(n>1?X.g7:X.g1)+"<br>"+D.kcal.toLocaleString(en?"en-GB":"it-IT")+" kcal</h2></div>";
+ if(basso)F.innerHTML=testa+'<p class="libA diP" role="alert">'+E(X.poco)+"</p></div>";
+ else F.innerHTML=testa+'<p class="aiS aiIn">'+E(X.sotto)+'</p><p class="diAv">'+E(X.avv)+'</p><div class="aiR"><h3>'+aiI("persone")+"<span>"+E(X.n)+'</span></h3><div class="aiN"><button type="button" data-di="-" aria-label="'+E(X.meno)+'">'+aiI("meno")+'</button><b aria-live="polite">'+DI_S.n+'</b><button type="button" data-di="+" aria-label="'+E(X.piu)+'">'+aiI("piu")+'</button></div></div>'+
+  '<div class="diF" aria-live="polite"></div>'+
+  '<div class="aiL diAi"><h3>'+aiI("capire")+"<span>"+E(X.ai)+'</span></h3><p class="aiS">'+E(X.ais)+'</p><div class="aiCv" hidden></div><div class="aiA">'+AI_APP.map(function(a,i){return '<a data-di="app" data-i="'+i+'" href="'+a[1]+'" target="_blank" rel="noopener">'+a[0]+aiI("apri")+"</a>"}).join("")+'</div><p class="aiMsg" role="status"></p><details><summary>'+aiI("testo")+"<span>"+E(X.vedi)+"</span>"+aiI("giu")+'</summary><pre tabindex="0"></pre></details><p class="aiS aiNo">'+E(X.nota)+'</p><p class="diB"><button type="button" data-di="cp">'+aiI("copia")+E(X.cp)+'</button><button type="button" data-di="a4">'+E(X.a4)+"</button></p></div></div>";
+ if(F.hidden){F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}}F.querySelector(".aiX").focus({preventScroll:true});if(basso)return;
+ var C=F.querySelector(".diC"),Z=C.querySelector(".diF"),giro=0,AT=AI_T[en?"en":"it"],msg=C.querySelector(".aiMsg");
+ function fai(){giro++;Z.innerHTML='<div class="aiA libB"><button type="button" class="diV" data-di="fai">'+E(X.fai)+"</button></div>";var t=promptDieta(D);C.querySelector("pre").textContent=t;C.querySelectorAll("[data-di=app]").forEach(function(a){a.href=aiURL(AI_APP[+a.dataset.i],t)});C.querySelector(".aiCv").hidden=true;msg.textContent=""}
+ function copia(t,ok){var esito=function(s){msg.textContent=s?ok:AT.no;msg.classList.toggle("ko",!s);if(!s)C.querySelector("details").open=true},v=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";C.appendChild(a);a.select();var s=false;try{s=document.execCommand("copy")}catch(e){s=false}a.remove();esito(s)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){esito(true)},v);else v()}
+ function prepara(){var io=++giro;Z.innerHTML='<p class="libA" role="status"><i></i>'+E(X.att)+"</p>";componiDieta(D).then(function(d){if(io!==giro||!C.isConnected||F.hidden)return;var b=d.output("blob"),nome=X.tit+" - Achs Dishes.pdf",f=null;if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(b);
+   try{f=new File([b],nome,{type:"application/pdf"});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+   Z.innerHTML='<div class="libO">'+AI_LIB+"<p><b>"+E(X.ok)+"</b><span>"+d.getNumberOfPages()+" "+E(X.pag)+" · "+Math.max(1,Math.round(b.size/1024))+' KB</span></p></div><div class="aiA libB"><a href="'+libURL+'" target="_blank" rel="noopener">'+E(X.apri)+'</a><a href="'+libURL+'" download="'+E(nome)+'">'+E(X.salva)+"</a>"+(f?'<button type="button" data-di="inv">'+aiI("cond")+E(X.inv)+"</button>":"")+"</div>";Z._f=f})
+  .catch(function(e){console.warn("libretto dieta",e);if(io!==giro)return;Z.innerHTML='<p class="libA" role="alert">'+E(X.ko)+'</p><div class="aiA libB"><button type="button" class="diV" data-di="fai">'+E(X.ri)+"</button></div>"})}
+ C.onclick=function(e){var b=e.target.closest("[data-di]");if(!b)return;var a=b.dataset.di;
+  if(a==="-"||a==="+"){DI_S.n=Math.max(1,Math.min(12,DI_S.n+(a==="+"?1:-1)));C.querySelector(".aiN b").textContent=DI_S.n;return fai()}
+  if(a==="fai")return prepara();
+  if(a==="inv"){navigator.share({files:[Z._f],title:X.tit}).catch(function(){/* muto: chi invia può annullare */});return}
+  if(a==="a4"){chiudiAI();if(D.stampa)D.stampa();return}
+  if(a==="cp")return copia(promptDieta(D),X.copiata);
+  if(a==="app"){var app=AI_APP[+b.dataset.i],t=promptDieta(D,!!app[3]);if(app[3]){e.preventDefault();copia(t,X.copiata);var V=C.querySelector(".aiCv");V.innerHTML="<b>"+E(AT.cvt)+"</b><ol>"+AT.cv.map(function(x,i){return "<li><i>"+(i+1)+"</i>"+E(x)+"</li>"}).join("")+"</ol><p>"+E(AT.cvn)+'</p><a href="'+app[1]+'" target="_blank" rel="noopener">'+E(AT.cva)+aiI("apri")+"</a>";V.hidden=false;V.querySelector("a").focus({preventScroll:true});return}
+   copia(t,(aiURL(app,t)===app[1]?AT.incolla:AT.scritta).replace("{a}",app[0]))}};
+ fai()}
+window.__scDieta=apriDieta;
 
 parti();
 })();
@@ -1636,6 +1707,8 @@ var STILI=[["b","TikTok"]];
 var ST={modo:"settimana",kcal:2000,dieta:"tutto",ob:["fe","fi","na"],oms:5,pasti:["colazione","pranzo","cena"],piano:null,sel:0,stile:"a",salvate:[]};
 try{var sv=JSON.parse(localStorage.getItem("ach_pasti2")||"null");if(sv&&sv.v===2)Object.keys(ST).forEach(function(k){if(sv[k]!==undefined)ST[k]=sv[k]})}catch(e){}
 ST.stile="b";
+/* 29/12/2026: l'asticella partiva da 100 kcal e la scheda componeva giornate da digiuno; sotto 1.200 al giorno serve un medico */
+var KMIN=1200;if(!(ST.kcal>=KMIN)){ST.kcal=KMIN;ST.piano=null}
 function salva(){try{var o={v:2};Object.keys(ST).forEach(function(k){o[k]=ST[k]});localStorage.setItem("ach_pasti2",JSON.stringify(o))}catch(e){}}
 function url(n){try{var m=JSON.parse(document.getElementById("nutrif").textContent);if(m[n])return m[n]}catch(e){}return "d/"+n+".json"}
 /* 15/12/2026 (Stefano: sul PC la Dieta resta su «Valori non raggiungibili»): una pagina rimasta aperta da prima di una pubblicazione
@@ -1724,7 +1797,7 @@ function corpoGiorno(g,d){var S=slots(),h="",ul="";S.forEach(function(s,i){if(s.
 function testaGiorno(g,d,b){var t=totali(g.map(function(x){return x.id})),fu=stato(t,b),fix=g.every(function(x){return x.lock});
   return '<div class="paGt"><h4>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+'</h4><span class="paOk'+(fu.length?" no":"")+'">'+(fu.length?"da ritoccare: "+E(fu.join(", ")):"✓ nei tuoi valori")+"</span></div>"+
    '<div class="paGa"><b>'+f0(t.kcal)+' kcal</b><button data-paremixg="'+d+'" aria-label="Remix della giornata"><i class="paIc">🎲</i><span> Remix</span></button><button data-pafissag="'+d+'" class="'+(fix?"on":"")+'" aria-label="Fissa la giornata">'+(fix?'<i class="paIc">📌</i><span> Fissato</span>':'<i class="paIc">📍</i><span> Fissa</span>')+"</button>"+
-   '<button data-pacond="'+d+'" aria-label="Condividi la giornata"><i class="paIc">📤</i><span> Condividi</span></button><button data-papdf="'+d+'" aria-label="PDF della giornata con le ricette"><i class="paIc">📄</i><span> PDF</span></button></div>'}
+   '<button data-pacond="'+d+'" aria-label="Condividi la giornata"><i class="paIc">📤</i><span> Condividi</span></button><button data-papdf="'+d+'" aria-label="Libretto della giornata"><i class="paIc">📖</i><span> Libretto</span></button></div>'}
 function giornoCard(g,d,b){var t=totali(g.map(function(x){return x.id}));return '<section class="paG" data-g="'+d+'" style="--pg:'+GCOL[d%7]+'">'+(ST.modo==="giorno"?"":'<span class="paGn">'+GI[d]+'<small>giorno '+(d+1)+" di 7</small></span>")+testaGiorno(g,d,b)+corpoGiorno(g,d)+'<details class="paD"><summary>Valori di '+(ST.modo==="giorno"?"oggi":GIORNI[d].toLowerCase())+"</summary>"+valori(t,b)+"</details></section>"}
 function nomeDieta(){return DIETE.filter(function(x){return x[0]===ST.dieta})[0][1]}
 function sintesi(){var sel=ORDP.filter(function(p){return ST.pasti.indexOf(p)>=0}).map(function(p){return PASTI[p][1].toLowerCase()}).join(", ");
@@ -1760,7 +1833,7 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
   h+='</div>';
   h+=ST.salvate.length?'<section class="paSv"><h4>Le tue settimane</h4>'+ST.salvate.map(function(s,i){return '<div class="paSvR"><button data-paapri="'+i+'"><b>'+E(s.nome)+"</b><small>"+E(s.info)+'</small></button><button class="x" data-patogli="'+i+'" aria-label="Togli">✕</button></div>'}).join("")+"</section>":"";
   h+='<p class="paFonte">Valori a porzione stimati dagli ingredienti (USDA, CREA). Riferimenti OMS e UE per un adulto. Non è un consiglio medico.</p>';
-  h+='<div class="paBar"><button data-paremix class="prim">🎲 Remix<span class="paLu"> '+(n>1?"settimana":"giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+(fix?"📌 Fissato":"📍 Fissa")+'<span class="paLu"> tutto</span></button><button data-pasalva>💾 Salva</button><button data-papdf="-1">📄 PDF</button></div>';
+  h+='<div class="paBar"><button data-paremix class="prim">🎲 Remix<span class="paLu"> '+(n>1?"settimana":"giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+(fix?"📌 Fissato":"📍 Fissa")+'<span class="paLu"> tutto</span></button><button data-pasalva>💾 Salva</button><button data-papdf="-1">📖 Libretto</button></div>';
   X.innerHTML=h;
   X.onclick=function(e){var t=e.target.closest("button");if(!t)return;var ds=t.dataset,ri=function(){disegna(V)};
     if(ds.pastile){ST.stile=ds.pastile;salva();return ri()}
@@ -1772,12 +1845,12 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
     if(ds.pasalva!==undefined){var d=new Date(),nm=(n>1?"Settimana":"Giornata")+" del "+d.getDate()+"/"+(d.getMonth()+1)+", ore "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
       ST.salvate.unshift({nome:nm,info:f0(ST.kcal)+" kcal · "+nomeDieta(),st:{modo:ST.modo,kcal:ST.kcal,dieta:ST.dieta,ob:ST.ob.slice(),oms:ST.oms,pasti:ST.pasti.slice()},piano:JSON.parse(JSON.stringify(ST.piano))});
       ST.salvate=ST.salvate.slice(0,8);salva();ri();avviso("Salvata in «Le tue settimane»");return}
-    if(ds.paapri){var s=ST.salvate[+ds.paapri];Object.keys(s.st).forEach(function(k){ST[k]=s.st[k]});ST.piano=JSON.parse(JSON.stringify(s.piano));ST.sel=0;POOL={};salva();return ri()}
+    if(ds.paapri){var s=ST.salvate[+ds.paapri];Object.keys(s.st).forEach(function(k){ST[k]=s.st[k]});ST.piano=JSON.parse(JSON.stringify(s.piano));if(ST.kcal<KMIN){ST.kcal=KMIN;remixTutto()}ST.sel=0;POOL={};salva();return ri()}
     if(ds.patogli){ST.salvate.splice(+ds.patogli,1);salva();return ri()}
     if(ds.paremixg){var g=+ds.paremixg;if(ST.piano[g].every(function(x){return x.lock})){avviso("Giornata fissata: sblocca un piatto");return}remixGiorno(g);return ri()}
     if(ds.pafissag){var j=+ds.pafissag;fissa(j,!ST.piano[j].every(function(x){return x.lock}));return ri()}
     if(ds.pacond){condividi(+ds.pacond);return}
-    if(ds.papdf){fascicolo(+ds.papdf);return}
+    if(ds.papdf){libretto(+ds.papdf);return}
     if(ds.papri){if(window.__scApri)window.__scApri(ds.papri);return}
     if(ds.pablocca){var a=ds.pablocca.split(","),x=ST.piano[+a[0]][+a[1]];x.lock=!x.lock;salva();return ri()}
     if(ds.pacambia){var c=ds.pacambia.split(",").map(Number);return scegli(V,c[0],c[1])}};
@@ -1792,7 +1865,7 @@ function labK(v){return f0(v)+" kcal"}function labO(v){return +v<=1?"Qualsiasi":
 function conta(){var S=slots(),visti={},per={};S.forEach(function(s){var pl=pool(s.portate);per[s.pasto]=(per[s.pasto]||0);pl.forEach(function(r){if(!visti[r.id]){visti[r.id]=1}});per[s.pasto]=Math.max(per[s.pasto],pl.length)});
   var vuoti=S.filter(function(s){return !pool(s.portate).length}).map(function(s){return PASTI[s.pasto][1].toLowerCase()});return {n:Object.keys(visti).length,vuoti:vuoti}}
 function etiConta(){var c=conta();return c.vuoti.length?"Nessuna ricetta adatta per "+E(c.vuoti.join(", "))+": allarga le scelte":"Mostra le proposte <small>"+f0(c.n)+" ricette adatte</small>"}
-function impostazioni(V){var F;function corpo(){var b=bersagli();return '<div class="paRiga"><label>Calorie della giornata</label>'+cursore("pakc",100,3500,50,ST.kcal,labK)+"</div>"+
+function impostazioni(V){var F;function corpo(){var b=bersagli();return '<div class="paRiga"><label>Calorie della giornata</label>'+cursore("pakc",KMIN,3500,50,ST.kcal,labK)+"</div>"+
    '<div class="paRiga"><label>Pasti da comporre</label>'+chips("data-papasto",ORDP.map(function(p){return [p,PASTI[p][0]+" "+PASTI[p][1]]}),ST.pasti,true)+nota(b)+"</div>"+
    '<div class="paRiga"><label>Alimentazione</label>'+chips("data-padieta",DIETE,ST.dieta)+"</div>"+
    '<div class="paRiga"><label>Obiettivi della giornata</label>'+chips("data-paob",Object.keys(OB).map(function(k){return [k,OB[k][0]+" "+(OBN[k]||OB[k][1])]}),ST.ob,true)+'<p class="paNota">'+ST.ob.map(function(k){var o=OB[k],u=o[4]==="%"?"% dell'energia":" "+o[4];return (OBN[k]||o[1])+": "+segno(o[3])+f0(k==="sa"?10:o[2]*(k==="pr"||k==="fi"?ST.kcal/2000:1))+u}).join(" · ")+"</p></div>"+
@@ -1823,6 +1896,11 @@ function testoGiorno(d){var g=ST.piano[d],S=slots(),t=totali(g.map(function(x){r
 function condividi(d){var tx=testoGiorno(d)+"\n\nComponi i tuoi pasti con le ricette della tradizione: https://achdishes.com";
   if(navigator.share){navigator.share({title:"Il mio menu · Ach's Dishes",text:tx}).catch(function(){});return}
   try{navigator.clipboard.writeText(tx).then(function(){avviso("Menu copiato: incollalo dove vuoi")},function(){window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")})}catch(e){window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")}}
+/* 29/12/2026 (Stefano: «un libretto della dieta… sulla scorta del libretto delle ricette»): il menu così com'è va al foglio del libretto
+   (scorri/libretto_ui.js); il fascicolo A4 di prima resta lì come «Stampa in A4» */
+function datiLibretto(d){var S=slots();return {kcal:ST.kcal,dieta:ST.dieta,ob:ST.ob.slice(),b:bersagli(),OB:OB,stampa:function(){fascicolo(d)},giorni:giorniDi(d).map(function(i){var g=ST.piano[i];return {i:i,t:totali(g.map(function(x){return x.id})),
+  piatti:S.map(function(s,j){var r=g[j]&&ric(g[j].id),v={};if(r)Object.keys(OB).forEach(function(k){v[k]=val(r.id,k)});return {pasto:s.pasto,r:r||null,k:r?val(r.id,"k"):0,pr:r?val(r.id,"pr"):0,v:v,voto:r?voto(r.id):0,reg:r?regN(r.regione):""}})}})}}
+function libretto(d){if(window.__scDieta)window.__scDieta(datiLibretto(d));else fascicolo(d)}
 function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
   gg.forEach(function(i){ST.piano[i].forEach(function(x){if(x.id&&!viste[x.id]){viste[x.id]=1;ids.push(x.id)}})});
   var R=ids.map(ric).filter(Boolean),reg={};R.forEach(function(r){reg[r.regione]=1});avviso("Preparo il fascicolo con "+R.length+" ricette…");
@@ -1841,7 +1919,7 @@ function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
     document.documentElement.classList.add("paStampa");var via=function(){document.documentElement.classList.remove("paStampa");var q=document.getElementById("paStampa");if(q)q.remove();removeEventListener("afterprint",via)};
     addEventListener("afterprint",via);setTimeout(function(){window.print()},150)}).catch(function(){avviso("Non riesco a preparare il fascicolo: riprova")})}
 window.vistaPasti=vista;
-window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato};
+window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato,datiLibretto:datiLibretto};
 /* ---------- stile: colori di Dishes (crema, terracotta #a4462b), niente contorni neri ---------- */
 var css=
 '#sc .pasti{--pt:#a4462b;--pt2:#c8743f;--pts:#f7e8e0;--pok:#2f7d4a;--poks:#e4f3ea;--pko:#b9731a;--pkos:#fbefdc;padding-bottom:170px}'+

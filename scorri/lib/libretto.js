@@ -105,4 +105,5 @@ function crea(r,X){
 function ore(m,D){if(m<60)return m+D.min;var h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+(r<10?"0":"")+r:"")}
 /* copertina: i monti, il tagliere e il piatto pronto */
 function copertina(S){return '<rect width="640" height="330" fill="#a4462b"/><path d="M0 150L110 66l70 56L300 34l120 90 70-42 150 84v164H0z" fill="#8c3a22"/><path d="M0 200c120-40 220-16 330 0s210 8 310-24v154H0z" fill="#7a3019"/><ellipse cx="320" cy="300" rx="280" ry="40" fill="#c98d5a"/><ellipse cx="320" cy="292" rx="280" ry="40" fill="#dba56f"/><g transform="translate(92 60) scale(1.75)">'+S.S.servire+"</g>"}
-return {crea:crea,usati:usati,segni:segni}})();
+/* i pezzi che servono anche al libretto della dieta (dieta.js) */
+return {crea:crea,usati:usati,segni:segni,q:q,ore:ore,carattere:carattere,disegno:disegno,tondo:tondo,copertina:copertina}})();
