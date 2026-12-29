@@ -391,7 +391,15 @@ function ingTondi(r){var l=ingPesati(r);if(!l.length)return "";var mx=Math.max.a
    bohemian»): i tondi stanno nello spazio libero sopra il testo, sparsi come caduti sul tavolo, senza toccarsi; sempre
    uguali per la stessa ricetta (caso col seme dal nome); se non ci stanno si rimpiccioliscono insieme. */
 function semeR(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%100000)/100000}}
+/* 29/12/2026 (Cobra): aprire una ricetta sistemava i tondi di otto carte insieme, prima di mostrarne una (mezzo secondo sul
+   telefono): subito solo la carta che si vede, le altre una alla volta quando il telefono è libero */
+var SPA=[],SPAT=0,SPARSI=null;
+function sparpagliaPoi(el){var b=el.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)return sparpaglia(el);
+  if(SPA.indexOf(el)<0)SPA.push(el);if(!SPAT)SPAT=setTimeout(function giro(){var x=SPA.shift();if(x&&x.isConnected)sparpaglia(x);SPAT=SPA.length?setTimeout(giro,16):0},120)}
 function sparpaglia(el){var B=el.querySelector(".ingB"),T=el.querySelector(".testo");if(!B||!T)return;
+  /* 29/12/2026 (Cobra): con l'aspetto di adesso gli ingredienti stanno in una griglia ordinata: cercare a caso dove spargerli
+     (fino a 300 prove per tondo) non cambiava niente e bloccava l'apertura della ricetta */
+  if(SPARSI===null)SPARSI=getComputedStyle(B).position!=="static";if(!SPARSI)return;
   var alto=suPC()?70:64,W=B.clientWidth,H=Math.max(0,T.offsetTop-alto-8);B.style.top=alto+"px";B.style.height=H+"px";if(W<80||H<60){B.classList.add("nasc");return}B.classList.remove("nasc");
   var it=[...B.querySelectorAll(".it")],D=it.map(function(x){return +x.dataset.d});
   /* su schermi grandi i tondi crescono fino a coprire circa un quarto dello spazio libero */
@@ -430,7 +438,7 @@ function segnaAnnulla(T,ridisegna){if(!T)return;var a=T.querySelector(".annulla"
   a.onclick=function(e){e.stopPropagation();var j=UNDO.pop();if(!j)return;selRip(j);if(ridisegna)ridisegna();else tutto()}}
 function chiudiPannello(){PILA=[];prima=null;stato.vista="elenco";tutto();cima()}
 var IC_FOTO='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
-function carta(r){
+function carta(r,solo){
   var el=document.createElement("section");el.className="carta";el._x=r;
   if(r._prod)return cartaProdotto(el,r._prod);
   var c=colP(r.portata),gen=(EM[r.portata]||"🍽️")+" "+r.portata+((r.sub&&r.sub[0])?" · "+r.sub[0]:"");
@@ -444,10 +452,11 @@ function carta(r){
    '<button class="tasto invia" aria-label="Invia"><span class="icona">'+IC.invia+'</span><span>Invia</span></button>'+
    '<button class="tasto apri" aria-label="La ricetta"><span class="icona">'+IC.libro+'</span><span>Ricetta</span></button>'+
    '</div><div class="barra"><i></i></div>';
+  if(solo)return el;
   /* le dosi (e la storia) arrivano col file della regione: poi i tondi si ridisegnano proporzionali */
   if(!r._full&&typeof caricaRegione==="function")caricaRegione(r.regione).then(function(){var d=el.querySelector(".descrB");if(d&&!d.textContent&&window.nutBreve)d.textContent=window.nutBreve(r);
     var t=el.querySelector(".ingB");if(t){var w=document.createElement("div");w.innerHTML=ingTondi(r);if(w.firstChild){t.replaceWith(w.firstChild);sparpaglia(el)}}});
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){sparpaglia(el)});ro.observe(el);var tt=el.querySelector(".testo");if(tt)ro.observe(tt)}else setTimeout(function(){sparpaglia(el)},50);
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){sparpagliaPoi(el)});ro.observe(el);var tt=el.querySelector(".testo");if(tt)ro.observe(tt)}else setTimeout(function(){sparpaglia(el)},50);
   return el;
 }
 function cartaProdotto(el,p){var c=colV("--prodotti"),rs=null;
@@ -476,9 +485,9 @@ function vistaScorri(l,da){ULTIMA=l;
   var fatti=0;
   function altri(n){var fr=document.createDocumentFragment();for(var k=0;k<n&&fatti<l.length;k++,fatti++){var c=carta(l[fatti]);fr.appendChild(c);osserva.observe(c)}
     F.appendChild(fr);if(fatti>=l.length){var f=document.createElement("div");f.className="vuoto fineS";f.innerHTML="<b>Hai visto tutto 🎉</b><span>"+l.length.toLocaleString("it-IT")+(l[0]&&l[0]._prod?" prodotti":" ricette")+'</span><div class="fineL"><h4>📍 Continua per luogo</h4>'+chipsLuoghi(topLuoghi(l),5,true)+"</div>";F.appendChild(f)}}
-  altri(Math.max(8,da+4));
+  altri(Math.max(3,da+2));setTimeout(function(){if(F.isConnected&&fatti<l.length&&fatti<da+8)altri(3)},500);
   if(da){var cc=F.querySelectorAll(".carta")[da];if(cc)F.scrollTop=cc.offsetTop}
-  F.onscroll=function(){if(fatti<l.length&&F.scrollTop+F.clientHeight*3>F.scrollHeight)altri(8);var s=V.querySelector(".sugg");if(s)s.remove()};
+  F.onscroll=function(){if(fatti<l.length&&F.scrollTop+F.clientHeight*3>F.scrollHeight)altri(4);var s=V.querySelector(".sugg");if(s)s.remove()};
   try{if(!sessionStorage.getItem("ach-dishes-sugg")){var s=document.createElement("div");s.className="sugg";s.textContent="Scorri in su ↑";V.appendChild(s);sessionStorage.setItem("ach-dishes-sugg","1");setTimeout(function(){s.remove()},3500)}}catch(e){}
   legaLuoghi(F,function(){});
   F.addEventListener("click",function(ev){var c=ev.target.closest(".carta");if(!c)return;var x=c._x;
@@ -1156,7 +1165,7 @@ function vistaCerca(){
   var V=$("vista");V.innerHTML='<div class="pagina"><label class="cerca"><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="scq" type="search" placeholder="Ricetta, ingrediente, paese…" value="'+E(stato.q)+'" autocomplete="off"></label><div id="ris"></div></div>';
   var I=$("scq");I.focus();
   function cerca(){if(senzaProdotti())conProdotti(function(){if($("scq")===I)cerca()});stato.q=I.value;var t=pianoT(I.value),R=$("ris");if(t.length<2){R.innerHTML='<p style="color:var(--mute)">In tutte le '+RECIPES.length.toLocaleString("it-IT")+" ricette e nei prodotti.</p>";return}
-    var ws=t.split(/\s+/).filter(Boolean),r=RECIPES.filter(function(x){var h=x._sh||(x._sh=pianoT(x.nome+" "+(x.altri_nomi||[]).join(" ")+" "+x.descrizione+" "+[...(x.ingC||[])].join(" ")+" "+dove1(x)+" "+((REG[x.regione]||{}).nome||"")));return ws.every(function(w){return h.indexOf(w)>=0})});
+    var ws=t.split(/\s+/).filter(Boolean),r=RECIPES.filter(function(x){var h=testoR(x);return ws.every(function(w){return h.indexOf(w)>=0})});
     var pr=(typeof PRODOTTI!=="undefined"?PRODOTTI:[]).filter(function(p){return ws.every(function(w){return pianoT(p.n).indexOf(w)>=0})}).slice(0,10);
     R.innerHTML=(pr.length?pr.map(function(p,i){return '<button class="risultato" data-p="'+i+'"><b>🧀 '+E(p.n)+"</b><span>prodotto · "+E((REG[p.reg]||{}).nome||"")+"</span></button>"}).join(""):"")+
       r.slice(0,60).map(function(x,i){return '<button class="risultato" data-i="'+i+'"><b>'+(EM[x.portata]||"")+" "+E(x.nome)+"</b><span>"+E(x.portata+" · "+dove1(x)+(x.regione&&REG[x.regione]?" · "+REG[x.regione].nome:""))+"</span></button>"}).join("")+
@@ -1164,6 +1173,16 @@ function vistaCerca(){
     R.querySelectorAll(".risultato").forEach(function(b){b.onclick=function(){if(b.dataset.p!=null)apriLuogo({tipo:"prodotto",id:pr[+b.dataset.p].id});else apriRicetta(r[+b.dataset.i])}})}
   I.oninput=cerca;cerca();
 }
+/* 29/12/2026 (Cobra): le parole di ogni ricetta si preparavano alla seconda lettera della ricerca, tutte insieme: ora prima, a pezzi */
+function testoR(x){return x._sh||(x._sh=pianoT(x.nome+" "+(x.altri_nomi||[]).join(" ")+" "+x.descrizione+" "+[...(x.ingC||[])].join(" ")+" "+dove1(x)+" "+((REG[x.regione]||{}).nome||"")))}
+/* la prima ricetta aperta costava il doppio delle altre: scritte e icone si preparavano lì. Ora a pagina ferma, con una carta che non si
+   vede e non scarica niente */
+function scaldaCarta(){var sc=$("sc"),x=RECIPES[0];if(!sc||!x||!$("schermo").hidden)return;var d=document.createElement("div");d.setAttribute("aria-hidden","true");d.setAttribute("inert","");
+  d.style.cssText="position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1;contain:strict";d.appendChild(carta(x,true));
+  d.insertAdjacentHTML("beforeend",'<button class="chiudi">'+IC_X+'<span>Elenco</span></button><div class="sugg">Scorri in su ↑</div>');
+  sc.appendChild(d);void d.offsetHeight;requestAnimationFrame(function(){setTimeout(function(){d.remove()},0)})}
+setTimeout(function(){(window.requestIdleCallback||setTimeout)(function(){try{scaldaCarta()}catch(e){/* muto: è solo un anticipo */}},{timeout:3000})},2000);
+setTimeout(function(){var i=0;(function giro(){var t=performance.now();while(i<RECIPES.length&&performance.now()-t<8)testoR(RECIPES[i++]);if(i<RECIPES.length)setTimeout(giro,30)})()},2500);
 /* ---------- tutto insieme ---------- */
 function segnaBasso(){document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.classList.toggle("on",b.dataset.v===stato.vista||(stato.vista==="prod1"&&b.dataset.v==="prod")||(stato.vista==="ingrl"&&b.dataset.v==="ingr"))})}
 function elencoCorrente(){if(stato.sez==="P")return prodottiLista().slice().sort(function(a,b){return ORD_REG.indexOf(a.reg)-ORD_REG.indexOf(b.reg)||a.n.localeCompare(b.n,"it")}).map(function(p){return {_prod:p,id:"p:"+p.id}});return lista()}
