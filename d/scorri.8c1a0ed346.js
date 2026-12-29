@@ -176,6 +176,8 @@ var STRISCE_PRED="d",STR=(/[?&]strisce=([a-f])/.exec(location.search)||[])[1]||S
    '<div class="filtri" id="filtri" role="group" aria-label="Tipi e filtri"></div></header>'+
    '<div id="vista"></div><div id="schermo" hidden></div>'+
    '<div class="barraB" id="barraB"><div class="bbseg" id="bbSeg" role="group" aria-label="Vedi per"></div><div class="bbriga"><button id="bbF" class="bbf">☰ Filtri</button><span class="bbn" id="bbN"></span><button id="bbS" class="bbs"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Scorri</button></div></div>'+
+   /* 29/12/2026 16:16 (Stefano: «mi piace… sulla destra al posto di Scorri», «meno appariscente»): nell'elenco delle ricette */
+   '<button class="mtVai" data-v="maitre"><svg viewBox="0 0 24 24"><path d="M3.5 17h17M5 17a7 7 0 0 1 14 0M12 10V8M10.500 7.500h3M3 20.500h18"/></svg><span>Chieda al Maître</span></button>'+
    '<nav class="basso" aria-label="Viste">'+
     '<button data-v="elenco" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Elenco</button>'+
     '<button data-v="ingr"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>Ingredienti</button>'+
@@ -837,6 +839,7 @@ function vistaRicetta(){
    '<div class="rh-az">'+tasto("",IC_FOTO,"Foto",fotoURL(r)," pr")+tasto("lsalva",'<svg class="lin" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-8.7C2.2 8 4.2 5 7.3 5c2 0 3.4 1.1 4.7 2.7C13.3 6.1 14.7 5 16.7 5c3.1 0 5.1 3 3.9 6.3C19 15.6 12 20 12 20z"/></svg>',eSalvata(r)?"Salvata":"Salva")+
    tasto("linvia",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>',"Invia")+
    tasto("",'<svg class="lin" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',"WhatsApp",wa)+
+   '<button class="rk rk-lib" id="llib" data-noen><svg class="lin" viewBox="0 0 24 24" aria-hidden="true">'+AI_I.pdf+"</svg><span>"+E(LIB_T[skEn()?"en":"it"].tasto)+"</span></button>"+
    '<button class="rk rk-ai" id="lai" data-noen><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>'+E(AI_T[skEn()?"en":"it"].tasto)+"</span></button>"+"</div>"+
    (ig.length?'<div class="rh-ing">'+ig.map(function(x){return '<span class="rh-i" data-ingr="'+E(x)+'" role="button" tabindex="0" aria-label="'+((window.ACH_LANG||document.documentElement.lang)==="en"?"Card: ":"Scheda: ")+E(x)+'">'+avI(x,"rh-f")+"<small>"+E(x)+"</small></span>"}).join("")+"</div>":"")+"</header>"+
    '<div id="ospite"></div>'+PIEDE+barraRicetta(r));
@@ -848,7 +851,7 @@ function vistaRicetta(){
   (function(){var O=$("scospite"),h=O.querySelector(".rh-top");if(!h||!("IntersectionObserver" in window))return;var f=document.createElement("button");
    f.type="button";f.className="torna-fissa";f.setAttribute("aria-label","Indietro");f.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span>';
    O.appendChild(f);f.onclick=function(){esci()};new IntersectionObserver(function(es){f.classList.toggle("vedi",!es[0].isIntersecting)},{root:O}).observe(h)})();
-  $("linvia").onclick=function(){condividi(r,this)};$("lai").onclick=function(){apriAI(r)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
+  $("linvia").onclick=function(){condividi(r,this)};$("lai").onclick=function(){apriAI(r)};$("llib").onclick=function(){apriLibretto(r)};$("lsalva").onclick=function(){var on=alternaS(r);this.classList.toggle("on",on);this.querySelector("span").textContent=on?"Salvata":"Salva"};
   if(eSalvata(r))$("lsalva").classList.add("on");
   V.querySelectorAll(".rh-cat [data-fl]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var v=b.dataset.fl.split("|");apriLuogo({tipo:v[0],id:v[1]})}});
   /* le foto vere anche nella tabella degli ingredienti della guida */
@@ -1174,12 +1177,14 @@ window.__scTutto=function(){tutto()};window.__scApri=function(id){var r=PER_ID[i
   $("cittab").textContent=(S.reg.size===1?REG[[...S.reg][0]].nome:S.reg.size?S.reg.size+" regioni":"Tutta Italia")+" ▾";
   disegnaSezioni();disegnaFiltri();segnaBasso();
   liberaMain();var bb=$("barraB");if(bb)bb.hidden=true;$("sc").classList.remove("giu");
-  $("sc").classList.toggle("inluogo",["luogo","ricetta","ingr","ingrl","pasti","prod","prod1","crediti"].indexOf(stato.vista)>=0);
+  $("sc").classList.toggle("casa",stato.vista==="elenco");document.querySelector("#sc .mtVai span").textContent=skEn()?"Ask the Maître":"Chieda al Maître";
+  $("sc").classList.toggle("inluogo",["luogo","ricetta","ingr","ingrl","pasti","maitre","prod","prod1","crediti"].indexOf(stato.vista)>=0);
   if(stato.vista!=="mappa"){var w=document.getElementById("mappaW");if(w)$("vista").innerHTML=""}
   if(stato.vista==="ricetta")return vistaRicetta();
   if(stato.vista==="crediti")return vistaCrediti();
   /* 8/12/2026 22:52 (Stefano «chiamala dieta… poi pubblica»): scheda Dieta, nutrizione/pasti.js */
   if(stato.vista==="pasti"&&window.vistaPasti)return window.vistaPasti($("vista"));
+  if(stato.vista==="maitre")return vistaMaitre();   /* 29/12/2026: maitre_ui.js */
   if(stato.vista==="ingr")return vistaIngredienti();
   if(stato.vista==="ingrl"){vistaElenco(risultatiIngr());var bq=$("barraB");if(bq)bq.hidden=true;var Pg=$("vista").querySelector(".pagina");if(Pg){Pg.insertAdjacentHTML("afterbegin",testaIngr());$("ixmod").onclick=function(){if(PILA.length)esci();else{stato.vista="ingr";tutto()}}}return}
   if(stato.vista==="prod")return vistaProdotti();
@@ -1214,7 +1219,7 @@ function avvia(){
   struttura();caricaFotoI.una=1;quandoFermo(caricaFotoI,1200);
   /* il lavoro pesante della guida (luoghi dei prodotti, cartina) si fa una volta sola, quando la pagina è ferma */
   var ozio=window.requestIdleCallback||function(f){return setTimeout(f,1200)};ozio(function(){try{prodGeo()}catch(e){}ozio(function(){mappa()})});azzera();setCat(stato.sez);
-  document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
+  document.querySelectorAll("#sc nav.basso button,#sc .mtVai").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
   var foglio=$("foglio");
   $("azzfil").onclick=function(){if(quantiFiltri())azzeraTutto()};
   document.addEventListener("click",function(){setTimeout(segnaAzzera,0)});document.addEventListener("input",function(){setTimeout(segnaAzzera,0)});
@@ -1248,7 +1253,12 @@ function avvia(){
 function quandoFermo(f,ms){var go=function(){setTimeout(function(){if("requestIdleCallback" in window)requestIdleCallback(function(){f()},{timeout:3000});else f()},ms||800)};
   if(document.readyState==="complete")go();else window.addEventListener("load",go,{once:true})}
 /* 4/12 14:56: via il velo col sigillo (messo da scorri_costruisci.py subito dopo <body>) quando Scorri è disegnata */
-function velo(){var v=document.getElementById("sccarica");if(!v)return;requestAnimationFrame(function(){v.classList.add("via");setTimeout(function(){v.remove()},400)})}
+/* 29/12/2026 (Stefano, foto dal telefono: «è tutto fuori scala»): se l'app che mostra la pagina ingrandisce le scritte, si torna alla misura vera */
+function misuraVera(){var R=$("vista");if(!R)return;var c=document.createElement("canvas").getContext("2d");c.font="100px Arial";var L=c.measureText("MMMM").width;
+ function quanto(){var s=document.createElement("span");s.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:100px Arial";s.textContent="MMMM";R.appendChild(s);var q=s.getBoundingClientRect().width/L;s.remove();return q}
+ function metti(v){["-webkit-text-size-adjust","text-size-adjust"].forEach(function(k){[document.documentElement,document.body].forEach(function(e){e.style.setProperty(k,v.toFixed(1)+"%","important")})})}
+ var q=quanto();if(q>.94&&q<1.06||!(q>.3&&q<4))return;metti(100);q=quanto();if(q>1.06&&q<4)metti(100/q)}   /* prima la misura normale; solo se non basta, quella che compensa */
+function velo(){misuraVera();setTimeout(misuraVera,1200);setTimeout(misuraVera,4000);var v=document.getElementById("sccarica");if(!v)return;requestAnimationFrame(function(){v.classList.add("via");setTimeout(function(){v.remove()},400)})}
 /* per le prove (prova_scorri_confronto.py): leggere lo stato interno senza clic */
 window.__scP=function(src){return eval(src)};
 /* 16/12/2026 (Stefano 14:34: «quando si clicca su un ingrediente nelle ricette nelle slide andrebbe mostrata la scheda con
@@ -1387,28 +1397,34 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
    la casella resta vuota basta incollare. Oltre AI_MAX caratteri nell'indirizzo si apre la pagina vuota. */
 /*
    Va dentro la funzione di ui.js, come scheda.js. Prova: strumenti/prove_dishes_prompt_ai.py */
-var AI_S={modo:"foto",n:4,liv:"base",es:{}};
-var AI_APP=[["ChatGPT","https://chatgpt.com/",1],["Gemini","https://gemini.google.com/app",0],["Claude","https://claude.ai/new",1]],AI_MAX=14000;
+var AI_S={modo:"foto",fmt:"tel",n:4,liv:"base",es:{}};
+var AI_APP=[["ChatGPT","https://chatgpt.com/",1],["Gemini","https://gemini.google.com/app",0,"canvas"],["Claude","https://claude.ai/new",1]],AI_MAX=14000;
 var AI_T={
 it:{tasto:"Cucina con l'AI",tit:"Cucina con l'AI",sotto:"Scegli come vuoi essere aiutato: la guida prepara la richiesta con la ricetta vera, la trovi pronta nella tua AI.",
  come:"Che cosa ti serve",per:"Persone",meno:"Una persona in meno",piu:"Una persona in più",liv:"In cucina sei",es:"Esigenze",
  vai:"Copia e apri in",copia:"Copia",cond:"Condividi",fatto:"Richiesta copiata: ora incollala nella chat.",scritta:"In {a} la trovi già scritta. Se la casella è vuota, incolla: è già copiata.",incolla:"Copiata: in {a} tocca la casella e scegli Incolla.",no:"Copia non riuscita: tieni premuto sul testo qui sotto e copialo.",
- vedi:"Leggi la richiesta",nota:"Le immagini create dall'AI sono illustrazioni, non foto della ricetta. Per allergie e cotture vale sempre il tuo controllo.",chiudi:"Chiudi",
- modi:{foto:["Passo passo con immagini","un'immagine per ogni passaggio, video dove servono"],riscopri:["Riscoprire il piatto","nome, usanze, ingredienti introvabili"],voce:["Cucina con me","un passaggio alla volta, anche a voce"],bimbi:["Con i bambini","chi fa che cosa, senza pericoli"],
+ copiata:"Richiesta copiata.",cvt:"In Gemini, prima di inviare",cv:["Tocca il +","Scegli Canvas","Incolla e invia"],cvn:"Senza Canvas, Gemini scrive codice invece della pagina.",cva:"Apri Gemini",gem:"Con Gemini esce una pagina da sfogliare al posto del PDF.",vedi:"Leggi la richiesta",nota:"Le immagini create dall'AI sono illustrazioni, non foto della ricetta. Per allergie e cotture vale sempre il tuo controllo.",chiudi:"Chiudi",
+ modi:{pdf:["Il libretto in PDF","tutta la ricetta sviluppata, comoda sul telefono o da stampare"],foto:["Passo passo con immagini","un'immagine per ogni passaggio, video dove servono"],riscopri:["Riscoprire il piatto","nome, usanze, ingredienti introvabili"],voce:["Cucina con me","un passaggio alla volta, anche a voce"],bimbi:["Con i bambini","chi fa che cosa, senza pericoli"],
   capire:["Capire il piatto","perché funziona, storia, errori"],menu:["Menu completo","contorni, vino, spesa e orari"],frigo:["Con quello che ho","sostituzioni con ciò che c'è in casa"],controllo:["Guarda il mio piatto","mandi una foto e ti dice come va"]},
  livelli:{base:"alle prime armi",medio:"pratico",esperto:"esperto"},
  esig:{glutine:"senza glutine",latte:"senza latticini",uova:"senza uova",veg:"vegetariana",vegana:"vegana",sale:"poco sale"}},
 en:{tasto:"Cook with AI",tit:"Cook with AI",sotto:"Choose the help you want: the guide prepares the request with the real recipe, you find it ready in your AI.",
  come:"What you need",per:"People",meno:"One person fewer",piu:"One person more",liv:"In the kitchen you are",es:"Needs",
  vai:"Copy and open in",copia:"Copy",cond:"Share",fatto:"Request copied: now paste it into the chat.",scritta:"In {a} it is already written. If the box is empty, paste: it is already copied.",incolla:"Copied: in {a} tap the box and choose Paste.",no:"Copying failed: press and hold the text below and copy it.",
- vedi:"Read the request",nota:"Pictures made by AI are illustrations, not photos of the recipe. For allergies and cooking, always check for yourself.",chiudi:"Close",
- modi:{foto:["Step by step with pictures","a picture for every step, videos where needed"],riscopri:["Rediscover the dish","name, customs, hard-to-find ingredients"],voce:["Cook with me","one step at a time, by voice too"],bimbi:["With children","who does what, safely"],
+ copiata:"Request copied.",cvt:"In Gemini, before sending",cv:["Tap +","Choose Canvas","Paste and send"],cvn:"Without Canvas, Gemini writes code instead of the page.",cva:"Open Gemini",gem:"With Gemini you get a page to browse instead of a PDF.",vedi:"Read the request",nota:"Pictures made by AI are illustrations, not photos of the recipe. For allergies and cooking, always check for yourself.",chiudi:"Close",
+ modi:{pdf:["The PDF booklet","the whole recipe in depth, handy on the phone or to print"],foto:["Step by step with pictures","a picture for every step, videos where needed"],riscopri:["Rediscover the dish","name, customs, hard-to-find ingredients"],voce:["Cook with me","one step at a time, by voice too"],bimbi:["With children","who does what, safely"],
   capire:["Understand the dish","why it works, history, mistakes"],menu:["Full menu","sides, wine, shopping and timing"],frigo:["With what I have","swaps with what is at home"],controllo:["Look at my dish","send a photo and hear how it is going"]},
  livelli:{base:"a beginner",medio:"practised",esperto:"experienced"},
  esig:{glutine:"gluten-free",latte:"dairy-free",uova:"egg-free",veg:"vegetarian",vegana:"vegan",sale:"low in salt"}}};
 /* le consegne di ogni esperienza: {n} = numero dei passaggi della ricetta */
 var AI_M={
-it:{foto:["Guidami passo passo. Per ogni passaggio (sono {n}) scrivi: che cosa fare, quanto tempo, che cosa devo vedere, sentire o toccare quando è pronto, l'errore più comune.",
+it:{pdf:["Prepara un libretto in PDF molto elegante di questa ricetta: un file da scaricare, da consultare mentre si cucina. Se non sai creare un PDF, fai una pagina pronta da stampare con le stesse regole e dimmi come salvarla in PDF.",
+  "CONTENUTO, in quest'ordine: 1) copertina con nome del piatto, luogo, una frase, tempi, persone e difficoltà; 2) ingredienti con le dosi e a che cosa servono, attrezzi, lista della spesa; 3) il piano dei tempi, dalla prima cosa da fare al piatto in tavola, con ciò che si può preparare prima; 4) i {n} passaggi; 5) errori comuni e rimedi, sostituzioni, varianti, avanzi e conservazione, vino; 6) storia del piatto e fonti.",
+  "OGNI PASSAGGIO va sviluppato molto più di com'è scritto qui sotto: titolo breve, che cosa fare gesto per gesto, tempo e fuoco, come capire che è pronto (vista, profumo, tatto), l'errore da evitare e come rimediare, il perché. Dosi, tempi e ordine restano quelli della ricetta; ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
+  "IMMAGINI. Se sai crearle: una grande per la copertina e una per ogni passaggio, stesso stile realistico, stessa luce, stessa cucina, senza scritte dentro; sotto ognuna «Illustrazione AI». Se non sai crearle, disegna per ogni passaggio un'illustrazione a linea nei colori qui sotto.",
+  "GRAFICA DI ACH'S DISHES: fondo crema #fdfaf6, terracotta #a4462b per titoli e numeri, bruno #33211a per il testo, riquadri #f8ece2, linee sottili #ecdfd2. Titoli in un carattere con grazie (Palatino, Georgia o simile), testo in un carattere semplice, margini ariosi, icone a linea, niente faccine. In alto su ogni pagina «Ach's Dishes» scritto in piccolo, in fondo «achdishes.com» e il numero di pagina. Non inventare un logo.",
+  "CONTROLLO. Prima di consegnarlo guarda ogni pagina: nessun testo tagliato o sovrapposto, nessun passaggio spezzato fra due pagine, nessuna pagina mezza vuota, tutti i {n} passaggi presenti. Correggi e poi dammi il file."],
+ foto:["Guidami passo passo. Per ogni passaggio (sono {n}) scrivi: che cosa fare, quanto tempo, che cosa devo vedere, sentire o toccare quando è pronto, l'errore più comune.",
   "IMMAGINI. Se sai creare immagini, creane una per ogni passaggio, tutte nello stesso stile realistico, stessa cucina e stessi utensili, senza scritte dentro, con le quantità giuste; comincia dai primi passaggi e continua quando scrivo «avanti», se non puoi farle tutte insieme. Se non sai creare immagini, fai per ogni passaggio un disegno semplice o uno schema, oppure una pagina interattiva con i passaggi e un timer.",
   "VIDEO. Solo per i gesti difficili da capire a parole (per esempio impastare, tirare la sfoglia, chiudere la pasta, sfilettare). Se puoi cercare sul web, dammi il link a un video vero che hai trovato davvero; se non puoi, scrivi le parole esatte da cercare. Se sai creare video, proponimelo prima di farlo."],
  voce:["Cucina insieme a me, come se fossi accanto ai fornelli. Prima dimmi che cosa preparare sul tavolo, poi un solo passaggio alla volta, con frasi brevi adatte anche a essere ascoltate.",
@@ -1422,7 +1438,13 @@ it:{foto:["Guidami passo passo. Per ogni passaggio (sono {n}) scrivi: che cosa f
   "Spiegami il nome, il luogo e l'occasione in cui si mangia, partendo da ciò che c'è scritto qui sotto. Se cerchi altro sul web metti la fonte; se le notizie sono poche o discordi, dillo.",
   "Per ogni ingrediente o attrezzo difficile da trovare dimmi che cos'è, in che stagione c'è, dove cercarlo e il sostituto più vicino, con la dose e con ciò che si perde. Per erbe, funghi e altri prodotti selvatici ricordami di usare solo quelli riconosciuti da chi li conosce.",
   "Poi guidami nei {n} passaggi, spiegando i gesti di una volta e come farli in una cucina di oggi."]},
-en:{foto:["Guide me step by step. For every step ({n} in all) write: what to do, how long it takes, what I should see, hear or feel when it is ready, the most common mistake.",
+en:{pdf:["Make a very elegant PDF booklet of this recipe: a downloadable file, to consult while cooking. If you cannot create a PDF, make a print-ready page following the same rules and tell me how to save it as a PDF.",
+  "CONTENT, in this order: 1) cover with the name of the dish, place, one sentence, times, servings and difficulty; 2) ingredients with quantities and what each is for, tools, shopping list; 3) the timetable, from the first thing to do to the dish on the table, with what can be made ahead; 4) the {n} steps; 5) common mistakes and fixes, substitutions, variations, leftovers and storage, wine; 6) history of the dish and sources.",
+  "EVERY STEP must be developed much further than it is written below: short title, what to do gesture by gesture, time and heat, how to tell it is ready (look, smell, touch), the mistake to avoid and how to fix it, the reason why. Quantities, times and order stay those of the recipe; whatever you add is labelled “Extra tip”.",
+  "PICTURES. If you can create them: a large one for the cover and one for every step, same realistic style, same light, same kitchen, no text inside; under each one “AI illustration”. If you cannot, draw a line illustration for every step in the colours below.",
+  "ACH'S DISHES STYLE: cream background #fdfaf6, terracotta #a4462b for titles and numbers, brown #33211a for text, boxes #f8ece2, thin lines #ecdfd2. Titles in a serif typeface (Palatino, Georgia or similar), text in a plain typeface, airy margins, line icons, no emoji. At the top of every page “Ach's Dishes” in small type, at the bottom “achdishes.com” and the page number. Do not invent a logo.",
+  "CHECK. Before handing it over look at every page: no cut or overlapping text, no step split across two pages, no half-empty page, all {n} steps present. Fix it, then give me the file."],
+ foto:["Guide me step by step. For every step ({n} in all) write: what to do, how long it takes, what I should see, hear or feel when it is ready, the most common mistake.",
   "PICTURES. If you can create images, make one for every step, all in the same realistic style, same kitchen and same tools, with no text inside, with the right quantities; start with the first steps and go on when I write “next” if you cannot make them all at once. If you cannot create images, make a simple drawing or diagram for each step, or an interactive page with the steps and a timer.",
   "VIDEOS. Only for movements that are hard to explain in words (for example kneading, rolling out dough, sealing pasta, filleting). If you can search the web, give me the link to a real video you have actually found; if you cannot, write the exact words to search for. If you can create videos, suggest it before doing it."],
  voce:["Cook with me, as if you were next to me at the stove. First tell me what to put on the table, then one single step at a time, in short sentences that also work when listened to.",
@@ -1437,7 +1459,34 @@ en:{foto:["Guide me step by step. For every step ({n} in all) write: what to do,
   "For every ingredient or tool that is hard to find tell me what it is, its season, where to look for it and the closest substitute, with the quantity and what is lost. For wild herbs, mushrooms and other foraged foods remind me to use only those identified by someone who knows them.",
   "Then guide me through the {n} steps, explaining the old techniques and how to do them in a modern kitchen."]}};
 /* icone a linea, una per ogni scelta (28/12 13:58, Stefano: «più elegante con icone»); niente marchi delle AI */
-var AI_I={foto:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="M4 17l5-4.5 3.2 2.8 3.3-3.6 4.7 4.8"/>',
+/* 28/12 15:33 (Stefano: «quello di ChatGPT è bello ma è impossibile da consultare agevolmente», «quello di Gemini non è un
+   granché»): il libretto nasce per il telefono (pagine strette, un passaggio per pagina, indice da toccare) oppure in A4 da
+   stampare; a Gemini si chiede una pagina da sfogliare in Canvas invece del PDF. */
+var AI_F={it:{t:"Dove lo leggi",tel:"sul telefono",carta:"stampato"},en:{t:"Where you read it",tel:"on the phone",carta:"printed"}};
+var AI_P={it:{
+ tel:["FORMATO PER IL TELEFONO: pagine strette e alte, 110 × 220 mm, senza spazio vuoto ai lati. Si deve leggere a un metro di distanza senza ingrandire: testo da almeno 14 punti, titoli da almeno 24, una sola colonna, mai tabelle larghe.",
+  "UN PASSAGGIO PER PAGINA: immagine in alto (al massimo un terzo della pagina), numero grande, titolo, tempo e fuoco ben visibili, le dosi che servono in quel momento, che cosa fare, quando è pronto, che cosa evitare. Il perché e i consigli in più vanno in pagine finali «Per capire meglio», con un link dal passaggio e uno per tornare. Se non ci sta, accorcia le frasi: mai rimpicciolire il testo o l'immagine.",
+  "PER MUOVERSI: dopo la copertina una pagina indice con i {n} passaggi e le altre parti, ogni voce da toccare; in fondo a ogni pagina i link «Indice», «Indietro» e «Avanti»; segnalibri del PDF. Il testo deve essere testo vero, che si seleziona e si cerca, mai pagine salvate come immagini."],
+ carta:["FORMATO DA STAMPARE: A4 verticale, 5-8 pagine, testo da almeno 12 punti, due passaggi per pagina al massimo. Accanto a ogni passaggio ripeti le dosi che servono in quel momento. Aggiungi un indice da toccare dopo la copertina e i segnalibri del PDF; il testo deve essere testo vero, mai pagine salvate come immagini."]},en:{
+ tel:["PHONE FORMAT: narrow, tall pages, 110 × 220 mm, with no empty space at the sides. It must be readable from a metre away without zooming: text at least 14 points, titles at least 24, a single column, never wide tables.",
+  "ONE STEP PER PAGE: picture at the top (a third of the page at most), large number, title, time and heat clearly visible, then the quantities needed at that moment, what to do, when it is ready, what to avoid. The reasons why and the extra tips go on final pages called “To understand more”, with a link from the step and one to go back. If it does not fit, shorten the sentences: never shrink the text or the picture.",
+  "MOVING AROUND: after the cover an index page with the {n} steps and the other parts, each entry tappable; at the bottom of every page the links “Index”, “Back” and “Next”; PDF bookmarks. The text must be real text that can be selected and searched, never pages saved as images."],
+ carta:["PRINT FORMAT: A4 portrait, 5-8 pages, text at least 12 points, two steps per page at most. Next to each step repeat the quantities needed at that moment. Add a tappable index after the cover and PDF bookmarks; the text must be real text, never pages saved as images."]}};
+var AI_G={it:["Se Canvas non è acceso in questa chat, non scrivere codice: dimmi soltanto di toccare «+», scegliere Canvas e rimandarti questa richiesta.","Apri Canvas e crea lì, in un unico file HTML, una pagina interattiva molto elegante per cucinare questa ricetta, da consultare sul telefono. Non un documento di testo e non un PDF: mostrami la pagina già funzionante.",
+  "COME SI SFOGLIA: prima una copertina con nome del piatto, luogo, una frase, tempi e il tasto «Cominciamo»; poi una schermata per ogni passaggio, con tasti grandi «Indietro» e «Avanti» fissi in basso, il numero del passaggio (per esempio 3 di {n}) e una barra di avanzamento. In alto un tasto «Indice» per saltare dove si vuole. Tasti alti almeno 48 punti, testo da almeno 18.",
+  "PRIMA DEI PASSAGGI: ingredienti con caselle da spuntare e dosi, attrezzi, piano dei tempi. DOPO: errori comuni e rimedi, sostituzioni, conservazione, vino, storia e fonti.",
+  "OGNI PASSAGGIO va sviluppato molto più di com'è scritto qui sotto: che cosa fare gesto per gesto, le dosi che servono in quel momento, tempo e fuoco, come capire che è pronto, l'errore da evitare, il perché; e un timer da avviare quando c'è un tempo di attesa. Ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
+  "DISEGNI: per la copertina e per ognuno dei {n} passaggi un'illustrazione a linea disegnata in SVG dentro la pagina, con gli oggetti veri del passaggio e i colori qui sotto. Niente immagini prese da link esterni.",
+  "GRAFICA DI ACH'S DISHES: fondo #fdfaf6, terracotta #a4462b per titoli, numeri e tasti, bruno #33211a per il testo, riquadri #f8ece2 con angoli tondi, linee #ecdfd2. Titoli in un carattere con grazie (Georgia), testo in un carattere semplice. Niente faccine, niente sfumature viola o blu, niente logo inventato; in fondo «Ach's Dishes · achdishes.com».",
+  "CONTROLLO: tutti i {n} passaggi presenti, ogni tasto funziona, niente testo tagliato su uno schermo largo 360 punti."],
+ en:["If Canvas is not switched on in this chat, do not write any code: just tell me to tap “+”, choose Canvas and send you this request again.","Open Canvas and create there, in a single HTML file, a very elegant interactive page for cooking this recipe, to consult on a phone. Not a text document and not a PDF: show me the page already working.",
+  "HOW TO BROWSE IT: first a cover with the name of the dish, place, one sentence, times and a “Let's start” button; then one screen per step, with large “Back” and “Next” buttons fixed at the bottom, the step number (for example 3 of {n}) and a progress bar. At the top an “Index” button to jump anywhere. Buttons at least 48 points tall, text at least 18.",
+  "BEFORE THE STEPS: ingredients with tick boxes and quantities, tools, timetable. AFTER: common mistakes and fixes, substitutions, storage, wine, history and sources.",
+  "EVERY STEP must be developed much further than it is written below: what to do gesture by gesture, the quantities needed at that moment, time and heat, how to tell it is ready, the mistake to avoid, the reason why; and a timer to start when there is a waiting time. Whatever you add is labelled “Extra tip”.",
+  "DRAWINGS: for the cover and for each of the {n} steps a line illustration drawn in SVG inside the page, with the real objects of the step and the colours below. No pictures from external links.",
+  "ACH'S DISHES STYLE: background #fdfaf6, terracotta #a4462b for titles, numbers and buttons, brown #33211a for text, boxes #f8ece2 with rounded corners, lines #ecdfd2. Titles in a serif typeface (Georgia), text in a plain typeface. No emoji, no purple or blue gradients, no invented logo; at the bottom “Ach's Dishes · achdishes.com”.",
+  "CHECK: all {n} steps present, every button works, no cut text on a screen 360 points wide."]};
+var AI_I={pdf:'<path d="M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20M6.300 8.300c1.200 0 2.200.2 3.200.6M6.300 11.500c1.200 0 2.200.2 3.200.6M17.700 8.300c-1.200 0-2.200.2-3.200.6M17.700 11.500c-1.200 0-2.200.2-3.200.6"/>',foto:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="M4 17l5-4.5 3.2 2.8 3.3-3.6 4.7 4.8"/>',
  voce:'<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
  bimbi:'<circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="10.5" r="2.2"/><path d="M3 20c0-4 2.3-6.5 5.5-6.5S14 16 14 20M14.8 15.6c3.300-1.400 6.200.500 6.200 4.400"/>',
  capire:'<path d="M9.200 17.500h5.600M10 20.500h4M12 3.500a6 6 0 0 0-3.500 10.900c.6.5.9 1.200.9 1.900h5.200c0-.7.3-1.400.9-1.900A6 6 0 0 0 12 3.500z"/>',
@@ -1457,6 +1506,8 @@ var AI_I={foto:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx=
  copia:'<rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 5.500a2 2 0 0 0-2-1.500H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 1.500 2"/>',
  cond:'<path d="M5 12v7.500h14V12M12 15V3.500M7.500 8L12 3.500 16.500 8"/>',apri:'<path d="M8 16L16.500 7.500M9.500 7.500h7v7"/>',testo:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/>',
  giu:'<path d="M6 9.500l6 6 6-6"/>',ok:'<path d="M5.500 12.500l4.300 4.300 8.700-9.300"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>'};
+/* il disegno di tre paginette accanto alla voce del PDF (28/12 14:45, Stefano: «in bella mostra») */
+var AI_LIB='<svg class="aiLib" viewBox="0 0 120 84" aria-hidden="true"><g transform="rotate(-9 30 50)"><rect x="12" y="16" width="42" height="58" rx="3" fill="#f3dccb"/></g><g transform="rotate(9 90 50)"><rect x="66" y="16" width="42" height="58" rx="3" fill="#fff"/><path d="M73 27h28M73 34h28M73 41h20M73 53h28M73 60h24" stroke="#dcb9a4" stroke-width="2.500" stroke-linecap="round"/></g><rect x="37" y="7" width="47" height="66" rx="3" fill="#fdfaf6"/><circle cx="60.500" cy="31" r="13" fill="#a4462b"/><circle cx="60.500" cy="31" r="8" fill="#e9b48f"/><path d="M45 54h31M50 61h21" stroke="#a4462b" stroke-width="3" stroke-linecap="round"/></svg>';
 function aiI(k){return '<svg class="aiSv" viewBox="0 0 24 24" aria-hidden="true">'+AI_I[k]+"</svg>"}
 function promptAI(r,o){
   var en=skEn(),L=en?"en":"it",T=function(x){return en&&x&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},X=AI_T[L],k=r.porzioni||4,P=r.procedimento||[],G=luogoR(r),
@@ -1465,7 +1516,8 @@ function promptAI(r,o){
   var riga=function(a,b){if(b)s.push(a+": "+b)};
   s.push(en?"You are a patient Italian cook and a clear teacher. Help me cook the recipe below. Reply in English.":"Sei un cuoco italiano paziente e un bravo insegnante. Aiutami a cucinare la ricetta qui sotto. Rispondi in italiano.","");
   s.push(en?"# What I want: "+X.modi[o.modo][0].toLowerCase():"# Che cosa voglio: "+X.modi[o.modo][0].toLowerCase());
-  AI_M[L][o.modo].forEach(function(x){s.push("- "+x.replace("{n}",P.length))});
+  var M=AI_M[L][o.modo];if(o.modo==="pdf")M=o.canvas?AI_G[L]:[M[0]].concat(AI_P[L][o.fmt||"tel"],M.slice(1));
+  M.forEach(function(x){s.push("- "+x.split("{n}").join(P.length))});
   s.push("",en?"# For me":"# Per me");
   s.push((en?"- People: ":"- Persone: ")+o.n+(o.n===k?"":en?" (the recipe is for "+k+": recalculate the quantities, show them, and tell me if cooking times or the tin change)":" (la ricetta è per "+k+": ricalcola le dosi, mostrale e dimmi se cambiano i tempi o la teglia)"));
   s.push((en?"- In the kitchen I am ":"- In cucina sono ")+X.livelli[o.liv]+".");
@@ -1495,19 +1547,23 @@ function promptAI(r,o){
 function aiFoglio(){var F=document.getElementById("fogliAI");if(F)return F;F=document.createElement("div");F.id="fogliAI";F.hidden=true;F.setAttribute("role","dialog");F.setAttribute("aria-modal","true");F.setAttribute("data-noen","");document.body.appendChild(F);
   F.addEventListener("click",function(e){if(e.target===F){chiudiAI();return}var b=e.target.closest("[data-pa]");if(!b)return;var a=b.dataset.pa,v=b.dataset.pav;
     if(a==="x"){chiudiAI();return}
-    if(a==="app"||a==="copia"){aiCopia(a==="app"?AI_APP[+v]:null);return}
+    /* 28/12 19:35 (Stefano, foto: Gemini mostrava il codice invece della pagina): Canvas va acceso a mano in ogni chat, quindi prima i tre passi */
+    if(a==="app"&&AI_APP[+v][3]&&AI_S.modo==="pdf"){e.preventDefault();aiCopia(AI_APP[+v]);var C=F.querySelector(".aiCv");C.hidden=false;C.querySelector("a").focus({preventScroll:true});return}
+    if(a==="app"||a==="copia"){F.querySelector(".aiCv").hidden=true;aiCopia(a==="app"?AI_APP[+v]:null);return}
     if(a==="cond"){navigator.share({text:F._testo}).catch(function(e){if(!e||e.name!=="AbortError")aiCopia()/* muto: annullare la condivisione non è un errore */});return}
-    if(a==="modo")AI_S.modo=v;else if(a==="liv")AI_S.liv=v;else if(a==="es")AI_S.es[v]=!AI_S.es[v];else if(a==="n")AI_S.n=Math.max(1,Math.min(60,AI_S.n+(+v)));
+    if(a==="modo")AI_S.modo=v;else if(a==="fmt")AI_S.fmt=v;else if(a==="liv")AI_S.liv=v;else if(a==="es")AI_S.es[v]=!AI_S.es[v];else if(a==="n")AI_S.n=Math.max(1,Math.min(60,AI_S.n+(+v)));
     aiAggiorna()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!F.hidden)chiudiAI()});return F}
 function aiURL(a,t){var u=a[1]+(a[2]?"?q="+encodeURIComponent(t):"");return u.length>AI_MAX?a[1]:u}
-function aiCopia(app){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],m=F.querySelector(".aiMsg"),t=F._testo,
-    esito=function(ok){m.textContent=!ok?X.no:!app?X.fatto:(aiURL(app,t)===app[1]?X.incolla:X.scritta).replace("{a}",app[0]);m.classList.toggle("ko",!ok);if(!ok)F.querySelector("details").open=true},
+/* il testo per l'AI scelta: Gemini riceve la pagina da sfogliare al posto del PDF */
+function aiTesto(app){var F=aiFoglio();if(!app||!app[3]||AI_S.modo!=="pdf")return F._testo;var o={};Object.keys(AI_S).forEach(function(k){o[k]=AI_S[k]});o[app[3]]=true;return promptAI(F._r,o)}
+function aiCopia(app){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],m=F.querySelector(".aiMsg"),t=aiTesto(app),
+    esito=function(ok){m.textContent=!ok?X.no:!app?X.fatto:(app[3]&&AI_S.modo==="pdf"?X.copiata:aiURL(app,t)===app[1]?X.incolla:X.scritta).replace("{a}",app[0]);m.classList.toggle("ko",!ok);if(!ok)F.querySelector("details").open=true},
     vecchio=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";F.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){ok=false}a.remove();esito(ok)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){esito(true)},vecchio);else vecchio()}
-function aiAggiorna(){var F=aiFoglio();F._testo=promptAI(F._r,AI_S);F.querySelector("pre").textContent=F._testo;F.querySelector(".aiN b").textContent=AI_S.n;F.querySelector(".aiMsg").textContent="";
+function aiAggiorna(){var F=aiFoglio();F._testo=promptAI(F._r,AI_S);F.querySelector("pre").textContent=F._testo;F.querySelector(".aiN b").textContent=AI_S.n;F.querySelector(".aiMsg").textContent="";F.querySelector(".aiFm").hidden=AI_S.modo!=="pdf";F.querySelector(".aiCv").hidden=true;
   F.querySelectorAll(".aiA a").forEach(function(a){a.href=aiURL(AI_APP[+a.dataset.pav],F._testo)});
-  F.querySelectorAll("[data-pa][aria-pressed]").forEach(function(b){var a=b.dataset.pa,v=b.dataset.pav;b.setAttribute("aria-pressed",String(a==="modo"?AI_S.modo===v:a==="liv"?AI_S.liv===v:!!AI_S.es[v]))})}
+  F.querySelectorAll("[data-pa][aria-pressed]").forEach(function(b){var a=b.dataset.pa,v=b.dataset.pav;b.setAttribute("aria-pressed",String(a==="modo"?AI_S.modo===v:a==="fmt"?AI_S.fmt===v:a==="liv"?AI_S.liv===v:!!AI_S.es[v]))})}
 /* ingredienti e passaggi arrivano col file della regione: finché non ci sono, niente richiesta a metà */
 function apriAI(r){if(r._full||typeof caricaRegione!=="function"){disegnaAI(r);return}
   caricaRegione(r.regione).then(function(){if(r._full&&stato.ricetta===r)disegnaAI(r)})}
@@ -1515,15 +1571,130 @@ function disegnaAI(r){var F=aiFoglio(),X=AI_T[skEn()?"en":"it"],ch=function(a,v,
   F._r=r;AI_S.n=r.porzioni||4;F.setAttribute("aria-label",X.tit);
   var tit=function(k,t){return '<h3>'+aiI(k)+"<span>"+E(t)+"</span></h3>"},ft=ingOrdine(r).filter(fotoI).map(function(x){return avI(x,"aiF")}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4).join("");
   F.innerHTML='<div class="aiC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.chiudi)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(r.nome)+"</h2>"+(ft?'<div class="aiFt" aria-hidden="true">'+ft+"</div>":"")+"</div>"+
-   '<p class="aiS aiIn">'+E(X.sotto)+'</p><div class="aiM" role="group" aria-label="'+E(X.come)+'">'+Object.keys(X.modi).map(function(k){return ch("modo",k,'<i class="aiIc">'+aiI(k)+'</i><span><b>'+E(X.modi[k][0])+"</b><small>"+E(X.modi[k][1])+"</small></span>","aiB")}).join("")+"</div>"+
+   '<p class="aiS aiIn">'+E(X.sotto)+'</p><div class="aiM" role="group" aria-label="'+E(X.come)+'">'+Object.keys(X.modi).map(function(k){return ch("modo",k,'<i class="aiIc">'+aiI(k)+'</i><span><b>'+E(X.modi[k][0])+"</b><small>"+E(X.modi[k][1])+"</small></span>"+(k==="pdf"?AI_LIB:""),"aiB"+(k==="pdf"?" aiPdf":""))}).join("")+"</div>"+
+   '<div class="aiL aiFm" hidden>'+tit("pdf",AI_F[skEn()?"en":"it"].t)+'<div class="aiV">'+["tel","carta"].map(function(k){return ch("fmt",k,E(AI_F[skEn()?"en":"it"][k]),"aiVb")}).join("")+'</div><p class="aiS aiFn">'+E(X.gem)+"</p></div>"+
    '<div class="aiR">'+tit("persone",X.per)+'<div class="aiN"><button type="button" data-pa="n" data-pav="-1" aria-label="'+E(X.meno)+'">'+aiI("meno")+'</button><b aria-live="polite"></b><button type="button" data-pa="n" data-pav="1" aria-label="'+E(X.piu)+'">'+aiI("piu")+"</button></div></div>"+
    '<div class="aiL">'+tit("livello",X.liv)+'<div class="aiV">'+Object.keys(X.livelli).map(function(k){return ch("liv",k,E(X.livelli[k]),"aiVb")}).join("")+"</div></div>"+
    '<div class="aiL">'+tit("esigenze",X.es)+'<div class="aiK">'+Object.keys(X.esig).map(function(k){return ch("es",k,aiI(k)+"<span>"+E(X.esig[k])+"</span>","aiP")}).join("")+"</div></div>"+
    "<details><summary>"+aiI("testo")+"<span>"+E(X.vedi)+"</span>"+aiI("giu")+'</summary><pre tabindex="0"></pre></details><p class="aiS aiNo">'+E(X.nota)+"</p>"+
-   '<div class="aiG"><p class="aiMsg" role="status"></p><div class="aiGt"><span>'+E(X.vai)+'</span><button type="button" data-pa="copia">'+aiI("copia")+E(X.copia)+"</button>"+(navigator.share?'<button type="button" data-pa="cond">'+aiI("cond")+E(X.cond)+"</button>":"")+'</div><div class="aiA">'+AI_APP.map(function(a,i){return '<a data-pa="app" data-pav="'+i+'" href="'+a[1]+'" target="_blank" rel="noopener">'+a[0]+aiI("apri")+"</a>"}).join("")+"</div></div></div>";
+   '<div class="aiG"><p class="aiMsg" role="status"></p><div class="aiCv" hidden><b>'+E(X.cvt)+"</b><ol>"+X.cv.map(function(x,i){return "<li><i>"+(i+1)+"</i>"+E(x)+"</li>"}).join("")+"</ol><p>"+E(X.cvn)+'</p><a href="'+AI_APP[1][1]+'" target="_blank" rel="noopener">'+E(X.cva)+aiI("apri")+'</a></div><div class="aiGt"><span>'+E(X.vai)+'</span><button type="button" data-pa="copia">'+aiI("copia")+E(X.copia)+"</button>"+(navigator.share?'<button type="button" data-pa="cond">'+aiI("cond")+E(X.cond)+"</button>":"")+'</div><div class="aiA">'+AI_APP.map(function(a,i){return '<a data-pa="app" data-pav="'+i+'" href="'+a[1]+'" target="_blank" rel="noopener">'+a[0]+aiI("apri")+"</a>"}).join("")+"</div></div></div>";
   F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}aiAggiorna();F.querySelector(".aiX").focus({preventScroll:true})}
 function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidden)return false;F.hidden=true;document.body.classList.remove("ai-on");var b=document.getElementById("lai");if(b)b.focus({preventScroll:true});
   if(!daPop){try{if(history.state&&history.state.ai){ignoraPop++;history.back()}}catch(e){/* muto: come sopra */}}return true}
+
+/* 28/12/2026 15:40: il tasto «Libretto» nella scheda della ricetta. Il programma che compone il PDF (scorri/lib/, circa 200 KB in tutto)
+   si scarica solo al primo tocco; il PDF nasce nel telefono e non pesa sul sito. Va dentro la funzione di ui.js, come prompt_ai.js. */
+var LIB_T={it:{tasto:"Libretto",tit:"Il libretto",att:"Preparo il libretto…",ok:"Il libretto è pronto",sub:"Un passaggio per pagina, con l'indice da toccare. Se lo salvi, lo hai anche senza rete.",apri:"Apri",salva:"Salva",inv:"Invia",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",pag:"pagine"},
+ en:{tasto:"Booklet",tit:"The booklet",att:"Preparing the booklet…",ok:"The booklet is ready",sub:"One step per page, with contents you can tap. Save it to have it offline too.",apri:"Open",salva:"Save",inv:"Send",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",pag:"pages"}};
+var LIB_V="349f27df20",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
+function libScript(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=function(){s.remove();no(new Error(u))};document.head.appendChild(s)})}
+function libCarica(){if(libP)return libP;var b="scorri/lib/",v="?v="+LIB_V;libP=Promise.all([libScript(b+"jspdf.js"+v),libScript(b+"scene.js"+v).then(function(){return libScript(b+"libretto.js"+v)})]).catch(function(e){libP=null;throw e});return libP}
+function libDati(r){var en=skEn(),url=function(n){var u=/url\(([^)]+)\)/.exec(fotoI(n)||"");return u&&u[1]};
+ var X={en:en,base:"scorri/lib/",url:urlVero(r),canon:function(n){return typeof canonIngr==="function"?canonIngr(n)||[]:[]},ingr:ingOrdine,
+  tr:function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},
+  foto:function(n){var u=url(n);if(!u)return null;var m=/background-position:([\d.]+)%/.exec(fotoI(n)),k=+(/background-size:(\d+)%/.exec(fotoI(n))||[0,800])[1]/100;return {u:u,p:Math.round((m?+m[1]:0)/100*(k-1))}},
+  crediti:function(n){var s=fotoI(n),x=null;Object.keys(FOTOI.i).some(function(k){var f=FOTOI.i[k];if(f&&!Array.isArray(f)&&stileF(f)===s){x=f;return true}return false});return x},
+  luogo:function(r){var L=luogoR(r),l=[L.comune,L.prov,L.reg].filter(function(x,i,a){return x&&a.indexOf(x)===i});return l.join(" · ")||(en?"Italy":"Italia")}};
+ var foto=new Promise(function(ok){if(!FOTOI.corto)return ok();var t=setTimeout(ok,6000);caricaFotoI(function(){clearTimeout(t);ok()})});
+ var piu=LIB_PIU.indexOf(r.id)>=0?fetch("scorri/lib/piu/"+r.id+".json?v="+LIB_V).then(function(x){return x.ok?x.json():null}).catch(function(){return null}):Promise.resolve(null);
+ return Promise.all([foto,piu,r._full?null:caricaRegione(r.regione)]).then(function(a){X.piu=a[1];if(!r._full)throw new Error("ricetta non caricata");return X})}
+function componiLibretto(r){return libCarica().then(function(){return libDati(r)}).then(function(X){return LIBRETTO.crea(r,X)})}
+function apriLibretto(r){var F=aiFoglio(),X=LIB_T[skEn()?"en":"it"],nome=r.nome.normalize("NFC").replace(/[^\p{L}\p{N} .\-]/gu," ").replace(/ +/g," ").trim()+" - Achs Dishes.pdf";
+ var testa='<div class="aiC libC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.ch)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(r.nome)+"</h2></div>";
+ F._r=r;F.setAttribute("aria-label",X.tit);F.innerHTML=testa+'<p class="libA" role="status"><i></i>'+E(X.att)+"</p></div>";
+ if(F.hidden){F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}}
+ F.querySelector(".aiX").focus({preventScroll:true});
+ componiLibretto(r).then(function(d){if(F.hidden||F._r!==r)return;var b=d.output("blob"),n=d.getNumberOfPages(),f=null;if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(b);
+  try{f=new File([b],nome,{type:"application/pdf"});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+  F.innerHTML=testa+'<div class="libO">'+AI_LIB+"<p><b>"+E(X.ok)+"</b><span>"+n+" "+E(X.pag)+" · "+Math.max(1,Math.round(b.size/1024))+' KB</span></p></div><p class="aiS">'+E(X.sub)+'</p><div class="aiA libB"><a href="'+libURL+'" target="_blank" rel="noopener">'+E(X.apri)+'</a><a href="'+libURL+'" download="'+E(nome)+'">'+E(X.salva)+"</a>"+(f?'<button type="button">'+aiI("cond")+E(X.inv)+"</button>":"")+"</div></div>";
+  var i=F.querySelector(".libB button");if(i)i.onclick=function(){navigator.share({files:[f],title:r.nome}).catch(function(){/* muto: chi invia può annullare */})}})
+ .catch(function(e){console.warn("libretto",e);if(F.hidden||F._r!==r)return;F.innerHTML=testa+'<p class="libA" role="alert">'+E(X.ko)+'</p><div class="aiA libB"><button type="button">'+E(X.ri)+"</button></div></div>";F.querySelector(".libB button").onclick=function(){apriLibretto(r)}})}
+/* 29/12/2026 10:38 (Stefano: «un libretto della dieta con l'intelligenza artificiale sulla scorta del libretto delle ricette»): il foglio
+   che si apre dal tasto «Libretto» della scheda Dieta. Prepara il PDF nel telefono (scorri/lib/dieta.js) e, sotto, la richiesta da dare
+   all'AI, che riceve il menu vero. Sotto 1.200 kcal al giorno non si prepara niente: lì serve un medico. */
+var DI_MIN=1200,DI_S={n:2};
+var DI_T={it:{tit:"Il libretto della dieta",g7:"La tua settimana",g1:"La tua giornata",sotto:"Un giorno per pagina, con i valori, la tabella della settimana, la spesa e le avvertenze. Tocchi un piatto e si apre la ricetta.",n:"Per quante persone",meno:"Una persona in meno",piu:"Una persona in più",fai:"Prepara il libretto",
+  att:"Preparo il libretto…",ok:"Il libretto è pronto",apri:"Apri",salva:"Salva",inv:"Invia",pag:"pagine",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",a4:"Stampa le ricette in A4",
+  ai:"Approfondisci con l'AI",ais:"L'AI riceve questo menu, ti fa qualche domanda e prepara un libretto su misura.",cp:"Copia la richiesta",copiata:"Richiesta copiata.",vedi:"Leggi la richiesta",nota:"L'AI può sbagliare e non è un medico. Non scriverle dati che non vuoi condividere.",poco:"Per meno di 1.200 kcal al giorno il libretto non si prepara: un'alimentazione così va decisa e seguita da un medico o da un dietista.",avv:"Per adulti in buona salute. Con malattie, medicine, gravidanza o sotto i 18 anni parlane prima col medico."},
+ en:{tit:"The diet booklet",g7:"Your week",g1:"Your day",sotto:"One day per page with its values, the table of the week, the shopping list and the warnings. Tap a dish to open the recipe.",n:"For how many people",meno:"One person fewer",piu:"One person more",fai:"Prepare the booklet",
+  att:"Preparing the booklet…",ok:"The booklet is ready",apri:"Open",salva:"Save",inv:"Send",pag:"pages",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",a4:"Print the recipes in A4",
+  ai:"Go deeper with AI",ais:"The AI receives this menu, asks you a few questions and prepares a booklet made for you.",cp:"Copy the request",copiata:"Request copied.",vedi:"Read the request",nota:"AI can make mistakes and is not a doctor. Do not write anything you do not want to share.",poco:"The booklet is not prepared for less than 1,200 kcal a day: eating like that has to be decided and followed by a doctor or a dietitian.",avv:"For healthy adults. With an illness, medicine, pregnancy or under 18, talk to your doctor first."}};
+function promptDieta(D,canvas){var en=skEn(),X=function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},NM=en?{pr:"protein",fe:"iron",kp:"potassium",fi:"fibre",ca:"calcium",vc:"vitamin C",b12:"vitamin B12",fo:"folate",mg:"magnesium",vd:"vitamin D",na:"sodium",sa:"saturated fat"}:{pr:"proteine",fe:"ferro",kp:"potassio",fi:"fibre",ca:"calcio",vc:"vitamina C",b12:"vitamina B12",fo:"folati",mg:"magnesio",vd:"vitamina D",na:"sodio",sa:"grassi saturi"},
+  GG=en?["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]:["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],PP=en?{colazione:"Breakfast",pranzo:"Lunch",merenda:"Snack",cena:"Dinner"}:{colazione:"Colazione",pranzo:"Pranzo",merenda:"Merenda",cena:"Cena"},n=D.giorni.length,f=function(v){return v<10?Math.round(v*10)/10:Math.round(v)},
+  v=function(k,t){return NM[k]+" "+f(t[k])+(k==="sa"?"%":" "+D.OB[k][4])},s=en?["You are helping me turn a weekly menu into a practical booklet. Reply in English.",""]:["Aiutami a trasformare un menu in un libretto pratico. Rispondi in italiano.",""];
+  var P=function(a){a.forEach(function(x){s.push("- "+x)});s.push("")};
+  s.push(en?"# Before you start":"# Prima di cominciare");
+  P(en?["Ask me, in one message: age range, whether I am pregnant or breastfeeding, illnesses, daily medicines, allergies and intolerances, how active I am, how much time I have to cook, what I do not eat. Tell me I can skip any question.",
+    "If I am under 18, pregnant or breastfeeding, have an illness, take medicine every day, have or have had a difficult relationship with food, or want to lose a lot of weight, do not adapt the menu: tell me to take it to a doctor or dietitian and offer a list of questions to ask them.",
+    "Do not go below "+DI_MIN+" kcal a day, do not suggest fasting, supplements or skipping meals, do not promise weight loss."]:
+   ["Chiedimi, in un solo messaggio: fascia d'età, se sono in gravidanza o allatto, malattie, medicine di ogni giorno, allergie e intolleranze, quanto mi muovo, quanto tempo ho per cucinare, che cosa non mangio. Dimmi che posso saltare qualsiasi domanda.",
+    "Se ho meno di 18 anni, sono in gravidanza o allatto, ho una malattia, prendo medicine ogni giorno, ho o ho avuto un rapporto difficile col cibo o voglio perdere molto peso, non adattare il menu: dimmi di portarlo a un medico o a un dietista e proponimi le domande da fargli.",
+    "Non scendere sotto "+DI_MIN.toLocaleString("it-IT")+" kcal al giorno, non proporre digiuni, integratori o pasti saltati, non promettere che si dimagrisce."]);
+  s.push(en?"# Then make the booklet":"# Poi prepara il libretto");
+  P(canvas?(en?["If Canvas is not switched on, do not write any code: just tell me to tap “+”, choose Canvas and send you this request again.","Create in Canvas, in a single HTML file, an elegant page to browse on the phone: a cover, contents to tap, one screen per day with large “Back” and “Next” buttons, text at least 18 points. No pictures from external links."]:
+     ["Se Canvas non è acceso, non scrivere codice: dimmi soltanto di toccare «+», scegliere Canvas e rimandarti questa richiesta.","Crea in Canvas, in un unico file HTML, una pagina elegante da sfogliare sul telefono: copertina, indice da toccare, una schermata per giorno con tasti grandi «Indietro» e «Avanti», testo da almeno 18 punti. Niente immagini prese da link esterni."]):
+    (en?["A PDF to download, narrow and tall pages 110 × 220 mm, text at least 14 points, real text, contents to tap after the cover, links “Contents”, “Back” and “Next” at the bottom of every page. If you cannot create a PDF, make a page ready to print."]:
+     ["Un PDF da scaricare, pagine strette e alte 110 × 220 mm, testo da almeno 14 punti, testo vero, indice da toccare dopo la copertina, in fondo a ogni pagina i link «Indice», «Indietro» e «Avanti». Se non sai creare un PDF, fai una pagina pronta da stampare."]));
+  s.pop();P(en?["LENGTH: 15 pages at most, one page per day. Short sentences, tables for the numbers. Do not copy out the recipes: link to them.","CONTENT, in this order: warnings; the days one by one, with the dishes of each meal, what to prepare the evening before, the order of work in the kitchen and what can be made ahead; shopping list by section; what each dish contributes and why; how to use leftovers safely; sources.",
+    "For each day add one short paragraph that explains something true and useful about its dishes. Whatever you add is labelled “Extra tip”.",
+    "ACH'S DISHES STYLE: cream background #fdfaf6, terracotta #a4462b for titles, brown #33211a for text, boxes #f8ece2. Titles in a serif typeface. No emoji, no invented logo. At the bottom “Ach's Dishes · achdishes.com”.",
+    "CHECK before handing it over: all the days and all the dishes present, no cut text."]:
+   ["LUNGHEZZA: al massimo 15 pagine, una per giorno. Frasi brevi, tabelle per i numeri. Non ricopiare le ricette: metti il link.","CONTENUTO, in quest'ordine: avvertenze; i giorni uno per uno, con i piatti di ogni pasto, che cosa preparare la sera prima, l'ordine dei lavori in cucina e ciò che si può anticipare; spesa divisa per reparto; che cosa porta ogni piatto e perché; come usare gli avanzi senza rischi; fonti.",
+    "Per ogni giorno aggiungi un paragrafo breve che spiega qualcosa di vero e utile sui suoi piatti. Ciò che aggiungi tu ha l'etichetta «Consiglio in più».",
+    "GRAFICA DI ACH'S DISHES: fondo crema #fdfaf6, terracotta #a4462b per i titoli, bruno #33211a per il testo, riquadri #f8ece2. Titoli in un carattere con grazie. Niente faccine, niente logo inventato. In fondo «Ach's Dishes · achdishes.com».",
+    "CONTROLLO prima di consegnarlo: tutti i giorni e tutti i piatti presenti, nessun testo tagliato."]);
+  s.push(en?"# Rules":"# Regole");
+  P(en?["The menu below is the source: do not change dishes, calories or values unless I ask. They are estimates for one portion.","The recipes are at the addresses given. If you can open them, use those quantities; if you cannot, say so and do not invent them.","Fruit, bread at the table and drinks are not counted: remind me to add fruit.","Never invent sources, studies or links. Do not diagnose anything."]:
+   ["Il menu qui sotto è la fonte: non cambiare piatti, calorie o valori se non te lo chiedo. Sono stime per una porzione.","Le ricette sono agli indirizzi indicati. Se puoi aprirli usa quelle dosi; se non puoi, dillo e non inventarle.","Frutta, pane a tavola e bevande non sono contati: ricordami di aggiungere la frutta.","Non inventare fonti, studi o link. Non fare diagnosi."]);
+  s.push(en?"# The menu":"# Il menu");var dt={"Senza carne":en?"meat-free":"senza carne",Vegetariano:en?"vegetarian":"vegetariana",Vegano:en?"vegan":"vegana"}[D.dieta];
+  s.push((en?"Target: ":"Obiettivo: ")+D.kcal+(en?" kcal a day":" kcal al giorno")+(dt?" · "+dt:"")+(D.ob.length?" · "+D.ob.map(function(k){return NM[k]+(D.OB[k][3]>0?(en?" at least ":" almeno "):(en?" at most ":" al massimo "))+f(D.b[k])+(k==="sa"?"%":" "+D.OB[k][4])}).join(", "):""));
+  s.push((en?"People: ":"Persone: ")+DI_S.n);if(D.b.q<.99)s.push((en?"The meals chosen cover ":"I pasti scelti coprono il ")+Math.round(D.b.q*100)+(en?"% of the day.":"% della giornata."));
+  D.giorni.forEach(function(g){s.push("",(n>1?GG[g.i]:en?"The day":"La giornata")+": "+Math.round(g.t.kcal)+" kcal"+(D.ob.length?"; "+D.ob.map(function(k){return v(k,g.t)}).join(", "):""));var u="";g.piatti.forEach(function(p){if(!p.r)return;s.push((p.pasto!==u?PP[p.pasto]+": ":"  + ")+p.r.nome+" ("+X(p.r.portata).toLowerCase()+", "+Math.round(p.k)+" kcal) "+urlVero(p.r));u=p.pasto})});
+  s.push("",en?"Start with your questions, without repeating this request.":"Comincia dalle domande, senza ripetere questa richiesta.");return s.join("\n").replace(/\n{3,}/g,"\n\n")}
+var dietaP=null;
+function dietaCarica(){var b="scorri/lib/",v="?v="+LIB_V;return dietaP||(dietaP=libCarica().then(function(){return Promise.all([libScript(b+"dieta_testi.js"+v),libScript(b+"dieta.js"+v)])}).catch(function(e){dietaP=null;throw e}))}
+function componiDieta(D){var R=[];D.giorni.forEach(function(g){g.piatti.forEach(function(p){if(p.r)R.push(p.r)})});if(!R.length)return Promise.reject(new Error("menu vuoto"));if(D.kcal<DI_MIN)return Promise.reject(new Error("calorie sotto il minimo"));
+ return dietaCarica().then(function(){return Promise.all(R.map(function(r){return r._full?null:caricaRegione(r.regione)}))}).then(function(){return libDati(R[0])}).then(function(X){var m=R.filter(function(r){return !r._full});if(m.length)throw new Error("ricette non caricate: "+m.length);
+  X.url=urlVero;X.scala=scaleQ;X.proc=function(t,f){return procScala(t,f,X.en)};X.cat=function(c){return ING_CAT[c]&&ING_CAT[c]!=="altro"?ING_CAT[c]:catIngr(c)};X.salta=function(c){return ING_SKIP.test(c)};D.n=DI_S.n;return LIBRETTO_DIETA.crea(D,X)})}
+function apriDieta(D){var F=aiFoglio(),en=skEn(),X=DI_T[en?"en":"it"],n=D.giorni.length,basso=D.kcal<DI_MIN;F._r=null;F._dieta=D;F.setAttribute("aria-label",X.tit);
+ var testa='<div class="aiC libC diC"><div class="aiT"><button type="button" class="aiX" data-pa="x" aria-label="'+E(X.ch)+'">'+aiI("x")+'</button><p class="aiO">'+E(X.tit)+"</p><h2>"+E(n>1?X.g7:X.g1)+"<br>"+D.kcal.toLocaleString(en?"en-GB":"it-IT")+" kcal</h2></div>";
+ if(basso)F.innerHTML=testa+'<p class="libA diP" role="alert">'+E(X.poco)+"</p></div>";
+ else F.innerHTML=testa+'<p class="aiS aiIn">'+E(X.sotto)+'</p><p class="diAv">'+E(X.avv)+'</p><div class="aiR"><h3>'+aiI("persone")+"<span>"+E(X.n)+'</span></h3><div class="aiN"><button type="button" data-di="-" aria-label="'+E(X.meno)+'">'+aiI("meno")+'</button><b aria-live="polite">'+DI_S.n+'</b><button type="button" data-di="+" aria-label="'+E(X.piu)+'">'+aiI("piu")+'</button></div></div>'+
+  '<div class="diF" aria-live="polite"></div>'+
+  '<div class="aiL diAi"><h3>'+aiI("capire")+"<span>"+E(X.ai)+'</span></h3><p class="aiS">'+E(X.ais)+'</p><div class="aiCv" hidden></div><div class="aiA">'+AI_APP.map(function(a,i){return '<a data-di="app" data-i="'+i+'" href="'+a[1]+'" target="_blank" rel="noopener">'+a[0]+aiI("apri")+"</a>"}).join("")+'</div><p class="aiMsg" role="status"></p><details><summary>'+aiI("testo")+"<span>"+E(X.vedi)+"</span>"+aiI("giu")+'</summary><pre tabindex="0"></pre></details><p class="aiS aiNo">'+E(X.nota)+'</p><p class="diB"><button type="button" data-di="cp">'+aiI("copia")+E(X.cp)+'</button><button type="button" data-di="a4">'+E(X.a4)+"</button></p></div></div>";
+ if(F.hidden){F.hidden=false;document.body.classList.add("ai-on");try{history.pushState({ai:1},"")}catch(e){/* muto: senza cronologia si chiude con la ✕ */}}F.querySelector(".aiX").focus({preventScroll:true});if(basso)return;
+ var C=F.querySelector(".diC"),Z=C.querySelector(".diF"),giro=0,AT=AI_T[en?"en":"it"],msg=C.querySelector(".aiMsg");
+ function fai(){giro++;Z.innerHTML='<div class="aiA libB"><button type="button" class="diV" data-di="fai">'+E(X.fai)+"</button></div>";var t=promptDieta(D);C.querySelector("pre").textContent=t;C.querySelectorAll("[data-di=app]").forEach(function(a){a.href=aiURL(AI_APP[+a.dataset.i],t)});C.querySelector(".aiCv").hidden=true;msg.textContent=""}
+ function copia(t,ok){var esito=function(s){msg.textContent=s?ok:AT.no;msg.classList.toggle("ko",!s);if(!s)C.querySelector("details").open=true},v=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";C.appendChild(a);a.select();var s=false;try{s=document.execCommand("copy")}catch(e){s=false}a.remove();esito(s)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){esito(true)},v);else v()}
+ function prepara(){var io=++giro;Z.innerHTML='<p class="libA" role="status"><i></i>'+E(X.att)+"</p>";componiDieta(D).then(function(d){if(io!==giro||!C.isConnected||F.hidden)return;var b=d.output("blob"),nome=X.tit+" - Achs Dishes.pdf",f=null;if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(b);
+   try{f=new File([b],nome,{type:"application/pdf"});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+   Z.innerHTML='<div class="libO">'+AI_LIB+"<p><b>"+E(X.ok)+"</b><span>"+d.getNumberOfPages()+" "+E(X.pag)+" · "+Math.max(1,Math.round(b.size/1024))+' KB</span></p></div><div class="aiA libB"><a href="'+libURL+'" target="_blank" rel="noopener">'+E(X.apri)+'</a><a href="'+libURL+'" download="'+E(nome)+'">'+E(X.salva)+"</a>"+(f?'<button type="button" data-di="inv">'+aiI("cond")+E(X.inv)+"</button>":"")+"</div>";Z._f=f})
+  .catch(function(e){console.warn("libretto dieta",e);if(io!==giro)return;Z.innerHTML='<p class="libA" role="alert">'+E(X.ko)+'</p><div class="aiA libB"><button type="button" class="diV" data-di="fai">'+E(X.ri)+"</button></div>"})}
+ C.onclick=function(e){var b=e.target.closest("[data-di]");if(!b)return;var a=b.dataset.di;
+  if(a==="-"||a==="+"){DI_S.n=Math.max(1,Math.min(12,DI_S.n+(a==="+"?1:-1)));C.querySelector(".aiN b").textContent=DI_S.n;return fai()}
+  if(a==="fai")return prepara();
+  if(a==="inv"){navigator.share({files:[Z._f],title:X.tit}).catch(function(){/* muto: chi invia può annullare */});return}
+  if(a==="a4"){chiudiAI();if(D.stampa)D.stampa();return}
+  if(a==="cp")return copia(promptDieta(D),X.copiata);
+  if(a==="app"){var app=AI_APP[+b.dataset.i],t=promptDieta(D,!!app[3]);if(app[3]){e.preventDefault();copia(t,X.copiata);var V=C.querySelector(".aiCv");V.innerHTML="<b>"+E(AT.cvt)+"</b><ol>"+AT.cv.map(function(x,i){return "<li><i>"+(i+1)+"</i>"+E(x)+"</li>"}).join("")+"</ol><p>"+E(AT.cvn)+'</p><a href="'+app[1]+'" target="_blank" rel="noopener">'+E(AT.cva)+aiI("apri")+"</a>";V.hidden=false;V.querySelector("a").focus({preventScroll:true});return}
+   copia(t,(aiURL(app,t)===app[1]?AT.incolla:AT.scritta).replace("{a}",app[0]))}};
+ fai()}
+window.__scDieta=apriDieta;
+
+/* 29/12/2026: il Maître, tasto nella barra. Qui solo il ponte: il programma (scorri/lib/maitre.js) e i vini (d/vini.json) si scaricano
+   al primo tocco. Va dentro la funzione di ui.js, dopo libretto_ui.js. */
+var maP=null,maURL="",maPosti=null;
+function maDati(){return maP||(maP=Promise.all([libScript("scorri/lib/maitre.js?v="+LIB_V),paFile("vini"),paFile("nutri-p").catch(function(){return null})]).then(function(a){var n=a[2],m=null;if(n&&n.ids){var c={},v=n.v.split(";");n.c.forEach(function(k,i){c[k]=i});m={};n.ids.split(";").forEach(function(id,i){var x=v[i]&&v[i].split(",");if(x)m[id]={an:+x[c.an]||0,uo:+x[c.uo]||0}})}return {vini:a[1],an:m&&function(id){return m[id]}}}).catch(function(e){maP=null;throw e}))}
+function paFile(n){return window.__scFile(n)}
+function maX(){var en=skEn();if(!maPosti){maPosti={};RECIPES.forEach(function(r,i){maPosti[r.id]=i})}
+ return {en:en,E:E,R:RECIPES,stagione:STAG,ingr:ingOrdine,av:avI,hm:hm,url:urlVero,foto:fotoI,dati:maDati,app:AI_APP,aiURL:aiURL,posto:function(r){return maPosti[r.id]},
+  reg:function(r){return REG[r.regione]?REG[r.regione].nome:""},regioni:ORD_REG.map(function(k){return [k,REG[k].nome]}),tr:function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},
+  cat:function(r,c,non){return ingOrdine(r).some(function(x){return (ING_CAT[x]&&ING_CAT[x]!=="altro"?ING_CAT[x]:catIngr(x))===c&&!(non&&non.test(x))})},catN:function(c){return LIBRETTO_DIETA.cat(c,en)},
+  apri:function(id){if(PER_ID[id])apriRicetta(PER_ID[id])},blob:function(b){if(maURL)URL.revokeObjectURL(maURL);return maURL=URL.createObjectURL(b)},
+  copia:function(t,ok){var v=function(){var a=document.createElement("textarea"),s=false;a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{s=document.execCommand("copy")}catch(e){s=false}a.remove();ok(s)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ok(true)},v);else v()},
+  pdf:function(R,fa){return dietaCarica().then(function(){return Promise.all(R.map(function(r){return r._full?null:caricaRegione(r.regione)}))}).then(function(){if(R.some(function(r){return !r._full}))throw new Error("ricette non caricate");return libDati(R[0])}).then(function(Y){Y.scala=scaleQ;Y.cat=function(c){return ING_CAT[c]&&ING_CAT[c]!=="altro"?ING_CAT[c]:catIngr(c)};Y.salta=function(c){return ING_SKIP.test(c)};return fa(Y)})}}}
+function vistaMaitre(){var V=$("vista");V.innerHTML='<div class="ingx mt" id="mtx"><p class="mtA" role="status">'+(skEn()?"One moment…":"Un attimo…")+"</p></div>";var B=V.firstChild;
+ maDati().then(function(){if(B.isConnected&&stato.vista==="maitre")MAITRE.vista(V,maX())},function(e){console.warn("maitre",e);if(!B.isConnected)return;B.innerHTML='<p class="mtA" role="alert">'+(skEn()?"The Maître did not load. Check the connection.":"Il Maître non è arrivato. Controlla la connessione.")+'</p><p class="mtA"><button class="mtOk">'+(skEn()?"Try again":"Riprova")+"</button></p>";B.querySelector("button").onclick=vistaMaitre})}
 
 parti();
 })();
@@ -1560,6 +1731,8 @@ var STILI=[["b","TikTok"]];
 var ST={modo:"settimana",kcal:2000,dieta:"tutto",ob:["fe","fi","na"],oms:5,pasti:["colazione","pranzo","cena"],piano:null,sel:0,stile:"a",salvate:[]};
 try{var sv=JSON.parse(localStorage.getItem("ach_pasti2")||"null");if(sv&&sv.v===2)Object.keys(ST).forEach(function(k){if(sv[k]!==undefined)ST[k]=sv[k]})}catch(e){}
 ST.stile="b";
+/* 29/12/2026: l'asticella partiva da 100 kcal e la scheda componeva giornate da digiuno; sotto 1.200 al giorno serve un medico */
+var KMIN=1200;if(!(ST.kcal>=KMIN)){ST.kcal=KMIN;ST.piano=null}
 function salva(){try{var o={v:2};Object.keys(ST).forEach(function(k){o[k]=ST[k]});localStorage.setItem("ach_pasti2",JSON.stringify(o))}catch(e){}}
 function url(n){try{var m=JSON.parse(document.getElementById("nutrif").textContent);if(m[n])return m[n]}catch(e){}return "d/"+n+".json"}
 /* 15/12/2026 (Stefano: sul PC la Dieta resta su «Valori non raggiungibili»): una pagina rimasta aperta da prima di una pubblicazione
@@ -1582,6 +1755,7 @@ function carica(){return CAR||(CAR=scaricaN("nutri-p",url("nutri-p")).then(funct
   /* 15/12/2026 (Stefano «la scheda dieta è bloccata… fai in modo che non accada più»): un caricamento andato male non si ricorda,
      al tentativo dopo si riscarica (prima restava fallito finché non si ricaricava tutto il sito) */
   .catch(function(e){CAR=null;throw e}))}
+window.__scFile=function(n){return scaricaN(n,url(n))};   /* 29/12/2026: lo usa anche il Maître (maitre_ui.js) */
 function ric(id){if(!BYID){BYID={};RECIPES.forEach(function(r){BYID[r.id]=r})}return BYID[id]}
 var REGN={"emilia-romagna":"Emilia-Romagna","valle-d-aosta":"Valle d'Aosta","friuli-venezia-giulia":"Friuli Venezia Giulia","trentino-alto-adige":"Trentino-Alto Adige"};
 function regN(s){s=String(s||"");return REGN[s]||s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g," ")}
@@ -1608,16 +1782,21 @@ function costo(ids,b){var t=totali(ids),c=0,d=(t.kcal-b.kcal)/b.kcal;if(Math.abs
   ST.ob.forEach(function(k){var v=t[k],T=b[k];if(OB[k][3]>0&&v<T)c+=6*Math.pow((T-v)/T,2);if(OB[k][3]<0&&v>T)c+=6*Math.pow((v-T)/T,2)});return c}
 function stato(t,b){var fuori=[];if(Math.abs(t.kcal-b.kcal)/b.kcal>0.1)fuori.push("calorie");ST.ob.forEach(function(k){var o=OB[k];if(o[3]>0?t[k]<b[k]*0.9:t[k]>b[k]*1.1)fuori.push((OBN[k]||o[1]).toLowerCase())});return fuori}
 function caso(a){return a[Math.floor(Math.random()*a.length)]}
+/* 29/12/2026 (Stefano, sulle uova: «risolvilo»): al massimo 4 uova a testa in una settimana (CREA: 2-4, contando quelle nei dolci e nella
+   pasta) e 2 in un giorno. È un limite, non un punteggio: un piatto che lo supera non entra, né col remix né cambiando a mano */
+var UOVA_S=4,UOVA_G=2;
+function uova(ids){return COL&&COL.uo!=null?ids.reduce(function(a,id){return a+(id?val(id,"uo")||0:0)},0):0}
+function postoUova(usate,miei){return Math.min(UOVA_G,UOVA_S-uova(Object.keys(usate).filter(function(id){return miei.indexOf(id)<0})))+.001}
 /* un giorno: si parte a caso e si migliora un piatto alla volta; i piatti fissati restano; nessuna ricetta due volte nella settimana */
 function componi(giorno,usate,b){var S=slots(),g=S.map(function(s,i){var v=giorno&&giorno[i];return v&&v.lock&&v.p===s.pasto?v:{id:null,lock:false,p:s.pasto}}),pl=S.map(function(s){return pool(s.portate)});
-  var ids=function(){return g.map(function(x){return x.id})};
+  var ids=function(){return g.map(function(x){return x.id})},max=postoUova(usate,ids()),conUova=function(i,id){return uova(ids().map(function(x,j){return j===i?id:x}))};
   /* 15/12/2026: la prima scelta esclude anche i piatti già messi nello stesso giorno (pranzo e cena pescavano a volte lo stesso
      primo: una ricetta due volte nella settimana, circa una settimana su 150); se proprio mancano, si ripete il meno possibile */
-  g.forEach(function(x,i){if(!x.id){var gia=ids(),c=pl[i].filter(function(r){return !usate[r.id]&&gia.indexOf(r.id)<0}),d=c.length?c:pl[i].filter(function(r){return gia.indexOf(r.id)<0});
+  g.forEach(function(x,i){if(!x.id){var gia=ids(),c=pl[i].filter(function(r){return !usate[r.id]&&gia.indexOf(r.id)<0}),d=c.length?c:pl[i].filter(function(r){return gia.indexOf(r.id)<0}),e=d.filter(function(r){return conUova(i,r.id)<=max});if(!e.length)e=d.filter(function(r){return !uova([r.id])});if(e.length)d=e;
     x.id=((d.length?caso(d):caso(pl[i]))||{}).id||null}});
   var best=costo(ids(),b);
   for(var it=0;it<600&&best>0.01;it++){var i=Math.floor(Math.random()*g.length);if(g[i].lock||!pl[i].length)continue;var mig=g[i].id;
-    for(var k=0;k<14;k++){var r=caso(pl[i]);if(usate[r.id]||ids().indexOf(r.id)>=0)continue;g[i].id=r.id;var c=costo(ids(),b);if(c<best){best=c;mig=r.id}}g[i].id=mig}
+    for(var k=0;k<14;k++){var r=caso(pl[i]);if(usate[r.id]||ids().indexOf(r.id)>=0||conUova(i,r.id)>Math.max(max,conUova(i,mig)))continue;g[i].id=r.id;var c=costo(ids(),b);if(c<best){best=c;mig=r.id}}g[i].id=mig}
   g.forEach(function(x){if(x.id)usate[x.id]=1});return g}
 function usateTranne(d){var u={};(ST.piano||[]).forEach(function(g,j){if(j!==d)g.forEach(function(x){if(x.id)u[x.id]=1})});return u}
 function remixTutto(){var b=bersagli(),n=ST.modo==="giorno"?1:7,u={},v=ST.piano||[],p=[];v.forEach(function(g){g.forEach(function(x){if(x.lock)u[x.id]=1})});
@@ -1625,8 +1804,8 @@ function remixTutto(){var b=bersagli(),n=ST.modo==="giorno"?1:7,u={},v=ST.piano|
 function remixGiorno(d){var b=bersagli(),u=usateTranne(d);ST.piano[d]=componi(ST.piano[d],u,b);salva()}
 function tuttiFissi(){return ST.piano.every(function(g){return g.every(function(x){return x.lock})})}
 function fissa(d,on){(d==null?ST.piano:[ST.piano[d]]).forEach(function(g){g.forEach(function(x){x.lock=on})});salva()}
-function alternative(d,i){var b=bersagli(),S=slots(),u=usateTranne(-1),base=ST.piano[d].map(function(x){return x.id});
-  return pool(S[i].portate).filter(function(r){return !u[r.id]}).map(function(r){var t=base.slice();t[i]=r.id;return [r,costo(t,b)]}).sort(function(a,c){return a[1]-c[1]}).slice(0,10)}
+function alternative(d,i){var b=bersagli(),S=slots(),u=usateTranne(-1),base=ST.piano[d].map(function(x){return x.id}),altri=base.filter(function(x,j){return j!==i}),max=postoUova(u,base)-uova(altri);
+  return pool(S[i].portate).filter(function(r){return !u[r.id]&&uova([r.id])<=Math.max(max,.001)}).map(function(r){var t=base.slice();t[i]=r.id;return [r,costo(t,b)]}).sort(function(a,c){return a[1]-c[1]}).slice(0,10)}
 /* ---------- pezzi di disegno ---------- */
 function colV(v){return v>=8?"#2f7d4a":v>=6?"#6f9a3a":v>=4?"#c98a1d":"#b8452b"}
 function okv(k,v,T){if(k==="kcal")return Math.abs(v-T)/T<=0.1;var o=OB[k];return o[3]>0?v>=T*0.9:v<=T*1.1}
@@ -1648,7 +1827,7 @@ function corpoGiorno(g,d){var S=slots(),h="",ul="";S.forEach(function(s,i){if(s.
 function testaGiorno(g,d,b){var t=totali(g.map(function(x){return x.id})),fu=stato(t,b),fix=g.every(function(x){return x.lock});
   return '<div class="paGt"><h4>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+'</h4><span class="paOk'+(fu.length?" no":"")+'">'+(fu.length?"da ritoccare: "+E(fu.join(", ")):"✓ nei tuoi valori")+"</span></div>"+
    '<div class="paGa"><b>'+f0(t.kcal)+' kcal</b><button data-paremixg="'+d+'" aria-label="Remix della giornata"><i class="paIc">🎲</i><span> Remix</span></button><button data-pafissag="'+d+'" class="'+(fix?"on":"")+'" aria-label="Fissa la giornata">'+(fix?'<i class="paIc">📌</i><span> Fissato</span>':'<i class="paIc">📍</i><span> Fissa</span>')+"</button>"+
-   '<button data-pacond="'+d+'" aria-label="Condividi la giornata"><i class="paIc">📤</i><span> Condividi</span></button><button data-papdf="'+d+'" aria-label="PDF della giornata con le ricette"><i class="paIc">📄</i><span> PDF</span></button></div>'}
+   '<button data-pacond="'+d+'" aria-label="Condividi la giornata"><i class="paIc">📤</i><span> Condividi</span></button><button data-papdf="'+d+'" aria-label="Libretto della giornata"><i class="paIc">📖</i><span> Libretto</span></button></div>'}
 function giornoCard(g,d,b){var t=totali(g.map(function(x){return x.id}));return '<section class="paG" data-g="'+d+'" style="--pg:'+GCOL[d%7]+'">'+(ST.modo==="giorno"?"":'<span class="paGn">'+GI[d]+'<small>giorno '+(d+1)+" di 7</small></span>")+testaGiorno(g,d,b)+corpoGiorno(g,d)+'<details class="paD"><summary>Valori di '+(ST.modo==="giorno"?"oggi":GIORNI[d].toLowerCase())+"</summary>"+valori(t,b)+"</details></section>"}
 function nomeDieta(){return DIETE.filter(function(x){return x[0]===ST.dieta})[0][1]}
 function sintesi(){var sel=ORDP.filter(function(p){return ST.pasti.indexOf(p)>=0}).map(function(p){return PASTI[p][1].toLowerCase()}).join(", ");
@@ -1684,7 +1863,7 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
   h+='</div>';
   h+=ST.salvate.length?'<section class="paSv"><h4>Le tue settimane</h4>'+ST.salvate.map(function(s,i){return '<div class="paSvR"><button data-paapri="'+i+'"><b>'+E(s.nome)+"</b><small>"+E(s.info)+'</small></button><button class="x" data-patogli="'+i+'" aria-label="Togli">✕</button></div>'}).join("")+"</section>":"";
   h+='<p class="paFonte">Valori a porzione stimati dagli ingredienti (USDA, CREA). Riferimenti OMS e UE per un adulto. Non è un consiglio medico.</p>';
-  h+='<div class="paBar"><button data-paremix class="prim">🎲 Remix<span class="paLu"> '+(n>1?"settimana":"giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+(fix?"📌 Fissato":"📍 Fissa")+'<span class="paLu"> tutto</span></button><button data-pasalva>💾 Salva</button><button data-papdf="-1">📄 PDF</button></div>';
+  h+='<div class="paBar"><button data-paremix class="prim">🎲 Remix<span class="paLu"> '+(n>1?"settimana":"giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+(fix?"📌 Fissato":"📍 Fissa")+'<span class="paLu"> tutto</span></button><button data-pasalva>💾 Salva</button><button data-papdf="-1">📖 Libretto</button></div>';
   X.innerHTML=h;
   X.onclick=function(e){var t=e.target.closest("button");if(!t)return;var ds=t.dataset,ri=function(){disegna(V)};
     if(ds.pastile){ST.stile=ds.pastile;salva();return ri()}
@@ -1696,12 +1875,12 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
     if(ds.pasalva!==undefined){var d=new Date(),nm=(n>1?"Settimana":"Giornata")+" del "+d.getDate()+"/"+(d.getMonth()+1)+", ore "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
       ST.salvate.unshift({nome:nm,info:f0(ST.kcal)+" kcal · "+nomeDieta(),st:{modo:ST.modo,kcal:ST.kcal,dieta:ST.dieta,ob:ST.ob.slice(),oms:ST.oms,pasti:ST.pasti.slice()},piano:JSON.parse(JSON.stringify(ST.piano))});
       ST.salvate=ST.salvate.slice(0,8);salva();ri();avviso("Salvata in «Le tue settimane»");return}
-    if(ds.paapri){var s=ST.salvate[+ds.paapri];Object.keys(s.st).forEach(function(k){ST[k]=s.st[k]});ST.piano=JSON.parse(JSON.stringify(s.piano));ST.sel=0;POOL={};salva();return ri()}
+    if(ds.paapri){var s=ST.salvate[+ds.paapri];Object.keys(s.st).forEach(function(k){ST[k]=s.st[k]});ST.piano=JSON.parse(JSON.stringify(s.piano));if(ST.kcal<KMIN){ST.kcal=KMIN;remixTutto()}ST.sel=0;POOL={};salva();return ri()}
     if(ds.patogli){ST.salvate.splice(+ds.patogli,1);salva();return ri()}
     if(ds.paremixg){var g=+ds.paremixg;if(ST.piano[g].every(function(x){return x.lock})){avviso("Giornata fissata: sblocca un piatto");return}remixGiorno(g);return ri()}
     if(ds.pafissag){var j=+ds.pafissag;fissa(j,!ST.piano[j].every(function(x){return x.lock}));return ri()}
     if(ds.pacond){condividi(+ds.pacond);return}
-    if(ds.papdf){fascicolo(+ds.papdf);return}
+    if(ds.papdf){libretto(+ds.papdf);return}
     if(ds.papri){if(window.__scApri)window.__scApri(ds.papri);return}
     if(ds.pablocca){var a=ds.pablocca.split(","),x=ST.piano[+a[0]][+a[1]];x.lock=!x.lock;salva();return ri()}
     if(ds.pacambia){var c=ds.pacambia.split(",").map(Number);return scegli(V,c[0],c[1])}};
@@ -1716,7 +1895,7 @@ function labK(v){return f0(v)+" kcal"}function labO(v){return +v<=1?"Qualsiasi":
 function conta(){var S=slots(),visti={},per={};S.forEach(function(s){var pl=pool(s.portate);per[s.pasto]=(per[s.pasto]||0);pl.forEach(function(r){if(!visti[r.id]){visti[r.id]=1}});per[s.pasto]=Math.max(per[s.pasto],pl.length)});
   var vuoti=S.filter(function(s){return !pool(s.portate).length}).map(function(s){return PASTI[s.pasto][1].toLowerCase()});return {n:Object.keys(visti).length,vuoti:vuoti}}
 function etiConta(){var c=conta();return c.vuoti.length?"Nessuna ricetta adatta per "+E(c.vuoti.join(", "))+": allarga le scelte":"Mostra le proposte <small>"+f0(c.n)+" ricette adatte</small>"}
-function impostazioni(V){var F;function corpo(){var b=bersagli();return '<div class="paRiga"><label>Calorie della giornata</label>'+cursore("pakc",100,3500,50,ST.kcal,labK)+"</div>"+
+function impostazioni(V){var F;function corpo(){var b=bersagli();return '<div class="paRiga"><label>Calorie della giornata</label>'+cursore("pakc",KMIN,3500,50,ST.kcal,labK)+"</div>"+
    '<div class="paRiga"><label>Pasti da comporre</label>'+chips("data-papasto",ORDP.map(function(p){return [p,PASTI[p][0]+" "+PASTI[p][1]]}),ST.pasti,true)+nota(b)+"</div>"+
    '<div class="paRiga"><label>Alimentazione</label>'+chips("data-padieta",DIETE,ST.dieta)+"</div>"+
    '<div class="paRiga"><label>Obiettivi della giornata</label>'+chips("data-paob",Object.keys(OB).map(function(k){return [k,OB[k][0]+" "+(OBN[k]||OB[k][1])]}),ST.ob,true)+'<p class="paNota">'+ST.ob.map(function(k){var o=OB[k],u=o[4]==="%"?"% dell'energia":" "+o[4];return (OBN[k]||o[1])+": "+segno(o[3])+f0(k==="sa"?10:o[2]*(k==="pr"||k==="fi"?ST.kcal/2000:1))+u}).join(" · ")+"</p></div>"+
@@ -1747,6 +1926,11 @@ function testoGiorno(d){var g=ST.piano[d],S=slots(),t=totali(g.map(function(x){r
 function condividi(d){var tx=testoGiorno(d)+"\n\nComponi i tuoi pasti con le ricette della tradizione: https://achdishes.com";
   if(navigator.share){navigator.share({title:"Il mio menu · Ach's Dishes",text:tx}).catch(function(){});return}
   try{navigator.clipboard.writeText(tx).then(function(){avviso("Menu copiato: incollalo dove vuoi")},function(){window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")})}catch(e){window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")}}
+/* 29/12/2026 (Stefano: «un libretto della dieta… sulla scorta del libretto delle ricette»): il menu così com'è va al foglio del libretto
+   (scorri/libretto_ui.js); il fascicolo A4 di prima resta lì come «Stampa in A4» */
+function datiLibretto(d){var S=slots();return {kcal:ST.kcal,dieta:ST.dieta,ob:ST.ob.slice(),b:bersagli(),OB:OB,stampa:function(){fascicolo(d)},giorni:giorniDi(d).map(function(i){var g=ST.piano[i];return {i:i,t:totali(g.map(function(x){return x.id})),
+  piatti:S.map(function(s,j){var r=g[j]&&ric(g[j].id),v={};if(r)Object.keys(OB).forEach(function(k){v[k]=val(r.id,k)});return {pasto:s.pasto,r:r||null,k:r?val(r.id,"k"):0,pr:r?val(r.id,"pr"):0,uo:r?uova([r.id]):0,v:v,voto:r?voto(r.id):0,reg:r?regN(r.regione):""}})}})}}
+function libretto(d){if(window.__scDieta)window.__scDieta(datiLibretto(d));else fascicolo(d)}
 function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
   gg.forEach(function(i){ST.piano[i].forEach(function(x){if(x.id&&!viste[x.id]){viste[x.id]=1;ids.push(x.id)}})});
   var R=ids.map(ric).filter(Boolean),reg={};R.forEach(function(r){reg[r.regione]=1});avviso("Preparo il fascicolo con "+R.length+" ricette…");
@@ -1765,7 +1949,7 @@ function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
     document.documentElement.classList.add("paStampa");var via=function(){document.documentElement.classList.remove("paStampa");var q=document.getElementById("paStampa");if(q)q.remove();removeEventListener("afterprint",via)};
     addEventListener("afterprint",via);setTimeout(function(){window.print()},150)}).catch(function(){avviso("Non riesco a preparare il fascicolo: riprova")})}
 window.vistaPasti=vista;
-window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato};
+window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato,datiLibretto:datiLibretto,uova:uova,alternative:alternative,remixGiorno:remixGiorno};
 /* ---------- stile: colori di Dishes (crema, terracotta #a4462b), niente contorni neri ---------- */
 var css=
 '#sc .pasti{--pt:#a4462b;--pt2:#c8743f;--pts:#f7e8e0;--pok:#2f7d4a;--poks:#e4f3ea;--pko:#b9731a;--pkos:#fbefdc;padding-bottom:170px}'+

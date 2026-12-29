@@ -176,6 +176,8 @@ var STRISCE_PRED="d",STR=(/[?&]strisce=([a-f])/.exec(location.search)||[])[1]||S
    '<div class="filtri" id="filtri" role="group" aria-label="Tipi e filtri"></div></header>'+
    '<div id="vista"></div><div id="schermo" hidden></div>'+
    '<div class="barraB" id="barraB"><div class="bbseg" id="bbSeg" role="group" aria-label="Vedi per"></div><div class="bbriga"><button id="bbF" class="bbf">☰ Filtri</button><span class="bbn" id="bbN"></span><button id="bbS" class="bbs"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Scorri</button></div></div>'+
+   /* 29/12/2026 16:16 (Stefano: «mi piace… sulla destra al posto di Scorri», «meno appariscente»): nell'elenco delle ricette */
+   '<button class="mtVai" data-v="maitre"><svg viewBox="0 0 24 24"><path d="M3.5 17h17M5 17a7 7 0 0 1 14 0M12 10V8M10.500 7.500h3M3 20.500h18"/></svg><span>Chieda al Maître</span></button>'+
    '<nav class="basso" aria-label="Viste">'+
     '<button data-v="elenco" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Elenco</button>'+
     '<button data-v="ingr"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>Ingredienti</button>'+
@@ -1175,12 +1177,14 @@ window.__scTutto=function(){tutto()};window.__scApri=function(id){var r=PER_ID[i
   $("cittab").textContent=(S.reg.size===1?REG[[...S.reg][0]].nome:S.reg.size?S.reg.size+" regioni":"Tutta Italia")+" ▾";
   disegnaSezioni();disegnaFiltri();segnaBasso();
   liberaMain();var bb=$("barraB");if(bb)bb.hidden=true;$("sc").classList.remove("giu");
-  $("sc").classList.toggle("inluogo",["luogo","ricetta","ingr","ingrl","pasti","prod","prod1","crediti"].indexOf(stato.vista)>=0);
+  $("sc").classList.toggle("casa",stato.vista==="elenco");document.querySelector("#sc .mtVai span").textContent=skEn()?"Ask the Maître":"Chieda al Maître";
+  $("sc").classList.toggle("inluogo",["luogo","ricetta","ingr","ingrl","pasti","maitre","prod","prod1","crediti"].indexOf(stato.vista)>=0);
   if(stato.vista!=="mappa"){var w=document.getElementById("mappaW");if(w)$("vista").innerHTML=""}
   if(stato.vista==="ricetta")return vistaRicetta();
   if(stato.vista==="crediti")return vistaCrediti();
   /* 8/12/2026 22:52 (Stefano «chiamala dieta… poi pubblica»): scheda Dieta, nutrizione/pasti.js */
   if(stato.vista==="pasti"&&window.vistaPasti)return window.vistaPasti($("vista"));
+  if(stato.vista==="maitre")return vistaMaitre();   /* 29/12/2026: maitre_ui.js */
   if(stato.vista==="ingr")return vistaIngredienti();
   if(stato.vista==="ingrl"){vistaElenco(risultatiIngr());var bq=$("barraB");if(bq)bq.hidden=true;var Pg=$("vista").querySelector(".pagina");if(Pg){Pg.insertAdjacentHTML("afterbegin",testaIngr());$("ixmod").onclick=function(){if(PILA.length)esci();else{stato.vista="ingr";tutto()}}}return}
   if(stato.vista==="prod")return vistaProdotti();
@@ -1215,7 +1219,7 @@ function avvia(){
   struttura();caricaFotoI.una=1;quandoFermo(caricaFotoI,1200);
   /* il lavoro pesante della guida (luoghi dei prodotti, cartina) si fa una volta sola, quando la pagina è ferma */
   var ozio=window.requestIdleCallback||function(f){return setTimeout(f,1200)};ozio(function(){try{prodGeo()}catch(e){}ozio(function(){mappa()})});azzera();setCat(stato.sez);
-  document.querySelectorAll("#sc nav.basso button").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
+  document.querySelectorAll("#sc nav.basso button,#sc .mtVai").forEach(function(b){b.onclick=function(){chiudiScorri();PILA=[];prima=null;stato.vista=b.dataset.v;tutto();cima()}});
   var foglio=$("foglio");
   $("azzfil").onclick=function(){if(quantiFiltri())azzeraTutto()};
   document.addEventListener("click",function(){setTimeout(segnaAzzera,0)});document.addEventListener("input",function(){setTimeout(segnaAzzera,0)});
@@ -1249,7 +1253,12 @@ function avvia(){
 function quandoFermo(f,ms){var go=function(){setTimeout(function(){if("requestIdleCallback" in window)requestIdleCallback(function(){f()},{timeout:3000});else f()},ms||800)};
   if(document.readyState==="complete")go();else window.addEventListener("load",go,{once:true})}
 /* 4/12 14:56: via il velo col sigillo (messo da scorri_costruisci.py subito dopo <body>) quando Scorri è disegnata */
-function velo(){var v=document.getElementById("sccarica");if(!v)return;requestAnimationFrame(function(){v.classList.add("via");setTimeout(function(){v.remove()},400)})}
+/* 29/12/2026 (Stefano, foto dal telefono: «è tutto fuori scala»): se l'app che mostra la pagina ingrandisce le scritte, si torna alla misura vera */
+function misuraVera(){var R=$("vista");if(!R)return;var c=document.createElement("canvas").getContext("2d");c.font="100px Arial";var L=c.measureText("MMMM").width;
+ function quanto(){var s=document.createElement("span");s.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:100px Arial";s.textContent="MMMM";R.appendChild(s);var q=s.getBoundingClientRect().width/L;s.remove();return q}
+ function metti(v){["-webkit-text-size-adjust","text-size-adjust"].forEach(function(k){[document.documentElement,document.body].forEach(function(e){e.style.setProperty(k,v.toFixed(1)+"%","important")})})}
+ var q=quanto();if(q>.94&&q<1.06||!(q>.3&&q<4))return;metti(100);q=quanto();if(q>1.06&&q<4)metti(100/q)}   /* prima la misura normale; solo se non basta, quella che compensa */
+function velo(){misuraVera();setTimeout(misuraVera,1200);setTimeout(misuraVera,4000);var v=document.getElementById("sccarica");if(!v)return;requestAnimationFrame(function(){v.classList.add("via");setTimeout(function(){v.remove()},400)})}
 /* per le prove (prova_scorri_confronto.py): leggere lo stato interno senza clic */
 window.__scP=function(src){return eval(src)};
 /* 16/12/2026 (Stefano 14:34: «quando si clicca su un ingrediente nelle ricette nelle slide andrebbe mostrata la scheda con
@@ -1577,7 +1586,7 @@ function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidde
    si scarica solo al primo tocco; il PDF nasce nel telefono e non pesa sul sito. Va dentro la funzione di ui.js, come prompt_ai.js. */
 var LIB_T={it:{tasto:"Libretto",tit:"Il libretto",att:"Preparo il libretto…",ok:"Il libretto è pronto",sub:"Un passaggio per pagina, con l'indice da toccare. Se lo salvi, lo hai anche senza rete.",apri:"Apri",salva:"Salva",inv:"Invia",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",pag:"pagine"},
  en:{tasto:"Booklet",tit:"The booklet",att:"Preparing the booklet…",ok:"The booklet is ready",sub:"One step per page, with contents you can tap. Save it to have it offline too.",apri:"Open",salva:"Save",inv:"Send",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",pag:"pages"}};
-var LIB_V="3ff8c728be",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
+var LIB_V="349f27df20",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
 function libScript(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=function(){s.remove();no(new Error(u))};document.head.appendChild(s)})}
 function libCarica(){if(libP)return libP;var b="scorri/lib/",v="?v="+LIB_V;libP=Promise.all([libScript(b+"jspdf.js"+v),libScript(b+"scene.js"+v).then(function(){return libScript(b+"libretto.js"+v)})]).catch(function(e){libP=null;throw e});return libP}
 function libDati(r){var en=skEn(),url=function(n){var u=/url\(([^)]+)\)/.exec(fotoI(n)||"");return u&&u[1]};
@@ -1672,6 +1681,21 @@ function apriDieta(D){var F=aiFoglio(),en=skEn(),X=DI_T[en?"en":"it"],n=D.giorni
  fai()}
 window.__scDieta=apriDieta;
 
+/* 29/12/2026: il Maître, tasto nella barra. Qui solo il ponte: il programma (scorri/lib/maitre.js) e i vini (d/vini.json) si scaricano
+   al primo tocco. Va dentro la funzione di ui.js, dopo libretto_ui.js. */
+var maP=null,maURL="",maPosti=null;
+function maDati(){return maP||(maP=Promise.all([libScript("scorri/lib/maitre.js?v="+LIB_V),paFile("vini"),paFile("nutri-p").catch(function(){return null})]).then(function(a){var n=a[2],m=null;if(n&&n.ids){var c={},v=n.v.split(";");n.c.forEach(function(k,i){c[k]=i});m={};n.ids.split(";").forEach(function(id,i){var x=v[i]&&v[i].split(",");if(x)m[id]={an:+x[c.an]||0,uo:+x[c.uo]||0}})}return {vini:a[1],an:m&&function(id){return m[id]}}}).catch(function(e){maP=null;throw e}))}
+function paFile(n){return window.__scFile(n)}
+function maX(){var en=skEn();if(!maPosti){maPosti={};RECIPES.forEach(function(r,i){maPosti[r.id]=i})}
+ return {en:en,E:E,R:RECIPES,stagione:STAG,ingr:ingOrdine,av:avI,hm:hm,url:urlVero,foto:fotoI,dati:maDati,app:AI_APP,aiURL:aiURL,posto:function(r){return maPosti[r.id]},
+  reg:function(r){return REG[r.regione]?REG[r.regione].nome:""},regioni:ORD_REG.map(function(k){return [k,REG[k].nome]}),tr:function(x){return en&&window.ACH_EN&&ACH_EN.tr?ACH_EN.tr(x):x},
+  cat:function(r,c,non){return ingOrdine(r).some(function(x){return (ING_CAT[x]&&ING_CAT[x]!=="altro"?ING_CAT[x]:catIngr(x))===c&&!(non&&non.test(x))})},catN:function(c){return LIBRETTO_DIETA.cat(c,en)},
+  apri:function(id){if(PER_ID[id])apriRicetta(PER_ID[id])},blob:function(b){if(maURL)URL.revokeObjectURL(maURL);return maURL=URL.createObjectURL(b)},
+  copia:function(t,ok){var v=function(){var a=document.createElement("textarea"),s=false;a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{s=document.execCommand("copy")}catch(e){s=false}a.remove();ok(s)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ok(true)},v);else v()},
+  pdf:function(R,fa){return dietaCarica().then(function(){return Promise.all(R.map(function(r){return r._full?null:caricaRegione(r.regione)}))}).then(function(){if(R.some(function(r){return !r._full}))throw new Error("ricette non caricate");return libDati(R[0])}).then(function(Y){Y.scala=scaleQ;Y.cat=function(c){return ING_CAT[c]&&ING_CAT[c]!=="altro"?ING_CAT[c]:catIngr(c)};Y.salta=function(c){return ING_SKIP.test(c)};return fa(Y)})}}}
+function vistaMaitre(){var V=$("vista");V.innerHTML='<div class="ingx mt" id="mtx"><p class="mtA" role="status">'+(skEn()?"One moment…":"Un attimo…")+"</p></div>";var B=V.firstChild;
+ maDati().then(function(){if(B.isConnected&&stato.vista==="maitre")MAITRE.vista(V,maX())},function(e){console.warn("maitre",e);if(!B.isConnected)return;B.innerHTML='<p class="mtA" role="alert">'+(skEn()?"The Maître did not load. Check the connection.":"Il Maître non è arrivato. Controlla la connessione.")+'</p><p class="mtA"><button class="mtOk">'+(skEn()?"Try again":"Riprova")+"</button></p>";B.querySelector("button").onclick=vistaMaitre})}
+
 parti();
 })();
 
@@ -1731,6 +1755,7 @@ function carica(){return CAR||(CAR=scaricaN("nutri-p",url("nutri-p")).then(funct
   /* 15/12/2026 (Stefano «la scheda dieta è bloccata… fai in modo che non accada più»): un caricamento andato male non si ricorda,
      al tentativo dopo si riscarica (prima restava fallito finché non si ricaricava tutto il sito) */
   .catch(function(e){CAR=null;throw e}))}
+window.__scFile=function(n){return scaricaN(n,url(n))};   /* 29/12/2026: lo usa anche il Maître (maitre_ui.js) */
 function ric(id){if(!BYID){BYID={};RECIPES.forEach(function(r){BYID[r.id]=r})}return BYID[id]}
 var REGN={"emilia-romagna":"Emilia-Romagna","valle-d-aosta":"Valle d'Aosta","friuli-venezia-giulia":"Friuli Venezia Giulia","trentino-alto-adige":"Trentino-Alto Adige"};
 function regN(s){s=String(s||"");return REGN[s]||s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g," ")}
