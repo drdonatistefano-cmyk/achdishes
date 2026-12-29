@@ -1577,7 +1577,7 @@ function chiudiAI(daPop){var F=document.getElementById("fogliAI");if(!F||F.hidde
    si scarica solo al primo tocco; il PDF nasce nel telefono e non pesa sul sito. Va dentro la funzione di ui.js, come prompt_ai.js. */
 var LIB_T={it:{tasto:"Libretto",tit:"Il libretto",att:"Preparo il libretto…",ok:"Il libretto è pronto",sub:"Un passaggio per pagina, con l'indice da toccare. Se lo salvi, lo hai anche senza rete.",apri:"Apri",salva:"Salva",inv:"Invia",ko:"Il libretto non si è composto. Controlla la connessione e riprova.",ri:"Riprova",ch:"Chiudi",pag:"pagine"},
  en:{tasto:"Booklet",tit:"The booklet",att:"Preparing the booklet…",ok:"The booklet is ready",sub:"One step per page, with contents you can tap. Save it to have it offline too.",apri:"Open",salva:"Save",inv:"Send",ko:"The booklet could not be made. Check the connection and try again.",ri:"Try again",ch:"Close",pag:"pages"}};
-var LIB_V="8cc3f931f8",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
+var LIB_V="3ff8c728be",LIB_PIU=["pendolon-di-lamon"],libP=null,libURL="";
 function libScript(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=function(){s.remove();no(new Error(u))};document.head.appendChild(s)})}
 function libCarica(){if(libP)return libP;var b="scorri/lib/",v="?v="+LIB_V;libP=Promise.all([libScript(b+"jspdf.js"+v),libScript(b+"scene.js"+v).then(function(){return libScript(b+"libretto.js"+v)})]).catch(function(e){libP=null;throw e});return libP}
 function libDati(r){var en=skEn(),url=function(n){var u=/url\(([^)]+)\)/.exec(fotoI(n)||"");return u&&u[1]};
@@ -1757,16 +1757,21 @@ function costo(ids,b){var t=totali(ids),c=0,d=(t.kcal-b.kcal)/b.kcal;if(Math.abs
   ST.ob.forEach(function(k){var v=t[k],T=b[k];if(OB[k][3]>0&&v<T)c+=6*Math.pow((T-v)/T,2);if(OB[k][3]<0&&v>T)c+=6*Math.pow((v-T)/T,2)});return c}
 function stato(t,b){var fuori=[];if(Math.abs(t.kcal-b.kcal)/b.kcal>0.1)fuori.push("calorie");ST.ob.forEach(function(k){var o=OB[k];if(o[3]>0?t[k]<b[k]*0.9:t[k]>b[k]*1.1)fuori.push((OBN[k]||o[1]).toLowerCase())});return fuori}
 function caso(a){return a[Math.floor(Math.random()*a.length)]}
+/* 29/12/2026 (Stefano, sulle uova: «risolvilo»): al massimo 4 uova a testa in una settimana (CREA: 2-4, contando quelle nei dolci e nella
+   pasta) e 2 in un giorno. È un limite, non un punteggio: un piatto che lo supera non entra, né col remix né cambiando a mano */
+var UOVA_S=4,UOVA_G=2;
+function uova(ids){return COL&&COL.uo!=null?ids.reduce(function(a,id){return a+(id?val(id,"uo")||0:0)},0):0}
+function postoUova(usate,miei){return Math.min(UOVA_G,UOVA_S-uova(Object.keys(usate).filter(function(id){return miei.indexOf(id)<0})))+.001}
 /* un giorno: si parte a caso e si migliora un piatto alla volta; i piatti fissati restano; nessuna ricetta due volte nella settimana */
 function componi(giorno,usate,b){var S=slots(),g=S.map(function(s,i){var v=giorno&&giorno[i];return v&&v.lock&&v.p===s.pasto?v:{id:null,lock:false,p:s.pasto}}),pl=S.map(function(s){return pool(s.portate)});
-  var ids=function(){return g.map(function(x){return x.id})};
+  var ids=function(){return g.map(function(x){return x.id})},max=postoUova(usate,ids()),conUova=function(i,id){return uova(ids().map(function(x,j){return j===i?id:x}))};
   /* 15/12/2026: la prima scelta esclude anche i piatti già messi nello stesso giorno (pranzo e cena pescavano a volte lo stesso
      primo: una ricetta due volte nella settimana, circa una settimana su 150); se proprio mancano, si ripete il meno possibile */
-  g.forEach(function(x,i){if(!x.id){var gia=ids(),c=pl[i].filter(function(r){return !usate[r.id]&&gia.indexOf(r.id)<0}),d=c.length?c:pl[i].filter(function(r){return gia.indexOf(r.id)<0});
+  g.forEach(function(x,i){if(!x.id){var gia=ids(),c=pl[i].filter(function(r){return !usate[r.id]&&gia.indexOf(r.id)<0}),d=c.length?c:pl[i].filter(function(r){return gia.indexOf(r.id)<0}),e=d.filter(function(r){return conUova(i,r.id)<=max});if(!e.length)e=d.filter(function(r){return !uova([r.id])});if(e.length)d=e;
     x.id=((d.length?caso(d):caso(pl[i]))||{}).id||null}});
   var best=costo(ids(),b);
   for(var it=0;it<600&&best>0.01;it++){var i=Math.floor(Math.random()*g.length);if(g[i].lock||!pl[i].length)continue;var mig=g[i].id;
-    for(var k=0;k<14;k++){var r=caso(pl[i]);if(usate[r.id]||ids().indexOf(r.id)>=0)continue;g[i].id=r.id;var c=costo(ids(),b);if(c<best){best=c;mig=r.id}}g[i].id=mig}
+    for(var k=0;k<14;k++){var r=caso(pl[i]);if(usate[r.id]||ids().indexOf(r.id)>=0||conUova(i,r.id)>Math.max(max,conUova(i,mig)))continue;g[i].id=r.id;var c=costo(ids(),b);if(c<best){best=c;mig=r.id}}g[i].id=mig}
   g.forEach(function(x){if(x.id)usate[x.id]=1});return g}
 function usateTranne(d){var u={};(ST.piano||[]).forEach(function(g,j){if(j!==d)g.forEach(function(x){if(x.id)u[x.id]=1})});return u}
 function remixTutto(){var b=bersagli(),n=ST.modo==="giorno"?1:7,u={},v=ST.piano||[],p=[];v.forEach(function(g){g.forEach(function(x){if(x.lock)u[x.id]=1})});
@@ -1774,8 +1779,8 @@ function remixTutto(){var b=bersagli(),n=ST.modo==="giorno"?1:7,u={},v=ST.piano|
 function remixGiorno(d){var b=bersagli(),u=usateTranne(d);ST.piano[d]=componi(ST.piano[d],u,b);salva()}
 function tuttiFissi(){return ST.piano.every(function(g){return g.every(function(x){return x.lock})})}
 function fissa(d,on){(d==null?ST.piano:[ST.piano[d]]).forEach(function(g){g.forEach(function(x){x.lock=on})});salva()}
-function alternative(d,i){var b=bersagli(),S=slots(),u=usateTranne(-1),base=ST.piano[d].map(function(x){return x.id});
-  return pool(S[i].portate).filter(function(r){return !u[r.id]}).map(function(r){var t=base.slice();t[i]=r.id;return [r,costo(t,b)]}).sort(function(a,c){return a[1]-c[1]}).slice(0,10)}
+function alternative(d,i){var b=bersagli(),S=slots(),u=usateTranne(-1),base=ST.piano[d].map(function(x){return x.id}),altri=base.filter(function(x,j){return j!==i}),max=postoUova(u,base)-uova(altri);
+  return pool(S[i].portate).filter(function(r){return !u[r.id]&&uova([r.id])<=Math.max(max,.001)}).map(function(r){var t=base.slice();t[i]=r.id;return [r,costo(t,b)]}).sort(function(a,c){return a[1]-c[1]}).slice(0,10)}
 /* ---------- pezzi di disegno ---------- */
 function colV(v){return v>=8?"#2f7d4a":v>=6?"#6f9a3a":v>=4?"#c98a1d":"#b8452b"}
 function okv(k,v,T){if(k==="kcal")return Math.abs(v-T)/T<=0.1;var o=OB[k];return o[3]>0?v>=T*0.9:v<=T*1.1}
@@ -1899,7 +1904,7 @@ function condividi(d){var tx=testoGiorno(d)+"\n\nComponi i tuoi pasti con le ric
 /* 29/12/2026 (Stefano: «un libretto della dieta… sulla scorta del libretto delle ricette»): il menu così com'è va al foglio del libretto
    (scorri/libretto_ui.js); il fascicolo A4 di prima resta lì come «Stampa in A4» */
 function datiLibretto(d){var S=slots();return {kcal:ST.kcal,dieta:ST.dieta,ob:ST.ob.slice(),b:bersagli(),OB:OB,stampa:function(){fascicolo(d)},giorni:giorniDi(d).map(function(i){var g=ST.piano[i];return {i:i,t:totali(g.map(function(x){return x.id})),
-  piatti:S.map(function(s,j){var r=g[j]&&ric(g[j].id),v={};if(r)Object.keys(OB).forEach(function(k){v[k]=val(r.id,k)});return {pasto:s.pasto,r:r||null,k:r?val(r.id,"k"):0,pr:r?val(r.id,"pr"):0,v:v,voto:r?voto(r.id):0,reg:r?regN(r.regione):""}})}})}}
+  piatti:S.map(function(s,j){var r=g[j]&&ric(g[j].id),v={};if(r)Object.keys(OB).forEach(function(k){v[k]=val(r.id,k)});return {pasto:s.pasto,r:r||null,k:r?val(r.id,"k"):0,pr:r?val(r.id,"pr"):0,uo:r?uova([r.id]):0,v:v,voto:r?voto(r.id):0,reg:r?regN(r.regione):""}})}})}}
 function libretto(d){if(window.__scDieta)window.__scDieta(datiLibretto(d));else fascicolo(d)}
 function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
   gg.forEach(function(i){ST.piano[i].forEach(function(x){if(x.id&&!viste[x.id]){viste[x.id]=1;ids.push(x.id)}})});
@@ -1919,7 +1924,7 @@ function fascicolo(d){var gg=giorniDi(d),S=slots(),ids=[],viste={};
     document.documentElement.classList.add("paStampa");var via=function(){document.documentElement.classList.remove("paStampa");var q=document.getElementById("paStampa");if(q)q.remove();removeEventListener("afterprint",via)};
     addEventListener("afterprint",via);setTimeout(function(){window.print()},150)}).catch(function(){avviso("Non riesco a preparare il fascicolo: riprova")})}
 window.vistaPasti=vista;
-window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato,datiLibretto:datiLibretto};
+window.__pastiProva={ST:ST,bersagli:bersagli,totali:totali,slots:slots,remixTutto:remixTutto,quote:quote,stato:stato,datiLibretto:datiLibretto,uova:uova,alternative:alternative,remixGiorno:remixGiorno};
 /* ---------- stile: colori di Dishes (crema, terracotta #a4462b), niente contorni neri ---------- */
 var css=
 '#sc .pasti{--pt:#a4462b;--pt2:#c8743f;--pts:#f7e8e0;--pok:#2f7d4a;--poks:#e4f3ea;--pko:#b9731a;--pkos:#fbefdc;padding-bottom:170px}'+
