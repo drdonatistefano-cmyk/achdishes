@@ -515,28 +515,6 @@ function sagoma(r){if(!MAPPA){if(!sagoma.ch){sagoma.ch=1;mappa().then(function()
   if(!$("sagS")){var d=document.createElement("div");d.id="sagS";d.hidden=true;d.innerHTML='<svg><defs>'+MAPPA.R.map(function(t,i){return '<path id="sag'+i+'" d="'+t+'"/>'}).join("")+"</defs></svg>";document.body.appendChild(d)}
   var c=r.comune&&MAPPA.ix[r.comune],w=b[2]-b[0],h=b[3]-b[1],m=Math.max(w,h)*1.04;
   return '<svg class="sagv" viewBox="'+[(b[0]+b[2]-m)/2,(b[1]+b[3]-m)/2,m,m].map(function(v){return v.toFixed(1)}).join(" ")+'" aria-hidden="true"><use href="#sag'+j+'"/>'+(c?'<circle cx="'+c[2]+'" cy="'+c[3]+'" r="'+(m/26).toFixed(1)+'"/>':"")+"</svg>"}
-/* 30/12/2026 13:45 (Stefano: «le foto grandi, tonde così… devi tornare all'insieme, ai tondi all'insieme di ingredienti»): nelle Grandi e
-   nelle slide non c'è più una sola foto: l'ingrediente principale al centro e gli altri intorno, come una tavola apparecchiata */
-/* quanto pesa ogni ingrediente nella ricetta (dalla dose): il più abbondante sta al centro */
-var PESO_PEZZO=[[/peperoncin/,5],[/chiod|bacch|grani\b/,1],[/stecc|baccell/,3],[/uov[ao]/,55],[/tuorl/,18],[/album/,33],[/spicch/,5],[/cipoll|finocch|melanzan|peperon/,160],[/patat|mel[ae]\b|pere?\b|arance?\b|pomodor/,150],[/limon/,110],[/carot|zucchin|porr/,90],[/sedan|costa|coste/,40],
-  [/pollo|gallina|cappone|coniglio|anatra|faraona|oca\b/,1400],[/piccion|quaglie?|tordi/,250],[/salsicc/,90],[/foglie?|foglia/,1],[/rametto|rametti|ciuff|mazzett|gambo/,4],[/fett[ae]|fettine/,30],[/bustin/,10],[/pan[ei]\b|pagnott|michett|rosett/,120],
-  [/carciof/,120],[/acciug|alic/,8],[/vongol|cozz/,15],[/gamber|scamp/,25],[/calamar|seppi/,180],[/trot|orat|branzin|spigol|sgombr|cefal|muggin/,350],[/scalogn|aglio/,15],[/cavol|verza|cespo|lattug|radicch|insalat/,500]];
-function grammi(x,nome){var q=String(x.quantita||"").toLowerCase().replace(",","."),n=(nome||x.nome||"").toLowerCase(),m=q.match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/),v=m?(m[2]?(+m[1]+ +m[2])/2:+m[1]):(/mezz/.test(q)?0.5:1);
-  if(/q\.?\s*b|qb|quanto basta/.test(q)||!q)return 4;if(/pizzic|presa/.test(q))return 1;
-  if(/\bkg\b/.test(q))return v*1000;if(/\bg\b|gr\b|grammi/.test(q))return v;if(/\bml\b/.test(q))return v;if(/\bcl\b/.test(q))return v*10;if(/\bdl\b/.test(q))return v*100;if(/\bl\b|litr/.test(q))return v*1000;
-  if(/cucchiain/.test(q))return v*5;if(/cucchiai/.test(q))return v*15;if(/bicchierin/.test(q))return v*40;if(/bicchier/.test(q))return v*150;if(/tazz/.test(q))return v*200;if(/manciat/.test(q))return v*30;if(/noce\b/.test(q))return v*10;
-  for(var i=0;i<PESO_PEZZO.length;i++)if(PESO_PEZZO[i][0].test(q+" "+n))return v*PESO_PEZZO[i][1];return v*60}
-function ingPesati(r){var o={},ord=[];(r.ingredienti||[]).forEach(function(x){var cs=typeof canonIngr==="function"?canonIngr(x.nome):[x.nome];if(!cs.length)return;var g=grammi(x,x.nome)/cs.length;
-  cs.forEach(function(c){if(BANALI.test(c))return;if(!(c in o)){o[c]=0;ord.push(c)}o[c]+=g})});
-  return ord.map(function(c){return [c,o[c]]})}
-function insieme(r){var l=(r._full?ingPesati(r).filter(function(x){return x[0]}).sort(function(a,b){return b[1]-a[1]}).map(function(x){return x[0]}):ingOrdine(r)).filter(fotoI).slice(0,7),n=l.length;if(!n)return '<span class="insI vuoto">'+sagoma(r)+"</span>";
-  var pos=n===1?[[50,50,62]]:n===2?[[29,50,48],[73,50,42]]:n===3?[[50,28,44],[27,69,40],[73,69,40]]:[[50,50,42]].concat(l.slice(1).map(function(_,i){var a=-Math.PI/2+2*Math.PI*i/(n-1);return [50+36.5*Math.cos(a),50+36.5*Math.sin(a),n<6?28:26]}));
-  return '<span class="insI" aria-hidden="true">'+l.map(function(x,i){var q=pos[i],g=i?"":urlG(chiaveG(FOTOI.i[x],x));return '<i style="left:'+(q[0]-q[2]/2).toFixed(1)+"%;top:"+(q[1]-q[2]/2).toFixed(1)+"%;width:"+q[2]+'%"><b style="'+fotoI(x)+'"></b>'+(g?'<img src="'+E(g)+'" alt="" loading="lazy" decoding="async" width="400" height="450">':"")+"</i>"}).join("")+"</span>"}
-/* 30/12/2026: si compone solo per le schede che si stanno per vedere, e solo nella vista Grandi (all'apertura il telefono restava occupato troppo) */
-var INSO=null,INST=0;
-function insiemePoi(r,i){if(forma()==="" &&i<6)return insieme(r);if(!INST)INST=setTimeout(insiemeGuarda,60);return '<span class="insI" data-ins="'+E(r.id)+'"></span>'}
-function insiemeGuarda(){INST=0;if(forma())return;var P=document.querySelector("#vista .pagina");if(!P)return;if(!INSO||INSO.root!==P){if(INSO)INSO.disconnect();INSO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;INSO.unobserve(e.target);var x=PER_ID[e.target.dataset.ins];if(x)e.target.outerHTML=insieme(x)})},{root:P,rootMargin:"900px 0px"})}
-  P.querySelectorAll(".insI[data-ins]").forEach(function(x){INSO.observe(x)})}
 function rigaI(r){var l=ingOrdine(r).slice(0,4);return l.length?'<small class="ingR">'+E(l.join(", "))+"</small>":""}
 function quadro(r,gr){var p=piattoF(r);
   if(p){var g=urlG(p.k),st=stileF(p.f);return '<span class="cop46" data-g="'+E(g)+'"><span class="cpm ft" style="'+st+'"></span>'+(gr||forma()!=="fitto"?imgG(g):"")+"</span>"+(p.suo?"":'<small class="simP">piatto simile</small>')}
@@ -549,17 +527,18 @@ function fotoRic(r){var p=piattoF(r);if(!p)return "";
 function firmaFoto(V){var a=V.querySelector(".rh-cr");if(!a)return;var fai=function(){var f=(FOTOI.d||[]).find(function(x){return x.k===a.dataset.k});if(f){a.textContent=(!f.a||/^https?:/.test(f.a)?(/flickr/.test(f.a||"")?"Flickr, "+f.a.replace(/\/+$/,"").split("/").pop():"Wikimedia Commons"):f.a)+" · "+f.l;a.href=f.u}};if(FOTOI.corto)caricaFotoI(fai);else fai()}
 /* 30/12/2026 13:43 (Stefano: «nella sezione Prodotti togli la visualizzazione a schede grandi»; 13:45: «le foto grandi, tonde così» no):
    nei Prodotti e negli Ingredienti restano Medie ed Elenco; chi aveva scelto Grandi lì trova Medie, nell'Elenco delle ricette la sua scelta resta */
-var FORMA_SC=null,SENZA_G={prod:1,prod1:1,ingr:1};
-function segnaForma(){if(FORMA_SC===null)FORMA_SC=forma();var f=FORMA_SC||(SENZA_G[stato.vista]?"medio":""),c=document.documentElement.classList;if(f!==forma()){c.remove("fitto","medio");if(f)c.add(f)}if(!f)setTimeout(insiemeGuarda,0);
+/* 30/12/2026 20:15 (Stefano: «Elimina la visualizzazione con la modalità grande, che non ha senso, lascia solo medie ed elenco»): due viste in
+   tutta la guida; chi aveva scelto le Grandi si ritrova sulle Medie */
+function segnaForma(){var f=forma(),c=document.documentElement.classList;if(!c.contains(f))c.add(f);
   document.querySelectorAll("#sc [data-fo]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.fo===f)})}
-function forma(){var c=document.documentElement.classList;return c.contains("fitto")?"fitto":c.contains("medio")?"medio":""}
+function forma(){return document.documentElement.classList.contains("fitto")?"fitto":"medio"}
 function imgG(g){return '<img src="'+E(g)+'" alt="" loading="lazy" decoding="async" width="400" height="450">'}
 function voce(r,i){
   if(r._prod)return voceProdotto(r._prod,i);
   var t=tempoTot(r),L=luogoR(r),dl=L.comune||L.zone[0]||L.prov||L.reg||amb(r);
-  return '<article class="voce vt'+(SCEL[r.id]?" scelta":"")+'" data-i="'+i+'" data-sid="'+E(r.id)+'"><div class="vtc">'+insiemePoi(r,i)+quadro(r)+
+  return '<article class="voce vt'+(SCEL[r.id]?" scelta":"")+'" data-i="'+i+'" data-sid="'+E(r.id)+'"><div class="vtc">'+quadro(r)+
     '<div class="vth"><span class="vtp">'+E(r.portata+((r.sub&&r.sub[0])?" · "+r.sub[0]:""))+'</span><button class="va salva'+(eSalvata(r)?" salvato":"")+'" aria-label="Salva">'+IC.cuore+"</button></div>"+
-    "<h4>"+E(r.nome)+'</h4>'+rigaI(r)+'<div class="vl">'+E(dl)+"</div>"+rigaV(dl,[r.portata,t?hm(t):"",DIFF_[r.difficolta]],r.descrizione,r.descrizione?"":r.id)+
+    "<h4>"+E(r.nome)+'</h4><div class="vl">'+E(dl)+"</div>"+rigaV(dl,[r.portata,t?hm(t):"",DIFF_[r.difficolta]],r.descrizione,r.descrizione?"":r.id)+
     '<div class="vtm"><span>'+LIN["⏱"]+(t?E(hm(t)):"—")+'</span><a class="vfoto" href="'+fotoURL(r)+'" target="_blank" rel="noopener">'+IC_FOTO+"Foto</a></div></div></article>"}
 /* ===== 29/12/2026 19:55 (Stefano: «Porta su Dishes la modalità «Elenco» di Places, esattamente uguale… anche per prodotti»):
    una sola scheda, due vestiti. La classe «fitto» su <html> cambia solo lo stile (ui.css); la scelta resta in ach-forma, letta
@@ -567,14 +546,14 @@ function voce(r,i){
 function rigaV(luogo,fatti,desc,id){return '<div class="rigaV"><span class="vlu">'+E(luogo)+'</span><p class="vinfo">'+fatti.filter(Boolean).map(function(x){return "<span>"+E(x)+"</span>"}).join("")+'</p><p class="vds"'+(id?' data-ds="'+E(id)+'"':"")+">"+E(desc||"")+"</p></div>"}
 window.addEventListener("achdesc",function(){document.querySelectorAll("#sc .vds[data-ds]").forEach(function(p){var r=PER_ID[p.dataset.ds];if(r&&r.descrizione){p.textContent=r.descrizione;p.removeAttribute("data-ds")}})});
 /* 29/12/2026 22:03 (Stefano: «una visualizzazione intermedia come nelle altre due guide»): la pillola di Places con tre viste */
-var VISTE3=[["","Grandi","Large","Foto grandi","Large photos",'<rect x="4" y="4" width="7" height="16" rx="1.500"/><rect x="14" y="4" width="6" height="16" rx="1.500"/>'],["medio","Medie","Medium","Foto medie","Medium photos",'<path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/>'],["fitto","Elenco","List","Elenco con foto piccole","List with small photos",'<path d="M4 5h4v4H4zM4 15h4v4H4zM12 7h8M12 17h8"/>']];
-function tastoForma(cls,due){var en=skEn(),f=forma();return '<div class="forme '+cls.replace("chip","")+'" role="group" data-noen aria-label="'+(en?"How to view the list":"Come vedere l'elenco")+'">'+VISTE3.filter(function(v){return !due||v[0]}).map(function(v){return '<button type="button" data-fo="'+v[0]+'" aria-pressed="'+(f===v[0])+'" aria-label="'+v[en?4:3]+'" title="'+v[en?4:3]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+v[5]+"</svg><span>"+v[en?2:1]+"</span></button>"}).join("")+"</div>"}
+var VISTE2=[["medio","Medie","Medium","Foto medie","Medium photos",'<path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/>'],["fitto","Elenco","List","Elenco con foto piccole","List with small photos",'<path d="M4 5h4v4H4zM4 15h4v4H4zM12 7h8M12 17h8"/>']];
+function tastoForma(cls){var en=skEn(),f=forma();return '<div class="forme '+cls.replace("chip","")+'" role="group" data-noen aria-label="'+(en?"How to view the list":"Come vedere l'elenco")+'">'+VISTE2.map(function(v){return '<button type="button" data-fo="'+v[0]+'" aria-pressed="'+(f===v[0])+'" aria-label="'+v[en?4:3]+'" title="'+v[en?4:3]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+v[5]+"</svg><span>"+v[en?2:1]+"</span></button>"}).join("")+"</div>"}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#sc [data-fo]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.fo===forma())return;
   /* la prima voce che si vedeva resta in cima: non si perde il punto in cui si era */
   var P=document.querySelector("#vista .pagina,#vista .ingx"),y=P?P.getBoundingClientRect().top:0,V=P&&P.scrollTop>40?[].find.call(P.querySelectorAll(".voce,.prt,.gtile,.ixt.ing"),function(x){return x.getBoundingClientRect().bottom>y+60}):null;
-  var f=b.dataset.fo,c=document.documentElement.classList;FORMA_SC=f;c.remove("fitto","medio");if(f)c.add(f);try{localStorage.setItem("ach-forma",f)}catch(x){/* muto: senza memoria vale per questa visita */}
+  var f=b.dataset.fo,c=document.documentElement.classList;c.remove("fitto","medio");c.add(f);try{localStorage.setItem("ach-forma",f)}catch(x){/* muto: senza memoria vale per questa visita */}
   document.querySelectorAll("#sc [data-fo]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.fo===f)});
-  if(!f)insiemeGuarda();if(f!=="fitto")document.querySelectorAll("#sc .cop46[data-g]").forEach(function(x){if(!x.querySelector("img"))x.insertAdjacentHTML("beforeend",imgG(x.dataset.g))});if(f!=="fitto")document.querySelectorAll("#sc .pfo[data-g]").forEach(function(x){if(!x.querySelector("img"))x.insertAdjacentHTML("afterbegin",imgG(x.dataset.g))});
+  if(f!=="fitto")document.querySelectorAll("#sc .cop46[data-g]").forEach(function(x){if(!x.querySelector("img"))x.insertAdjacentHTML("beforeend",imgG(x.dataset.g))});if(f!=="fitto")document.querySelectorAll("#sc .pfo[data-g]").forEach(function(x){if(!x.querySelector("img"))x.insertAdjacentHTML("afterbegin",imgG(x.dataset.g))});
   if(V){var vai=function(){P.scrollTop+=V.getBoundingClientRect().top-y-64};vai();requestAnimationFrame(vai)}},true);
 function voceLunga(r,i){
   if(r._prod)return voceProdotto(r._prod,i);
@@ -982,7 +961,7 @@ function vistaProdotti(){
       '<p class="ixaiuto">DOP, IGP, STG, Presìdi Slow Food e prodotti tradizionali, ognuno con il suo territorio e le ricette che lo usano.</p>'+
       '<label class="ixcerca"><span><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="pxq" type="search" autocomplete="off" placeholder="Parmigiano, lenticchie, lardo…" value="'+E(PX.q)+'"></label>'+
       /* 30/12/2026 (Stefano: «tieni fermo la serie dei prodotti in modo che si possa selezionare, fai scorrere solo sotto»): .pblo resta ferma */
-      '<div class="pblo"><div class="ixsel ptut">'+tastoForma("",1)+'<button data-pcr="1" class="pcr'+(PX.cr?" on":"")+'">'+IC_LIB+'Con ricette</button><button data-pt="" class="'+(!PX.t?"on":"")+'">Tutti</button>'+PTUT.filter(function(t){return cT[t[0]]}).map(function(t){return '<button data-pt="'+t[0]+'" class="'+(PX.t===t[0]?"on":"")+'">'+t[2]+" <small>"+cT[t[0]]+"</small></button>"}).join("")+"</div>"+
+      '<div class="pblo"><div class="ixsel ptut">'+tastoForma("")+'<button data-pcr="1" class="pcr'+(PX.cr?" on":"")+'">'+IC_LIB+'Con ricette</button><button data-pt="" class="'+(!PX.t?"on":"")+'">Tutti</button>'+PTUT.filter(function(t){return cT[t[0]]}).map(function(t){return '<button data-pt="'+t[0]+'" class="'+(PX.t===t[0]?"on":"")+'">'+t[2]+" <small>"+cT[t[0]]+"</small></button>"}).join("")+"</div>"+
       '<div class="ixtabs"><button data-pc="" class="tf '+(!PX.c?"on":"")+'"><span class="tfi tutti">'+LIN["☰"].replace("lin","lin big")+'</span>Tutti <small>'+nC+"</small></button>"+cats.map(function(c){var x=pcatX(c),pp=prodX("c").filter(function(p){return p.c===c&&fotoPr(p)}).sort(function(a,b){return (b.rs||[]).length-(a.rs||[]).length})[0];return '<button data-pc="'+c+'" class="tf '+(PX.c===c?"on":"")+'">'+(pp?'<span class="tfi" style="'+fotoPr(pp)+'"></span>':"<span>"+x[1]+"</span>")+E(String(x[2]).split(/[ ,]/)[0])+" <small>"+cC[c]+"</small></button>"}).join("")+"</div></div>";
     if(dr){var Lx=luogoDaKey(dr.g,dr.k);h+='<div class="gcr"><button data-pdr="-1">‹ '+E(NOMI[dr.g]||"Tutti")+'</button><span>›</span><button class="on">'+E(dr.n)+"</button></div>"+
       (Lx?'<button class="pentra" data-fl="'+Lx.tipo+"|"+E(Lx.id)+'"><span>'+ICL[Lx.tipo]+'</span><span class="pe1"><b>'+E(dr.n)+'</b><small>Entra: le ricette, i comuni e le zone, i dintorni</small></span><span class="pe2">Entra ›</span></button>':"")}
@@ -1158,7 +1137,7 @@ function vistaIngredienti(){
       '<label class="ixcerca"><span><svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="ixq" type="search" autocomplete="off" placeholder="'+(IS.modo==="con"?"Cosa hai in casa? pomodoro, ceci…":"Cosa non vuoi? aglio, latte…")+'" value="'+E(ingQ)+'"></label>'+
       (sel?'<div class="ixsel">'+sel+"</div>":'<p class="ixaiuto">Tocca gli ingredienti che hai: restano le ricette che li contengono tutti.</p>')+
       /* 30/12/2026 (Stefano: «in ingredienti non ci sono le tre visualizzazioni e non c'è il blocca riquadri»): come nei Prodotti, viste e categorie ferme */
-      '<div class="pblo"><div class="ixrig">'+tastoForma("",1)+'<div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">Senza</button></div>'+(ingAtt()>1?'<div class="ixmodo ixuno"><button data-iuno="0" class="'+(!IS.uno?"on":"")+'">Tutti insieme</button><button data-iuno="1" class="'+(IS.uno?"on":"")+'">Almeno uno</button></div>':"")+"</div>"+
+      '<div class="pblo"><div class="ixrig">'+tastoForma("")+'<div class="ixmodo"><button data-imodo="con" class="'+(IS.modo==="con"?"on":"")+'">Con</button><button data-imodo="senza" class="'+(IS.modo==="senza"?"on s":"")+'">Senza</button></div>'+(ingAtt()>1?'<div class="ixmodo ixuno"><button data-iuno="0" class="'+(!IS.uno?"on":"")+'">Tutti insieme</button><button data-iuno="1" class="'+(IS.uno?"on":"")+'">Almeno uno</button></div>':"")+"</div>"+
       (q.length<2?'<div class="ixtabs">'+tabs.map(function(t){var pf=t[0]==="altro"?"":t[3].slice().sort(function(a,b){return (cnt[b]||0)-(cnt[a]||0)}).map(fotoI).filter(Boolean)[0];return '<button data-itab="'+t[0]+'" class="tf '+(t[0]===ingTab?"on":"")+'">'+(pf?'<span class="tfi" style="'+pf+'"></span>':'<span class="tfi tutti">'+LIN["☰"].replace("lin","lin big")+"</span>")+E(t[2])+"</button>"}).join("")+"</div>":"")+"</div>"+
       (q.length<2?"":'<div class="ixtit">Risultati per «'+E(ingQ)+'»</div>')+
       botCat+(senzaTab?"":
@@ -2000,9 +1979,17 @@ function piatto(x,d,i){var r=x&&ric(x.id);if(!r)return '<div class="paP vuoto">N
    '<div class="paA"><button data-pacambia="'+d+","+i+'" aria-label="Cambia piatto" title="Cambia">'+paIco("scambia")+'</button><button data-pablocca="'+d+","+i+'" class="'+(x.lock?"on":"")+'" aria-label="'+(x.lock?"Sblocca":"Fissa")+'" title="'+(x.lock?"Fissato":"Fissa")+'">'+(x.lock?paIco("fissato"):paIco("fissa"))+"</button></div></div>"}
 function corpoGiorno(g,d){var S=slots(),h="",ul="";S.forEach(function(s,i){if(s.pasto!==ul){if(ul)h+="</div>";var m=PASTI[s.pasto];h+='<div class="paM pm-'+s.pasto+'"><h5><span>'+m[0]+"</span>"+m[1]+"<small>"+f0(ST.kcal*(quote()[s.pasto]||0))+" kcal circa</small></h5>";ul=s.pasto}h+=piatto(g[i],d,i)});return h+"</div>"}
 function testaGiorno(g,d,b){var t=totali(g.map(function(x){return x.id})),fu=stato(t,b),fix=g.every(function(x){return x.lock});
-  return '<div class="paGt"><h4>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+'</h4><span class="paOk'+(fu.length?" no":"")+'">'+(fu.length?"da ritoccare: "+E(fu.join(", ")):"nei tuoi valori")+"</span></div>"+
-   '<div class="paGa"><b>'+f0(t.kcal)+' kcal</b><button data-paremixg="'+d+'" aria-label="Remix della giornata"><i class="paIc">'+paIco("remix")+'</i><span> Remix</span></button><button data-pafissag="'+d+'" class="'+(fix?"on":"")+'" aria-label="Fissa la giornata">'+(fix?'<i class="paIc">'+paIco("fissato")+'</i><span> Fissato</span>':'<i class="paIc">'+paIco("fissa")+'</i><span> Fissa</span>')+"</button>"+
-   '<button data-pacond="'+d+'" aria-label="Condividi la giornata"><i class="paIc">'+paIco("cond")+'</i><span> Condividi</span></button><button data-papdf="'+d+'" aria-label="Libretto della giornata"><i class="paIc">'+paIco("libro")+'</i><span> Libretto</span></button></div>'}
+  return '<div class="paGt"><h4>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+'</h4><span class="paOk'+(fu.length?" no":"")+'">'+(fu.length?"da ritoccare: "+E(fu.join(", ")):"nei tuoi valori")+"</span>"+(fix?'<span class="paFx">'+paIco("fissato")+"Fissato</span>":"")+"</div>"+
+   menuGiorno(d,fix)}
+/* 30/12/2026 20:15 (Stefano: «non si capisce a cosa servono né a chi si riferiscono, e si accavallano con il giorno accanto»): i quattro tondi
+   sono un menu con le voci scritte per esteso, dietro i tre puntini nell'angolo del giorno */
+function menuGiorno(d,fix){var voce=function(a,ic,t){return '<button role="menuitem" '+a+'="'+d+'">'+paIco(ic)+"<span>"+t+"</span></button>"};
+  return '<button class="paPun" data-pamenu="'+d+'" aria-haspopup="menu" aria-expanded="false" aria-label="Azioni per questo giorno" title="Azioni per questo giorno"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></svg></button>'+
+   '<div class="paMen" role="menu" hidden><b>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+"</b>"+voce("data-paremixg","remix","Rifai questo giorno")+voce("data-pafissag",fix?"fissato":"fissa",fix?"Sblocca questo giorno":"Fissa questo giorno")+voce("data-pacond","cond","Condividi")+voce("data-papdf","libro","Libretto")+"</div>"}
+function chiudiMenu(fuoco){document.querySelectorAll("#sc .paMen:not([hidden])").forEach(function(m){m.hidden=true;var b=m.previousElementSibling;b.setAttribute("aria-expanded","false");if(fuoco)b.focus()})}
+document.addEventListener("click",function(e){if(!(e.target.closest&&e.target.closest("[data-pamenu],.paMen")))chiudiMenu()},true);
+document.addEventListener("keydown",function(e){var m=document.querySelector("#sc .paMen:not([hidden])");if(!m)return;if(e.key==="Escape"){e.stopPropagation();chiudiMenu(true);return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var v=[].slice.call(m.querySelectorAll("button")),k=v.indexOf(document.activeElement);v[(k+(e.key==="ArrowDown"?1:v.length-1)+(k<0&&e.key==="ArrowUp"?1:0))%v.length].focus()}},true);
 function giornoCard(g,d,b){var t=totali(g.map(function(x){return x.id}));return '<section class="paG" data-g="'+d+'" style="--pg:'+GCOL[d%7]+'">'+(ST.modo==="giorno"?"":'<span class="paGn">'+GI[d]+'<small>giorno '+(d+1)+" di 7</small></span>")+testaGiorno(g,d,b)+corpoGiorno(g,d)+'<details class="paD"><summary>Valori di '+(ST.modo==="giorno"?"oggi":GIORNI[d].toLowerCase())+"</summary>"+valori(t,b)+"</details></section>"}
 function nomeDieta(){return DIETE.filter(function(x){return x[0]===ST.dieta})[0][1]}
 function sintesi(){var sel=ORDP.filter(function(p){return ST.pasti.indexOf(p)>=0}).map(function(p){return PASTI[p][1].toLowerCase()}).join(", ");
@@ -2043,7 +2030,7 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
   h+='</div>';
   h+=ST.salvate.length?'<section class="paIs"><h4>Le tue settimane</h4>'+ST.salvate.map(function(s,i){return '<div class="paSvR"><button data-paapri="'+i+'"><b>'+E(s.nome)+"</b><small>"+E(s.info)+'</small></button><button class="x" data-patogli="'+i+'" aria-label="Togli">✕</button></div>'}).join("")+"</section>":"";
   h+='<p class="paFonte">Valori a porzione stimati dagli ingredienti (USDA, CREA). Riferimenti OMS e UE per un adulto. Non è un consiglio medico.</p>';
-  h+='<div class="paBar"><button data-paremix class="prim">'+paIco("remix")+'Remix<span class="paLu"> '+(n>1?"settimana":"giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+(fix?paIco("fissato")+"Fissato":paIco("fissa")+"Fissa")+'<span class="paLu"> tutto</span></button><button data-pasalva>'+paIco("salva")+'Salva</button><button data-papdf="-1">'+paIco("libro")+'Libretto</button></div>';
+  h+='<div class="paBar"><button data-paremix class="prim">'+paIco("remix")+'<span>'+(n>1?"Remix settimana":"Remix giornata")+'</span></button><button data-pafissa class="'+(fix?"on":"")+'">'+paIco(fix?"fissato":"fissa")+"<span>"+(fix?"Sblocca tutto":"Fissa tutto")+'</span></button><button data-pasalva>'+paIco("salva")+'<span>Salva</span></button><button data-papdf="-1">'+paIco("libro")+'<span>Libretto</span></button></div>';
   X.innerHTML=h;
   X.onclick=function(e){var t=e.target.closest("button");if(!t)return;var ds=t.dataset,ri=function(){disegna(V)};
     if(ds.pastile){ST.stile=ds.pastile;salva();return ri()}
@@ -2057,15 +2044,18 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
       ST.salvate=ST.salvate.slice(0,8);salva();ri();avviso("Salvata in «Le tue settimane»");return}
     if(ds.paapri){var s=ST.salvate[+ds.paapri];Object.keys(s.st).forEach(function(k){ST[k]=s.st[k]});ST.piano=JSON.parse(JSON.stringify(s.piano));if(ST.kcal<KMIN){ST.kcal=KMIN;remixTutto()}ST.sel=0;POOL={};salva();return ri()}
     if(ds.patogli){ST.salvate.splice(+ds.patogli,1);salva();return ri()}
-    if(ds.paremixg){var g=+ds.paremixg;if(ST.piano[g].every(function(x){return x.lock})){avviso("Giornata fissata: sblocca un piatto");return}remixGiorno(g);return ri()}
-    if(ds.pafissag){var j=+ds.pafissag;fissa(j,!ST.piano[j].every(function(x){return x.lock}));return ri()}
+    if(ds.pamenu){var M=t.nextElementSibling,ap=M.hidden;chiudiMenu();if(ap){M.hidden=false;t.setAttribute("aria-expanded","true");
+      /* se sotto non c'è posto la pagina sale quel tanto che serve */var giu=M.getBoundingClientRect().bottom-X.querySelector(".paBar").getBoundingClientRect().top+12;if(giu>0)X.scrollTop+=giu;if(e.detail===0)M.querySelector("button").focus()}return}
+    chiudiMenu();
+    if(ds.paremixg){var g=+ds.paremixg;if(ST.piano[g].every(function(x){return x.lock})){avviso("Giornata fissata: sblocca un piatto");return}remixGiorno(g);ri();avviso("Giorno rifatto, i piatti fissati restano");return}
+    if(ds.pafissag){var j=+ds.pafissag;fissa(j,!ST.piano[j].every(function(x){return x.lock}));ri();avviso(ST.piano[j][0].lock?"Giorno fissato: il remix non lo cambia":"Giorno sbloccato");return}
     if(ds.pacond){condividi(+ds.pacond);return}
     if(ds.papdf){libretto(+ds.papdf);return}
     if(ds.papri){if(window.__scApri)window.__scApri(ds.papri);return}
     if(ds.pablocca){var a=ds.pablocca.split(","),x=ST.piano[+a[0]][+a[1]];x.lock=!x.lock;salva();return ri()}
     if(ds.pacambia){var c=ds.pacambia.split(",").map(Number);return scegli(V,c[0],c[1])}};
 }
-function avviso(t){var a=document.createElement("div");a.className="paAvv";a.textContent=t;document.getElementById("sc").appendChild(a);setTimeout(function(){a.classList.add("via")},1800);setTimeout(function(){a.remove()},2300)}
+function avviso(t){document.querySelectorAll("#sc .paAvv").forEach(function(x){x.remove()});var a=document.createElement("div");a.className="paAvv";a.textContent=t;document.getElementById("sc").appendChild(a);setTimeout(function(){a.classList.add("via")},1800);setTimeout(function(){a.remove()},2300)}
 function foglio(titolo,corpo){var F=document.createElement("div");F.className="paFo";F.innerHTML='<div class="paFoC"><div class="paFoT"><h4>'+titolo+'</h4><button data-chiudi aria-label="Chiudi">✕</button></div>'+corpo+"</div>";
   document.getElementById("sc").appendChild(F);return F}
 function chips(attr,arr,on,multi){return '<div class="paC">'+arr.map(function(a){var sel=multi?on.indexOf(a[0])>=0:String(on)===String(a[0]);return '<button '+attr+'="'+E(a[0])+'" class="'+(sel?"on":"")+'">'+a[1]+"</button>"}).join("")+"</div>"}
@@ -2142,7 +2132,6 @@ var css=
 '#sc .paSom,#sc .paG,#sc .paSv{background:#fff;border:0;border-radius:24px;padding:16px;margin:0 0 14px;box-shadow:0 6px 24px rgba(60,30,15,.07),0 1px 2px rgba(60,30,15,.06)}'+
 '#sc .paSomT,#sc .paGt{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px}#sc .paSomT h4,#sc .paGt h4,#sc .paSv h4{font:700 21px/1.1 var(--serif);margin:0;flex:1}'+
 '#sc .paOk{font:750 12px var(--sans);color:var(--pok);background:var(--poks);border-radius:999px;padding:5px 10px}#sc .paOk.no{color:var(--pko);background:var(--pkos)}'+
-'#sc .paGa{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-4px 0 6px}#sc .paGa b{flex:1;font:800 15px var(--sans);color:var(--mute)}#sc .paGa button{border:0;background:var(--pts);color:var(--pt);font:750 13px var(--sans);padding:7px 12px;border-radius:999px}#sc .paGa button.on{background:var(--pt);color:#fff}'+
 '#sc .paBs{display:grid;grid-template-columns:1fr;gap:12px}#sc .paB small{display:block;color:var(--faint);font-size:11.5px;margin-top:3px}#sc .paBt{display:flex;justify-content:space-between;font:650 14px var(--sans);margin-bottom:5px}#sc .paBt b{font-weight:800;font-variant-numeric:tabular-nums}'+
 '#sc .paBb{position:relative;height:7px;border-radius:5px;background:#f1e8dc}#sc .paBb i{position:absolute;top:0;bottom:0;left:0;border-radius:5px;background:linear-gradient(90deg,#e0a54a,var(--pko))}#sc .paB.ok .paBb i{background:linear-gradient(90deg,#5fae7c,var(--pok))}#sc .paBb em{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--pt);opacity:.6}'+
 '#sc .paRs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}#sc .paR{position:relative;text-align:center}#sc .paR svg{width:84px;height:84px;transform:rotate(-90deg);display:block;margin:0 auto}#sc .paR .fo{fill:none;stroke:#f1e8dc;stroke-width:7}#sc .paR .pi{fill:none;stroke:var(--pko);stroke-width:7;stroke-linecap:round}#sc .paR.ok .pi{stroke:var(--pok)}'+
@@ -2175,22 +2164,19 @@ var css=
 '#sc .paAlt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid #f1e8dc;background:none;padding:10px 0;color:var(--ink);font-family:var(--sans)}#sc .paAlt span{flex:1;min-width:0}#sc .paAlt b{display:block;font:700 16px/1.2 var(--serif)}#sc .paAlt small{color:var(--mute);font-size:12.5px}#sc .paAlt i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:var(--v);color:#fff;font:800 14px/32px var(--sans);text-align:center}'+
 /* B · TikTok, versione sobria da giornale (Stefano 21:59: «più sobria, più simile a prima, più giornalistica»): una giornata
    per schermata, filetti sottili, maiuscolette, il colore del giorno solo in un filo e nel numero; tasti tondi con la scritta */
-'#sc .st-b .paG{position:relative;min-height:calc(100vh - 250px);padding:22px 76px 18px 20px;border-radius:6px;background:#fffdf9;box-shadow:0 1px 0 #e8ddcc,0 10px 28px rgba(60,30,15,.08);border-top:3px solid var(--pg);margin-bottom:22px}'+
+'#sc .st-b .paG{position:relative;min-height:calc(100vh - 250px);padding:22px 20px 18px;border-radius:6px;background:#fffdf9;box-shadow:0 1px 0 #e8ddcc,0 10px 28px rgba(60,30,15,.08);border-top:3px solid var(--pg);margin-bottom:22px}'+
 '#sc .st-b .paGn{display:block;font:700 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--pg);margin:0 0 2px}#sc .st-b .paGn small{font-weight:600;letter-spacing:.08em;color:var(--faint);margin-left:8px}'+
 '#sc .st-b .paGt{border-bottom:1px solid #e8ddcc;padding-bottom:10px}#sc .st-b .paGt h4{font:700 40px/1 var(--serif);letter-spacing:-.01em;color:var(--ink)}'+
-'#sc .st-b .paGa{position:absolute;right:12px;top:22px;flex-direction:column;flex-wrap:nowrap;gap:14px;margin:0}#sc .st-b .paGa b{display:none}'+
-'#sc .st-b .paGa button{width:50px;padding:0;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:650 10.5px var(--sans);color:var(--mute)}'+
-'#sc .st-b .paIc{font-style:normal;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #e8ddcc;display:flex;align-items:center;justify-content:center;font-size:19px}#sc .st-b .paGa button.on .paIc{border-color:var(--pt);background:var(--pts)}#sc .st-b .paGa button span{display:block}'+
 '#sc .st-b .paM{margin:16px 0 0}#sc .st-b .paM h5{font:700 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 0 5px;margin:0 0 2px}'+
 '#sc .st-b .paM h5 span{display:none}#sc .st-b .paM h5 small{color:var(--faint);letter-spacing:.02em;font-weight:600}'+
 '#sc .st-b .paP{flex-wrap:wrap;row-gap:6px;border-top:1px solid #efe6d8;padding:12px 0}#sc .st-b .paM h5+.paP{border-top:0}'+
 '#sc .st-b .paF{width:64px;height:64px;box-shadow:none;border:1px solid #e8ddcc}#sc .st-b .paN{flex:1 1 calc(100% - 82px)}#sc .st-b .paN b{font:700 20px/1.2 var(--serif);white-space:normal}'+
 '#sc .st-b .paPo{background:none;color:var(--po);padding:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-right:6px}#sc .st-b .paV{margin-left:76px;width:30px;height:30px;font-size:13px;box-shadow:none}'+
 '#sc .st-b .paA{flex-direction:row}#sc .st-b .paA button{background:none;border:1px solid #e8ddcc}'+
-'#sc .paBar{max-width:calc(100% - 16px)}#sc .paBar button{padding:10px 11px}@media(max-width:520px){#sc .paLu{display:none}}'+
+'#sc .paBar{max-width:calc(100% - 16px)}#sc .paBar button{padding:10px 11px}'+
 '#sc .paPo{font-style:normal;color:#fff;background:var(--po);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:750;margin-right:4px}'+
 '#sc .paM h5 small{margin-left:auto;font:650 11.5px var(--sans);color:var(--faint);text-transform:none;letter-spacing:0}#sc .paM h5{display:flex;align-items:center;gap:6px}'+
-'#sc .paGn{display:none}#sc .paIc{font-style:normal}'+
+'#sc .paGn{display:none}'+
 /* fascicolo da stampare o salvare in PDF */
 'html.paStampa body>*:not(#paStampa){display:none!important}html.paStampa body.sc-on>div#paStampa#paStampa{display:block!important}'+
 '#paStampa{font:12pt/1.45 Georgia,"Iowan Old Style",serif;color:#231d18;background:#fff;padding:0 6mm}#paStampa h1{font-size:26pt;margin:4mm 0 2mm;color:#a4462b}#paStampa h2{font-size:17pt;margin:6mm 0 2mm;color:#a4462b;display:flex;justify-content:space-between;align-items:baseline}#paStampa h2 span{font:600 11pt system-ui,sans-serif;color:#7a6f63}'+
