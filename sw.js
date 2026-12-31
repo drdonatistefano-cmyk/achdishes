@@ -11,7 +11,7 @@
    Per spegnerlo: pubblicare questo file con SPEGNI = true (si cancella da solo e cancella quello che ha salvato).
    Scritto nel sito da strumenti/scorri_costruisci.py; VERSIONE la mette la costruzione. Prova: strumenti/prova_sw.js. */
 "use strict";
-var VERSIONE = "1db5f12f43", SPEGNI = false;
+var VERSIONE = "51a3a48592", SPEGNI = false;
 var C = "achdishes-v1";
 var IMPRONTA = /\/d\/[a-z-]+\.[0-9a-f]{10}\.(json|js)$/;  // 23/12/2026: anche d/prod.<impronta>.js (prodotti tutelati a parte)
 self.addEventListener("install", function (e) { self.skipWaiting() });
