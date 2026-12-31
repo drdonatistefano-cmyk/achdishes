@@ -1869,8 +1869,11 @@ var ORDP=["colazione","pranzo","merenda","cena"];
 function quote(){return ST.pasti.indexOf("merenda")>=0?{colazione:.2,pranzo:.35,merenda:.1,cena:.35}:{colazione:.2,pranzo:.4,cena:.4}}
 /* 8/12 22:35 (Stefano: «tieni la versione di TikTok»): un solo stile */
 var STILI=[["b","TikTok"]];
-var ST={modo:"settimana",kcal:2000,dieta:"tutto",ob:["fe","fi","na"],oms:5,pasti:["colazione","pranzo","cena"],piano:null,sel:0,stile:"a",salvate:[]};
-try{var sv=JSON.parse(localStorage.getItem("ach_pasti2")||"null");if(sv&&sv.v===2)Object.keys(ST).forEach(function(k){if(sv[k]!==undefined)ST[k]=sv[k]})}catch(e){}
+/* 31/12/2026 13:04 (Stefano): di partenza colazione, pranzo e cena, mangio tutto, obiettivi fibre e proteine («così diventa più estetico»), voto OMS 7 o più */
+var ST={modo:"settimana",kcal:2000,dieta:"tutto",ob:["fi","pr"],oms:7,pasti:["colazione","pranzo","cena"],piano:null,sel:0,stile:"a",salvate:[]};
+try{var sv=JSON.parse(localStorage.getItem("ach_pasti2")||"null");if(sv&&sv.v===2)Object.keys(ST).forEach(function(k){if(sv[k]!==undefined)ST[k]=sv[k]});
+  /* chi non aveva mai cambiato i vecchi valori di partenza (ferro, fibre, poco sale, voto 5) passa ai nuovi; chi ha scelto o fissato qualcosa tiene il suo */
+  if(sv&&sv.v===2&&ST.ob.join()==="fe,fi,na"&&ST.oms===5&&ST.dieta==="tutto"&&ST.pasti.join()==="colazione,pranzo,cena"&&!JSON.stringify(ST.piano||"").match(/"lock":true/)){ST.ob=["fi","pr"];ST.oms=7;ST.piano=null}}catch(e){}
 ST.stile="b";
 /* 29/12/2026: l'asticella partiva da 100 kcal e la scheda componeva giornate da digiuno; sotto 1.200 al giorno serve un medico */
 var KMIN=1200;if(!(ST.kcal>=KMIN)){ST.kcal=KMIN;ST.piano=null}
@@ -1997,7 +2000,7 @@ function sintesi(){var sel=ORDP.filter(function(p){return ST.pasti.indexOf(p)>=0
   var ob=ST.ob.map(function(k){return OBN[k]||OB[k][1]}).join(", ")||"nessun obiettivo";sel=sel.charAt(0).toUpperCase()+sel.slice(1);
   var np=ST.pasti.length,no=ST.ob.length;
   return '<section class="paCo"><h3>Costruisci qui la tua dieta</h3><p>Tocca una voce e cambiala: le ricette si scelgono da sole.</p>'+
-   '<div class="paCoV">'+[["kcal","Calorie",f0(ST.kcal)+" kcal",f0(ST.kcal)],["piatto","Pasti",sel,np+(np===1?" pasto":" pasti")],[ST.dieta,"Mangio",nomeDieta(),nomeDieta()],["obiettivo","Obiettivi",ob,no?no+(no===1?" scelto":" scelti"):"nessuno"],["voto","Voto OMS",labO(ST.oms),labO(ST.oms)]].map(function(x,i){return '<button data-paimp="'+i+'"><i>'+paIco(x[0])+"</i><small>"+x[1]+'</small><b class="lu">'+E(x[2])+'</b><b class="co">'+E(x[3])+"</b></button>"}).join("")+
+   '<div class="paCoV">'+[["kcal","Calorie",f0(ST.kcal)+" kcal",f0(ST.kcal)],["piatto","Pasti",sel,np+(np===1?" pasto":" pasti")],[ST.dieta,"Mangio",nomeDieta(),nomeDieta()],["obiettivo","Obiettivi",no>3?no+" scelti":ob,no?no+(no===1?" scelto":" scelti"):"nessuno"],["voto","Voto OMS",labO(ST.oms),labO(ST.oms)]].map(function(x,i){return '<button data-paimp="'+i+'"><i>'+paIco(x[0])+"</i><small>"+x[1]+'</small><b class="lu">'+E(x[2])+'</b><b class="co">'+E(x[3])+"</b></button>"}).join("")+
    '</div><button class="paCoB" data-paimp>Scegli tu</button></section>'}
 function nota(b){var q=quote(),fuori=ORDP.filter(function(p){return ST.pasti.indexOf(p)<0&&q[p]});
   return '<p class="paNota">'+(fuori.length?"I pasti scelti valgono il "+Math.round(b.q*100)+"% della giornata: "+f0(b.kcal)+" di "+f0(ST.kcal)+" kcal. Fuori dal conto "+fuori.map(function(p){return PASTI[p][1].toLowerCase()+" ("+f0(ST.kcal*q[p])+" kcal)"}).join(" e ")+"."
