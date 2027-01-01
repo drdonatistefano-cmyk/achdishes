@@ -138,8 +138,8 @@ function dove1(r){var L=luogoR(r);return L.comune||(L.zone[0])||L.prov||L.reg||"
 function amb(r){var a=r.ambito;return a==="nazionale"?"Tutta Italia":a==="nord"?"Nord Italia":a==="centro"?"Centro Italia":a==="sud"?"Sud e Isole":""}
 /* ---------- dati del prototipo: la mappa d'Italia di Places e i link alle altre guide, comune per comune ---------- */
 var MAPPA=null,GV=null;
-function mappa(){if(MAPPA)return Promise.resolve(MAPPA);return fetch("scorri/mappa.json").then(function(r){return r.json()}).then(function(j){MAPPA=j;MAPPA.ix={};MAPPA.capo={};
-  j.C.forEach(function(c){MAPPA.ix[c[4]]=c;if(!MAPPA.capo[c[1]])MAPPA.capo[c[1]]=c});Object.keys(PROV).forEach(function(s){var k=slug(PROV[s].nome.split(/[-\s]/)[0])+"-"+s.toLowerCase();if(MAPPA.ix[k])MAPPA.capo[s]=MAPPA.ix[k]});return MAPPA}).catch(function(){MAPPA={R:[],C:[],ix:{},capo:{},box:[0,0,900,1060]};return MAPPA})}
+var MAPPAP=null;function mappa(){if(MAPPA)return Promise.resolve(MAPPA);return MAPPAP||(MAPPAP=fetch("scorri/mappa.json").then(function(r){return r.json()}).then(function(j){MAPPA=j;MAPPA.ix={};MAPPA.capo={};
+  j.C.forEach(function(c){MAPPA.ix[c[4]]=c;if(!MAPPA.capo[c[1]])MAPPA.capo[c[1]]=c});Object.keys(PROV).forEach(function(s){var k=slug(PROV[s].nome.split(/[-\s]/)[0])+"-"+s.toLowerCase();if(MAPPA.ix[k])MAPPA.capo[s]=MAPPA.ix[k]});return MAPPA}).catch(function(){MAPPAP=null;MAPPA={R:[],C:[],ix:{},capo:{},box:[0,0,900,1060]};return MAPPA}))}
 function guideVicine(){if(GV)return Promise.resolve(GV);return fetch("scorri/guide_vicine.json").then(function(r){return r.json()}).then(function(j){GV=j.comuni||{};return GV}).catch(function(){GV={};return GV})}
 function chiaveCom(r){var c=r.comune&&COM[r.comune];return c?slug(c.nome)+"-"+String(c.prov).toLowerCase():""}
 function linkGuida(g,chiave,nome){var c=(GV||{})[chiave];if(c&&c[g])return {u:c[g],n:nome};return {u:g==="p"?"https://achplaces.com/":"https://achdinners.com/",n:""}}
@@ -410,8 +410,8 @@ function segnaAnnulla(T,ridisegna){if(!T)return;var a=T.querySelector(".annulla"
   a.onclick=function(e){e.stopPropagation();var j=UNDO.pop();if(!j)return;selRip(j);if(ridisegna)ridisegna();else tutto()}}
 function chiudiPannello(){PILA=[];prima=null;stato.vista="elenco";tutto();cima()}
 var IC_FOTO='<svg class="lin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
-function carta(r,solo){
-  var el=document.createElement("section");el.className="carta";el._x=r;
+function carta(r,solo,dove){
+  var el=dove||document.createElement("section");el.className="carta";el._x=r;
   if(r._prod)return cartaProdotto(el,r._prod);
   /* 30/12/2026 (Stefano: «rendi tutto elegante»): la scheda del telefono era viola, con le faccine e i tondi sparsi. Ora è chiara:
      in alto la foto del piatto, sotto nome, luogo, fatti in parole, ingredienti in fila; i tasti in una riga in fondo. */
@@ -427,7 +427,9 @@ function carta(r,solo){
    '<button class="tasto apri" aria-label="La ricetta"><span class="icona">'+IC.libro+'</span><span>La ricetta</span></button></div>';
   if(solo)return el;
   /* la descrizione breve può arrivare col file della regione */
-  if(!r._full&&typeof caricaRegione==="function")caricaRegione(r.regione).then(function(){var d=el.querySelector(".descrB");if(d&&!d.textContent&&window.nutBreve)d.textContent=window.nutBreve(r);storiaS(el,r.storia,r.descrizione)});else storiaS(el,r.storia,r.descrizione);
+  /* 1/1/2027: il file della regione (fino a 350 KB) si chiede solo per la ricetta che si guarda e per la prossima, dopo la foto */
+  storiaS(el,r._full?r.storia:"",r.descrizione);
+  el._dati=function(qui){el._dati=null;if(qui&&window.nutPrepara)window.nutPrepara(r.regione);if(!r._full&&typeof caricaRegione==="function")caricaRegione(r.regione).then(function(){var d=el.querySelector(".descrB");if(d&&!d.textContent&&window.nutBreve)d.textContent=window.nutBreve(r);if(el._x===r)storiaS(el,r.storia,r.descrizione)})};
   return el;
 }
 function cartaProdotto(el,p){var g=fotoGrande(p),c=catena({_prod:p}),n=(p.rs||[]).length;el.className="carta cch";
@@ -456,21 +458,33 @@ function vistaScorri(l,da){ULTIMA=l;
   $("chiudi").onclick=function(){chiudiScorri();try{if(history.state&&history.state.scorri){ignoraPop++;history.back()}}catch(e){}};
   /* 4/12 11:06: le frecce Precedente / Successiva anche sul telefono (prima solo sul PC) */
   V.insertAdjacentHTML("beforeend",'<div class="frecce"><button id="scsu" aria-label="Ricetta precedente"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="scgiu" aria-label="Ricetta successiva"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>'+(suPC()?'<div class="aiuto"><kbd>↑</kbd><kbd>↓</kbd> per scorrere · <kbd>Esc</kbd> per tornare</div>':""));
-  var passo=function(d){var F=$("flusso");F.scrollBy({top:d*F.clientHeight,behavior:"smooth"})};$("scsu").onclick=function(){passo(-1)};$("scgiu").onclick=function(){passo(1)};
+  /* 1/1/2027: la freccia conta dalla ricetta verso cui si sta andando: toccata due volte in fretta ne passa due (Safari ne perdeva una) */
+  var META=-1,METAT=0,passo=function(d){var F=$("flusso"),h=(F.firstElementChild||F).offsetHeight||1,ora=Date.now(),k=(META>=0&&ora-METAT<900?META:Math.round(F.scrollTop/h))+d,c=F.children[Math.max(0,Math.min(k,F.children.length-1))];if(!c)return;META=Math.max(0,Math.min(k,F.children.length-1));METAT=ora;F.scrollTo({top:c.offsetTop,behavior:"smooth"})};$("scsu").onclick=function(){passo(-1)};$("scgiu").onclick=function(){passo(1)};
   var F=$("flusso");da=da||0;
   if(!l.length){F.innerHTML='<div class="vuoto">'+(stato.vista==="salvati"?"Niente di salvato.<br>Tocca due volte una ricetta per salvarla ❤":"Nessuna ricetta con questi filtri.")+"</div>";return}
   var fatti=0;
   /* 1/1/2027 (Stefano: «le foto degli ingredienti non si caricano ed il sito va a scatti»): toccando la centesima ricetta si costruivano
      anche le 99 prima, con tutte le loro foto, e più si scorreva più la pagina pesava. Ora ogni scheda lontana è un guscio vuoto alto
      uguale: si riempie a due schermate di distanza e si svuota quando è passata (strumenti/prove_dishes_slide_finestra.py) */
+  /* 1/1/2027 16:04 (Stefano: «quando scorro da una ricetta all'altra rimane a metà e continua a essere lenta»): il riquadro di ogni ricetta
+     non si sostituisce più (su iPad togliere quello a cui lo scorrimento è agganciato lo ferma a metà): si riempie e si svuota dentro, a
+     pagina ferma. Prima la ricetta che si guarda con le sue foto, poi le vicine; se lo scorrimento resta a metà, si sistema da solo. */
+  var piene=[],T=0,TV=0,dito=false,alto=function(){var c=F.firstElementChild;return c&&c.offsetHeight||F.clientHeight||1},qui=function(){return Math.round(F.scrollTop/alto())},viva=function(){return F.isConnected&&!V.hidden};
   function guscio(x){var g=document.createElement("section");g.className="carta cch guscio";g._x=x;return g}
-  function pieno(g){var c=carta(g._x);g.replaceWith(c);osserva.observe(c);FIN.observe(c);return c}
-  var FIN=new IntersectionObserver(function(v){v.forEach(function(e){var c=e.target;if(c.parentNode!==F){FIN.unobserve(c);return}var v0=c.classList.contains("guscio");
-    if(e.isIntersecting&&v0){FIN.unobserve(c);pieno(c)}else if(!e.isIntersecting&&!v0){FIN.unobserve(c);osserva.unobserve(c);var g=guscio(c._x);c.replaceWith(g);FIN.observe(g)}})},{root:F,rootMargin:"210% 0px"});
-  function altri(n){var fr=document.createDocumentFragment();for(var k=0;k<n&&fatti<l.length;k++,fatti++){var c=guscio(l[fatti]);fr.appendChild(c);FIN.observe(c)}
+  function pieno(k,prima_){var g=F.children[k];if(!g||!g.classList.contains("guscio"))return g;carta(g._x,false,g);piene.push(g);g._k=k;if(prima_)g.querySelectorAll(".cfo img").forEach(function(i){i.loading="eager";i.fetchPriority="high"});osserva.observe(g);return g}
+  function svuota(g){osserva.unobserve(g);g.textContent="";g.className="carta cch guscio";g._dati=null;g.style.removeProperty("--sotto")}
+  function altri(n){var fr=document.createDocumentFragment();for(var k=0;k<n&&fatti<l.length;k++,fatti++)fr.appendChild(guscio(l[fatti]));
     F.appendChild(fr);if(fatti>=l.length){var f=document.createElement("div");f.className="vuoto fineS";f.innerHTML="<b>Hai visto tutto 🎉</b><span>"+l.length.toLocaleString("it-IT")+(l[0]&&l[0]._prod?" prodotti":" ricette")+'</span><div class="fineL"><h4>📍 Continua per luogo</h4>'+chipsLuoghi(topLuoghi(l),5,true)+"</div>";F.appendChild(f)}}
-  altri(da+12);var cc=F.children[da];if(cc&&cc.classList.contains("guscio")){cc=pieno(cc);if(da)F.scrollTop=cc.offsetTop}
-  F.onscroll=function(){if(fatti<l.length&&F.scrollTop+F.clientHeight*6>F.scrollHeight)altri(12);var s=V.querySelector(".sugg");if(s)s.remove()};
+  function fotoPronta(g,poi){var i=g&&g.querySelector(".cfo img"),f=0,v=function(){if(!f){f=1;poi()}};if(!i||i.complete)return v();i.addEventListener("load",v,{once:true});i.addEventListener("error",v,{once:true});setTimeout(v,1200)}
+  function fermo(){T=0;if(!viva()||dito)return;var i=qui(),c=pieno(i,1),y=c?c.offsetTop:0;
+    if(c&&Math.abs(F.scrollTop-y)>2){F.scrollTo({top:y,behavior:"smooth"});return}
+    piene=piene.filter(function(g){if(Math.abs(g._k-i)<=3)return true;svuota(g);return false});
+    if(fatti<l.length&&fatti-i<10)altri(12);
+    fotoPronta(c,function(){if(!viva()||T||qui()!==i)return;if(c&&c._dati)c._dati(1);var d=[i+1,i-1,i+2],p=function(){TV=0;if(!viva()||T||!d.length)return;var g=pieno(d.shift());if(g&&g._k===i+1&&g._dati)g._dati();TV=setTimeout(p,90)};clearTimeout(TV);TV=setTimeout(p,60)})}
+  function presto(){clearTimeout(T);T=setTimeout(fermo,160)}
+  altri(da+12);if(da)F.scrollTop=F.children[da].offsetTop;pieno(da,1);presto();
+  F.addEventListener("touchstart",function(){dito=true},{passive:true});["touchend","touchcancel"].forEach(function(n){F.addEventListener(n,function(e){if(!e.touches.length){dito=false;presto()}},{passive:true})});
+  F.onscroll=function(){clearTimeout(TV);var i=Math.floor(F.scrollTop/alto());pieno(i);pieno(i+1);if(fatti<l.length&&fatti-i<4)altri(12);presto();var s=V.querySelector(".sugg");if(s)s.remove()};
   try{if(!sessionStorage.getItem("ach-dishes-sugg")){var s=document.createElement("div");s.className="sugg";s.textContent="Scorri in su ↑";V.appendChild(s);sessionStorage.setItem("ach-dishes-sugg","1");setTimeout(function(){s.remove()},3500)}}catch(e){}
   legaLuoghi(F,function(){});
   F.addEventListener("click",function(ev){var c=ev.target.closest(".carta");if(!c)return;var x=c._x;
@@ -924,7 +938,9 @@ function dovePr(p){var rr=regioniPr(p);if(rr.length>1)return rr.length>3?"Italia
 /* 29/12/2026 (Stefano: «molto più elegante, molto più rifinita, un po' come la pagina di Places»): foto grande con gli angoli
    tondi, sotto nome, luogo e ricette. La foto grande è la stessa già accreditata (scorri/fg/); chi non l'ha usa la miniatura. */
 function chiaveG(f,id){return !f?"":Array.isArray(f)?(f[2]===1?"p-"+id:f[2]||""):f.g?f.k:""}
-function urlG(k){return k?"scorri/fg/"+k+".webp"+(window.__scFotoV?"?v="+window.__scFotoV:""):""}
+/* 1/1/2027: ogni foto ha la sua versione: prima una sola per tutte, e a ogni pubblicazione si riscaricavano tutte (scorri_costruisci.py, versioni_foto) */
+function fv(k){var b=window.__scFotoB||window.__scFotoV;return b?"?v="+((window.__scFotoX||{})[k]||b):""}
+function urlG(k){return k?"scorri/fg/"+k+".webp"+fv("fg/"+k+".webp"):""}
 /* 30/12/2026 (Stefano, foto dallo schermo: «quando clicco pasta succede questo»): una foto che non arriva (rete ferma un attimo) si richiede
    altre tre volte e quando torna la rete; intanto e dopo si vede la miniatura, mai il segno di foto rotta (strumenti/prove_dishes_foto_rete.py) */
 function fotoCaduta(i){var n=+(i.dataset.giri||0)+1,b=i.closest(".pfo,.cop46");i.dataset.giri=n;if(b)b.classList.add("attesa");if(n<=3)setTimeout(function(){rifaiFoto(i)},[0,700,2500,7000][n])}
@@ -1077,7 +1093,7 @@ var FOTOI=window.__FOTOI&&window.__FOTOI.i?{i:window.__FOTOI.i,p:window.__FOTOI.
 function caricaFotoI(cb){if(FOTOI.corto&&!cb)return;try{fetch("scorri/foto-ingr.json"+(window.__scFotoV?"?v="+window.__scFotoV:"")).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.i){FOTOI=d;if(cb)return cb();if(["ingr","prod","prod1","luogo","elenco","ingrl"].indexOf(stato.vista)>=0)tutto()}}).catch(function(){})}catch(e){}}
 /* ogni foto piccola è un file da sola (scorri/fs/sN.jpg, PER in scorri_costruisci.py; fino al 6/12/2026 fogli da 256, poi strisce
    da 8, dal 1/1/2027 una per una: si scarica solo ciò che si vede): f.s è il numero del file */
-function stileF(f){if(!f)return "";if(Array.isArray(f))f={s:f[0],p:f[1]};return "background-image:url(scorri/fs/s"+f.s+".jpg"+(window.__scFotoV?"?v="+window.__scFotoV:"")+");background-size:100% 100%;background-repeat:no-repeat"}
+function stileF(f){if(!f)return "";if(Array.isArray(f))f={s:f[0],p:f[1]};return "background-image:url(scorri/fs/s"+f.s+".jpg"+fv("fs/s"+f.s+".jpg")+");background-size:100% 100%;background-repeat:no-repeat"}
 var FOTOK=[[/fagiol|piattella|moco\b/,"fagioli"],[/lenticch/,"lenticchie"],[/\bcec[ei]\b|cece nero/,"ceci"],[/cicerch/,"cicerchie"],[/\bfav[ae]\b/,"fave"],[/cipoll/,"cipolla"],[/patat/,"patate"],
  [/carciof/,"carciofi"],[/peperoncin/,"peperoncino"],[/peperon/,"peperoni"],[/pomodor/,"pomodoro"],[/asparag/,"asparagi"],[/sedano/,"sedano"],[/radicch/,"radicchio"],[/castagn|marron/,"castagne"],[/nocciol/,"nocciole"],
  [/\bfic[oh]i?\b|fichi/,"fichi"],[/\bmel[ae]\b|melannurca/,"mele"],[/\bper[ae]\b/,"pere"],[/limon/,"limone"],[/aranc/,"arance"],[/ciliegi/,"ciliegie"],[/pesc[ah]e?\b|pesche/,"pesche"],[/albicocc/,"albicocche"],
@@ -1347,7 +1363,7 @@ function avvia(){
       b.onclick=function(){foglio.hidden=true;S.reg=new Set([k]);S.prov.clear();S.com.clear();sceltaReg()};el.appendChild(b)});foglio.hidden=false};
   foglio.onclick=function(e){if(e.target===foglio)foglio.hidden=true};
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("schermo").hidden)chiudiScorri();else if(stato.vista==="luogo"||stato.vista==="ricetta")esci()}});
-  document.addEventListener("keydown",function(e){var F=$("flusso");if(!F||$("schermo").hidden)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();F.scrollBy({top:(e.key==="ArrowDown"?1:-1)*F.clientHeight,behavior:"smooth"})}},true);
+  document.addEventListener("keydown",function(e){var F=$("flusso");if(!F||$("schermo").hidden)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();$(e.key==="ArrowDown"?"scgiu":"scsu").click()}},true);
   window.addEventListener("resize",altezzaTestata);new ResizeObserver(altezzaTestata).observe(document.querySelector("#sc header"));
   /* ogni visita parte da tutte le ricette d'Italia: niente filtri, ingredienti o portata rimasti dalla volta prima (la guida
      classica li ricorda nel browser e Scorri li ereditava). I salvati restano. */

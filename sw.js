@@ -3,7 +3,7 @@
    apre senza aspettare la rete:
    - la pagina (index.html, classica/): si mostra subito quella salvata e intanto si chiede al sito se ce n'è una nuova
      (senza la cache del browser: «no-cache», il sito risponde «uguale» con poche centinaia di byte); se è nuova la pagina
-     aperta si ricarica da sola, se nessuno l'ha ancora toccata, o propone «Aggiorna»;
+     aperta propone «Aggiorna» (1/1/2027: non si ricarica più da sola, perdeva il primo tocco);
    - i file con l'impronta nel nome (d/<nome>.<impronta>.json) e le foto con ?v=: non cambiano mai, si prendono dal telefono;
    - gli altri file del sito: quello salvato subito, aggiornato in sottofondo;
    - niente di altri siti (statistiche, mappe): vanno in rete come sempre.
@@ -25,9 +25,12 @@ function pagina(u) { return u.pathname === "/" || /\/index\.html$/.test(u.pathna
 function pulisci(testo) {
   var usati = {}, m, re = /d\/[a-z-]+\.[0-9a-f]{10}\.(json|js)\b/g; while ((m = re.exec(testo))) usati[m[0]] = 1;
   try { var nf = JSON.parse((testo.match(/<script type="application\/json" id="nutrif">([^<]*)<\/script>/) || [])[1] || "{}"); Object.keys(nf).forEach(function (k) { usati[nf[k]] = 1 }) } catch (e) { }
+  /* 1/1/2027: anche le foto con una versione che la pagina nuova non usa più (prima restavano sul telefono per sempre) */
+  var fb = (testo.match(/__scFotoB="([0-9a-f]+)"/) || [])[1], fx = {}; try { fx = JSON.parse((testo.match(/__scFotoX=(\{[^}]*\})/) || [])[1] || "{}") } catch (e) { fb = "" }
+  var vecchiaF = function (u) { var k = (u.pathname.match(/^\/scorri\/(f[sg]\/.+)$/) || [])[1]; return !!(fb && k && u.search.indexOf("v=") > 0 && u.search.indexOf("v=" + (fx[k] || fb)) < 0) };
   return caches.open(C).then(function (c) {
     return c.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (q) { var p = new URL(q.url).pathname; return IMPRONTA.test(p) && !usati[p.slice(1)] }).map(function (q) { return c.delete(q) }))
+      return Promise.all(ks.filter(function (q) { var u = new URL(q.url), p = u.pathname; return (IMPRONTA.test(p) && !usati[p.slice(1)]) || vecchiaF(u) }).map(function (q) { return c.delete(q) }))
     })
   });
 }
@@ -57,11 +60,14 @@ function dallaRete(req, nav, ev) {
 self.addEventListener("message", function (e) {
   var d = e.data || {}; if (!d.achSalva || SPEGNI) return;
   e.waitUntil(caches.open(C).then(function (c) {
-    return Promise.all(d.achSalva.slice(0, 400).map(function (s) {
+    var coda = d.achSalva.slice(0, 400), uno = function (s) {
       var u = new URL(s, self.location.origin); if (u.origin !== self.location.origin || u.pathname === "/sw.js") return null;
       var q = new Request(pagina(u) ? u.origin + u.pathname : u.href);
       return c.match(q).then(function (h) { return h || fetch(q).then(function (r) { if (r.ok && r.type === "basic") return c.put(q, r) }) }).catch(function () { });
-    }));
+    };
+    /* 1/1/2027: due per volta: tutti insieme occupavano la rete mentre si apriva la prima ricetta */
+    var giro = function () { return coda.length ? Promise.resolve(uno(coda.shift())).then(giro) : null };
+    return Promise.all([giro(), giro()]);
   }));
 });
 self.addEventListener("fetch", function (e) {
