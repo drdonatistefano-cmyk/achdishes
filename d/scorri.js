@@ -457,7 +457,7 @@ function vistaScorri(l,da){ULTIMA=l;
   V.innerHTML='<div id="flusso"></div><button class="chiudi" id="chiudi" aria-label="Torna all\'elenco">'+IC_X+'<span>Elenco</span></button>';
   $("chiudi").onclick=function(){chiudiScorri();try{if(history.state&&history.state.scorri){ignoraPop++;history.back()}}catch(e){}};
   /* 4/12 11:06: le frecce Precedente / Successiva anche sul telefono (prima solo sul PC) */
-  V.insertAdjacentHTML("beforeend",'<div class="frecce"><button id="scsu" aria-label="Ricetta precedente"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="scgiu" aria-label="Ricetta successiva"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>'+(suPC()?'<div class="aiuto"><kbd>↑</kbd><kbd>↓</kbd> per scorrere · <kbd>Esc</kbd> per tornare</div>':""));
+  V.insertAdjacentHTML("beforeend",'<div class="frecce"><button id="scsu" aria-label="Ricetta precedente"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="scgiu" aria-label="Ricetta successiva"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>'+"");
   /* 1/1/2027: la freccia conta dalla ricetta verso cui si sta andando: toccata due volte in fretta ne passa due (Safari ne perdeva una) */
   var META=-1,METAT=0,passo=function(d){var F=$("flusso"),h=(F.firstElementChild||F).offsetHeight||1,ora=Date.now(),k=(META>=0&&ora-METAT<900?META:Math.round(F.scrollTop/h))+d,c=F.children[Math.max(0,Math.min(k,F.children.length-1))];if(!c)return;META=Math.max(0,Math.min(k,F.children.length-1));METAT=ora;F.scrollTo({top:c.offsetTop,behavior:"smooth"})};$("scsu").onclick=function(){passo(-1)};$("scgiu").onclick=function(){passo(1)};
   var F=$("flusso");da=da||0;
@@ -632,7 +632,7 @@ function barra(l,lAll){var B=$("barraB");if(!B)return;var n=nFiltri(),N=(lAll||l
 /* la mappa a puntini dei comuni di un gruppo di ricette (mappa.json di Places), centrata sul gruppo */
 /* 2/1/2027: il comune di una ricetta si scrive «brescia», nella mappa «brescia-bs»: i puntini dei comuni finivano tutti sul capoluogo */
 function puntoC(id){if(!id||!MAPPA||!MAPPA.ix)return null;var c=COM[id];return MAPPA.ix[id]||(c&&MAPPA.ix[slug(c.nome)+"-"+String(c.prov).toLowerCase()])||null}
-function puntini(l){if(!MAPPA){if(!puntini.chiesto){puntini.chiesto=1;mappa().then(function(){if(stato.vista==="elenco")tutto()}).catch(function(){puntini.chiesto=0/* muto: si riprova alla prossima */})}return ""}
+function puntini(l){if(!MAPPA){if(!puntini.chiesto){puntini.chiesto=1;mappa().then(function(){if(stato.vista==="elenco"||stato.vista==="luogo")tutto()}).catch(function(){puntini.chiesto=0/* muto: si riprova alla prossima */})}return ""}
   var P=[],RG={};l.forEach(function(r){var c=puntoC(r.comune)||(r.provincia&&MAPPA.capo[r.provincia]);if(c)P.push([c[2],c[3]]);if(r.regione)RG[r.regione]=1});
   /* sotto i puntini, il disegno della regione (o delle regioni) del gruppo: si vede dove sta */
   var rk=Object.keys(RG),bb=null,sag="";
@@ -840,11 +840,10 @@ function vistaLuogo(){
   var nLu=(terr.match(/data-fl=/g)||[]).length-(terr.match(/data-pid=/g)||[]).length;
   var ini=String(nome).replace(/^(Sant'|San |Santa |Santo )/,"").charAt(0).toUpperCase();
   var tab=stato.ltab||(!tutti.length&&nPr?"p":"r");if(tab==="p"&&!nPr)tab="r";if(tab==="l"&&!terr)tab="r";
-  var handle="@"+String(nome).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"")+(L.tipo==="provincia"?".provincia":L.tipo==="zona"?".zona":L.tipo==="regione"?".regione":"");
   var h='<div class="pagina luogo-pag prof vtg"><div class="pbar"><button class="pbi torna" id="lind" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button><b>'+E(nome)+'</b><button class="pbi" id="linvia" aria-label="Invia"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg></button></div>'+
-   '<div class="ptesta"><div class="pav" style="background:'+sfondo(colore)+'"><span>'+E(ini)+'</span><i>'+(ICL[L.tipo]||"🧀")+"</i></div>"+
-   "<h2>"+E(nome)+'</h2><div class="phandle">'+E(handle)+"</div>"+
-   '<div class="pnum"><span><b>'+tutti.length+"</b>"+(tutti.length===1?"ricetta":"ricette")+"</span>"+(L.tipo!=="prodotto"?"<span><b>"+Math.max(0,nLu)+"</b>luoghi</span><span><b>"+nPr+"</b>prodotti</span>":"")+"</div>"+
+   '<div class="ptesta">'+(L.tipo==="prodotto"?'<div class="pav" style="background:'+sfondo(colore)+'"><span>'+E(ini)+'</span><i>'+(ICL[L.tipo]||"🧀")+"</i></div>":'<span class="ztm">'+puntini(tutti)+"</span>")+
+   "<h2>"+E(nome)+"</h2>"+
+   '<div class="pnum"><span><b>'+tutti.length+"</b>"+(tutti.length===1?"ricetta":"ricette")+"</span>"+(L.tipo!=="prodotto"?(nLu>0?"<span><b>"+nLu+"</b>"+(nLu===1?"luogo":"luoghi")+"</span>":"")+(nPr?"<span><b>"+nPr+"</b>"+(nPr===1?"prodotto":"prodotti")+"</span>":""):"")+"</div>"+
    '<div class="pbio">'+E(tipo)+(dove?" · "+E(dove):"")+"</div>"+
    '<div class="pbtn">'+(tutti.length?'<button id="lscorri" class="pp"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Scorri le ricette</button>':"")+
    (L.tipo==="prodotto"?'<a class="pq" href="'+CLASSICA_URL+'#prodotto-'+E(L.id)+'" target="_blank" rel="noopener">ℹ</a>':"")+"</div>"+
@@ -1920,7 +1919,7 @@ var P=null,COL=null,CAR=null,BYID=null,POOL={};
 var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 /* un colore per giorno, tutti nella tavolozza di Dishes (Stefano 21:50: «differenzierei di più i giorni») */
 var GCOL=["#a4462b","#c8743f","#9a6a2e","#3f7a4c","#2a7f7a","#7d4f9a","#b8452b"];
-var PCOLP={"Primo":"#c98a1d","Secondo":"#a4462b","Contorno":"#3f7a4c","Piatto unico":"#7d4f9a","Dolce":"#b5547a","Pane e lievitati":"#9a6a2e","Antipasto":"#2a7f7a"};
+var PCOLP={"Primo":"#946010","Secondo":"#a4462b","Contorno":"#3f7a4c","Piatto unico":"#7d4f9a","Dolce":"#b5547a","Pane e lievitati":"#9a6a2e","Antipasto":"#2a7f7a"};
 var GIORNI=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],GI=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 /* chiave: icona, nome, valore al giorno, verso (1 almeno, -1 al massimo), unità */
 var OB={pr:["💪","Proteine",60,1,"g"],fe:["🩸","Ferro",14,1,"mg"],kp:["🍌","Potassio",3510,1,"mg"],fi:["🌾","Fibre",25,1,"g"],
@@ -2045,7 +2044,7 @@ function fotina(r,cl){if(window.__scPia){var h=window.__scPia(r,cl);if(h)return 
 function piatto(x,d,i){var r=x&&ric(x.id);if(!r)return '<div class="paP vuoto">Nessuna ricetta adatta: allarga le scelte</div>';var vo=voto(r.id);
   return '<div class="paP'+(x.lock?" lk":"")+'">'+fotina(r,"paF")+'<button class="paN" data-papri="'+E(r.id)+'"><small><i class="paPo" style="--po:'+(PCOLP[r.portata]||"#7a6f63")+'">'+E(r.portata)+"</i> "+E(regN(r.regione))+"</small><b>"+E(r.nome)+'</b><span>'+f0(val(r.id,"k"))+" kcal · "+f0(val(r.id,"pr"))+" g proteine</span></button>"+
    '<button class="paV" data-nid="'+E(r.id)+'" style="--v:'+colV(vo)+'" aria-label="Voto OMS '+vo+'">'+vo+"</button>"+
-   '<div class="paA"><button data-pacambia="'+d+","+i+'" aria-label="Cambia piatto" title="Cambia">'+paIco("scambia")+'</button><button data-pablocca="'+d+","+i+'" class="'+(x.lock?"on":"")+'" aria-label="'+(x.lock?"Sblocca":"Fissa")+'" title="'+(x.lock?"Fissato":"Fissa")+'">'+(x.lock?paIco("fissato"):paIco("fissa"))+"</button></div></div>"}
+   '<div class="paA"><button data-pacambia="'+d+","+i+'" aria-label="Cambia piatto" title="Scegli un altro piatto">'+paIco("scambia")+'<span>Cambia</span></button><button data-pablocca="'+d+","+i+'" class="'+(x.lock?"on":"")+'" aria-label="'+(x.lock?"Sblocca":"Fissa")+'" aria-pressed="'+!!x.lock+'" title="'+(x.lock?"Fissato: il remix non lo cambia":"Fissa: il remix non lo cambia")+'">'+(x.lock?paIco("fissato"):paIco("fissa"))+"<span>"+(x.lock?"Fissato":"Fissa")+"</span></button></div></div>"}
 function corpoGiorno(g,d){var S=slots(),h="",ul="";S.forEach(function(s,i){if(s.pasto!==ul){if(ul)h+="</div>";var m=PASTI[s.pasto];h+='<div class="paM pm-'+s.pasto+'"><h5><span>'+m[0]+"</span>"+m[1]+"<small>"+f0(ST.kcal*(quote()[s.pasto]||0))+" kcal circa</small></h5>";ul=s.pasto}h+=piatto(g[i],d,i)});return h+"</div>"}
 function testaGiorno(g,d,b){var t=totali(g.map(function(x){return x.id})),fu=stato(t,b),fix=g.every(function(x){return x.lock});
   return '<div class="paGt"><h4>'+(ST.modo==="giorno"?"La tua giornata":GIORNI[d])+'</h4><span class="paOk'+(fu.length?" no":"")+'">'+(fu.length?"da ritoccare: "+E(fu.join(", ")):"nei tuoi valori")+"</span>"+(fix?'<span class="paFx">'+paIco("fissato")+"Fissato</span>":"")+"</div>"+
@@ -2121,7 +2120,7 @@ function disegna(V){var X=V.querySelector("#pax");if(!X)return;var b=bersagli(),
     if(ds.pacond){condividi(+ds.pacond);return}
     if(ds.papdf){libretto(+ds.papdf);return}
     if(ds.papri){if(window.__scApri)window.__scApri(ds.papri);return}
-    if(ds.pablocca){var a=ds.pablocca.split(","),x=ST.piano[+a[0]][+a[1]];x.lock=!x.lock;salva();return ri()}
+    if(ds.pablocca){var a=ds.pablocca.split(","),x=ST.piano[+a[0]][+a[1]];x.lock=!x.lock;salva();ri();avviso(x.lock?"Piatto fissato: il remix non lo cambia":"Piatto libero: il remix può cambiarlo");return}
     if(ds.pacambia){var c=ds.pacambia.split(",").map(Number);return scegli(V,c[0],c[1])}};
 }
 function avviso(t){document.querySelectorAll("#sc .paAvv").forEach(function(x){x.remove()});var a=document.createElement("div");a.className="paAvv";a.textContent=t;document.getElementById("sc").appendChild(a);setTimeout(function(){a.classList.add("via")},1800);setTimeout(function(){a.remove()},2300)}
