@@ -37,7 +37,7 @@ function pulisci(testo) {
 var INCORSO = {};
 function dallaRete(req, nav, ev, chiave) {
   /* 2/1/2027: una foto sola per volta: se la si richiede è perché la prima richiesta è rimasta appesa, e quella si chiude */
-  var opz, k = chiave && /\/scorri\/f[gs]\//.test(chiave.url) ? chiave.url : "";
+  var opz, k = chiave && /\/scorri\/f[gsmp]\//.test(chiave.url) ? chiave.url : "";
   if (k) { if (INCORSO[k] && chiave !== req) INCORSO[k].abort(); opz = { signal: (INCORSO[k] = new AbortController()).signal } }
   return fetch(req, opz).then(function (r) {
     if (!(r && r.ok && r.type === "basic")) return r;
