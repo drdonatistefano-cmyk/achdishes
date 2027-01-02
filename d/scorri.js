@@ -601,7 +601,7 @@ var PIEDE='<footer class="piede">Ricette tradizionali raccolte da fonti pubblica
 function testo(l,salv){var n=l.length;if(salv)return "<b>"+n+"</b> salvate";
   if(stato.vista==="ingrl")return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+(IS.uno&&ingAtt()>1?" con almeno uno di questi ingredienti":" con questi ingredienti")+(DRILL.length?" a "+E(DRILL.map(function(d){return d.n}).join(" › ")):"");
   if(stato.sez==="P")return "<b>"+n.toLocaleString("it-IT")+"</b> prodotti"+(S.reg.size?" · "+[...S.reg].map(function(k){return REG[k].nome}).join(", "):"");
-  return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+" · "+E(stato.sez?CORTOP[stato.sez]:"tutte le portate")+(S.reg.size?" · "+E([...S.reg].map(function(k){return REG[k].nome}).join(", ")):"")+(nFiltri()?" · "+nFiltri()+" filtri":"")}
+  return "<b>"+n.toLocaleString("it-IT")+"</b> "+(n===1?"ricetta":"ricette")+" · "+E(stato.sez?CORTOP[stato.sez]:"tutte le portate")+(S.reg.size?" · "+E([...S.reg].map(function(k){return REG[k].nome}).join(", ")):"")+(nFiltri()?" · "+nFiltri()+(nFiltri()===1?" filtro":" filtri"):"")}
 /* aggregatore della guida (AGLIV, aggStep, K, gName, NOMI): Ricette · Comuni · Province · Zone · Regioni · Aree, con la discesa */
 var DRILL=[];
 function kf(g){return g==="r"&&S.grp==="a"?function(r){return areaR(r)?["∅a:"+areaR(r)]:[r.regione]}:K[g]}
@@ -975,12 +975,28 @@ function fotoCaduta(i){var n=+(i.dataset.giri||0)+1,b=i.closest(".pfo,.cop46");i
 function rifaiFoto(i){if(!i.isConnected)return;var u=i.getAttribute("src");i.removeAttribute("src");i.setAttribute("src",u)}
 document.addEventListener("error",function(e){var i=e.target;if(i&&i.tagName==="IMG"&&/^scorri\//.test(i.getAttribute("src")||""))fotoCaduta(i)},true);
 document.addEventListener("load",function(e){var i=e.target;if(i&&i.tagName==="IMG"&&i.dataset.giri){delete i.dataset.giri;var b=i.closest(".attesa");if(b)b.classList.remove("attesa")}},true);
+/* 2/1/2027 11:06 (Stefano, iPhone con una tacca: tutti i tondi vuoti). Con poco segnale una richiesta può restare appesa senza errore, e
+   nessuno la rifaceva. 1) se per qualche secondo non arriva niente, le foto che si vedono si richiedono; 2) intanto si vede la foto sfumata:
+   d/ante.<impronta>.json ha tutte le foto in piccolissimo (una volta sola, poi resta sul telefono). Prova: prove_dishes_foto_rete_debole.py */
+var FOTOT=0,FOTOG=0;document.addEventListener("load",function(e){if(e.target&&e.target.tagName==="IMG"){FOTOT=Date.now();FOTOG=0}},true);
+function fotoAppese(){if(document.hidden)return;var o=Date.now(),H=innerHeight,v=[].filter.call(document.querySelectorAll('#sc img[src*="scorri/fg/"]'),function(i){if(i.complete)return false;var b=i.getBoundingClientRect();return b.width&&b.bottom>0&&b.top<H});
+  if(!v.length)return;var t=o;v.forEach(function(i){i._t0=i._t0||o;if(i._t0<t)t=i._t0});if(o-Math.max(t,FOTOT)<5000+Math.min(FOTOG,4)*3000)return;
+  FOTOG++;FOTOT=o;v.forEach(function(i){var u=i.getAttribute("src").replace(/&r=\d+/,"");i.removeAttribute("src");i.setAttribute("src",u+"&r="+FOTOG)})}
+setInterval(fotoAppese,2000);
+/* il foglio arriva già sfumato dalla costruzione: il telefono non deve lavorarci */
+function sfumate(d){fetch("data:image/webp;base64,"+d.f).then(function(r){return r.blob()}).then(function(b){sfumaFoto(d,URL.createObjectURL(b))})}
+function sfumaFoto(d,url){var ix={},n=d.n,righe=Math.ceil(d.k.length/n);d.k.forEach(function(k,i){ix[k]=i});
+  var u='url("'+url+'")',metti=function(i){if(i.complete&&i.naturalWidth)return;var m=/scorri\/fg\/([^?]+)\.webp/.exec(i.getAttribute("src")||""),q=m&&ix[m[1]];if(q==null)return;var e=i.closest(".pfo,.cop46")||i,s=function(p,v){e.style.setProperty(p,v,"important")};
+    e.dataset.sf=1;s("background-image",u);s("background-repeat","no-repeat");s("background-size",n*100+"% "+righe*100+"%");s("background-position",(q%n)/(n-1)*100+"% "+Math.floor(q/n)/(righe-1)*100+"%")},
+    tutte=function(x){if(x.nodeType!==1)return;if(x.tagName==="IMG")metti(x);else x.querySelectorAll('img[src*="scorri/fg/"]').forEach(metti)};
+  tutte(document.body);new MutationObserver(function(l){l.forEach(function(m){m.addedNodes.forEach(tutte)})}).observe(document.body,{childList:true,subtree:true})}
+if(window.__ANTE)(function prendi(n){fetch(window.__ANTE,{priority:"low"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(sfumate).catch(function(){/* muto: senza anteprime restano i tondi chiari */if(n<4)setTimeout(function(){prendi(n+1)},4000*n)})})(1);
 /* 30/12/2026 13:45 (Stefano: «negli ingredienti, come vedi, non ci sono le foto»): le miniature stanno in strisce (scorri/fs/); se una non
    arrivava, i suoi tondi restavano vuoti per sempre. Ora si controlla ogni striscia che si vede: si richiede, e intanto c'è l'iniziale */
 var STRI={},STRIT=0,STRI0=0;
 function strisceViste(){STRIT=0;var H=innerHeight;document.querySelectorAll('#sc [style*="scorri/fs/"],#schedaI [style*="scorri/fs/"]').forEach(function(e){var b=e.getBoundingClientRect();if(!b.width||b.bottom<-200||b.top>H+400)return;var m=/scorri\/fs\/s\d+\.jpg/.exec(e.getAttribute("style"));if(m)provaStriscia(m[0],e.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g,""))})}
-function provaStriscia(k,u,giro){if(!giro&&STRI[k])return;STRI[k]=1;var im=new Image();im.onload=function(){STRI[k]=2;if(giro)strisciaIn(k,im.src)};
-  im.onerror=function(){var n=(giro||0)+1;strisciaGiu(k);if(n>4){STRI[k]=0;return}setTimeout(function(){provaStriscia(k,u,n)},[0,500,1500,4000,9000][n])};im.src=u.replace(/&r=\d+/,"")+(giro?"&r="+giro:"")}
+function provaStriscia(k,u,giro){if(!giro&&STRI[k])return;STRI[k]=1;var im=new Image(),tm=setTimeout(function(){var f=im.onerror;im.onload=im.onerror=null;im.src="";f()},8000);/* appesa: come caduta (2/1/2027) */im.onload=function(){clearTimeout(tm);STRI[k]=2;if(giro)strisciaIn(k,im.src)};
+  im.onerror=function(){clearTimeout(tm);var n=(giro||0)+1;strisciaGiu(k);if(n>4){STRI[k]=0;return}setTimeout(function(){provaStriscia(k,u,n)},[0,500,1500,4000,9000][n])};im.src=u.replace(/&r=\d+/,"")+(giro?"&r="+giro:"")}
 function strisciaE(k){return document.querySelectorAll('#sc [style*="'+k+'"],#schedaI [style*="'+k+'"]')}
 function strisciaGiu(k){strisciaE(k).forEach(function(e){if(e.dataset.ini!==undefined)e.classList.add("senzaf")})}
 function strisciaIn(k,u){strisciaE(k).forEach(function(e){e.style.backgroundImage='url("'+u+'")';e.classList.remove("senzaf")})}

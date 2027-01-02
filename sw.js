@@ -34,11 +34,15 @@ function pulisci(testo) {
     })
   });
 }
-function dallaRete(req, nav, ev) {
-  return fetch(req).then(function (r) {
+var INCORSO = {};
+function dallaRete(req, nav, ev, chiave) {
+  /* 2/1/2027: una foto sola per volta: se la si richiede è perché la prima richiesta è rimasta appesa, e quella si chiude */
+  var opz, k = chiave && /\/scorri\/f[gs]\//.test(chiave.url) ? chiave.url : "";
+  if (k) { if (INCORSO[k] && chiave !== req) INCORSO[k].abort(); opz = { signal: (INCORSO[k] = new AbortController()).signal } }
+  return fetch(req, opz).then(function (r) {
     if (!(r && r.ok && r.type === "basic")) return r;
     var copia = r.clone();
-    if (!nav) { var p = caches.open(C).then(function (c) { return c.put(req, copia) }); if (ev) ev.waitUntil(p.catch(function () { })); return r }
+    if (!nav) { var p = caches.open(C).then(function (c) { return c.put(chiave || req, copia) }); if (ev) ev.waitUntil(p.catch(function () { })); return r }
     /* pagina: si salva e, se è diversa da quella mostrata, si avvisa la pagina aperta (che si aggiorna da sola se nessuno
        l'ha ancora toccata, se no propone «Nuova versione») */
     var lavoro = caches.open(C).then(function (c) {
@@ -77,7 +81,9 @@ self.addEventListener("fetch", function (e) {
   if (/[?&]t=\d/.test(u.search)) return;   /* richieste «senza cache» della pagina (riserva d/<regione>.json?t=…) */
   var fisso = IMPRONTA.test(u.pathname) || /[?&]v=[0-9a-f]+/.test(u.search);
   if (fisso) {   /* non cambia mai: dal telefono, se no dalla rete */
-    e.respondWith(caches.match(req).then(function (h) { return h || dallaRete(req, false, e) }));
+    /* 2/1/2027: «&r=2» è una foto richiesta di nuovo perché la prima richiesta era rimasta appesa: è la stessa foto, si salva col suo nome */
+    var vera = /&r=\d+/.test(u.search) ? new Request(u.href.replace(/&r=\d+/, "")) : req;
+    e.respondWith(caches.match(vera).then(function (h) { return h || dallaRete(req, false, e, vera) }));
     return;
   }
   var nav = req.mode === "navigate" || pagina(u);
